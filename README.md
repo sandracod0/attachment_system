@@ -138,7 +138,8 @@ python manage.py test
   secure cookies and HSTS.
 
 ## Workflow and file-upload rules (Increment 2)
-- **Applications:** draft → submitted → approved / returned / rejected. A returned application can be edited
+- **Applications:** draft → submitted → approved / returned / rejected. A student may have several applications
+  under review (or approved) at the same time. A returned application can be edited
   and resubmitted; approved and rejected are final. The allowed moves are listed once, in
   `applications/services.py` (`ALLOWED_TRANSITIONS`). Approving creates the placement in the **same
   database transaction**.

@@ -94,11 +94,17 @@ class ApplicationTransitionTests(TestCase):
             self.decide(S.APPROVED)
         self.assertEqual(Placement.objects.count(), 1)
 
-    def test_only_one_open_application_at_a_time(self):
+    def test_student_can_submit_several_applications(self):
+        """Allowed by design: a student may apply to several organisations at once,
+        even after one application has been approved."""
         self.submit()
+        self.decide(S.APPROVED)
         second = make_application(self.student)
-        with self.assertRaises(services.WorkflowError):
-            self.submit(second)
+        third = make_application(self.student)
+        self.submit(second)
+        self.submit(third)
+        statuses = set(Application.objects.filter(student=self.student).values_list("status", flat=True))
+        self.assertEqual(statuses, {S.APPROVED, S.SUBMITTED})
 
     def test_student_cannot_submit_someone_elses_application(self):
         other = make_user(Role.STUDENT, username="other")
@@ -166,3 +172,15 @@ class ApplicationViewTests(TestCase):
         app = make_application(self.student, status=S.DRAFT)
         self.client.force_login(self.coordinator)
         self.assertEqual(self.client.get(reverse("applications:review", args=[app.pk])).status_code, 404)
+
+
+class SeveralPlacementsTests(TestCase):
+    def test_my_placement_lists_all_when_student_has_several(self):
+        from core.tests.utils import make_placement
+        student = make_user(Role.STUDENT, username="busy")
+        make_placement(student)
+        make_placement(student)
+        self.client.force_login(student)
+        response = self.client.get(reverse("placements:mine"))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(response.context["placements"]), 2)

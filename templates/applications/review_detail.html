@@ -30,6 +30,14 @@
     {% endif %}
   </div>
   <div class="col-lg-7">
+    {% if app.status == 'submitted' and existing_placements %}
+    <div class="alert alert-warning d-flex gap-2" role="alert">
+      <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+      <div>This student already has {{ existing_placements|length }} placement{{ existing_placements|pluralize }}:
+        {% for p in existing_placements %}<a href="{% url 'placements:detail' p.pk %}">{{ p.application.organisation.name }}</a> ({{ p.get_status_display|lower }}){% if not forloop.last %}, {% endif %}{% endfor %}.
+        Approving this application will create another placement.</div>
+    </div>
+    {% endif %}
     {% if app.status == 'submitted' %}
     <div class="card mb-4">
       <div class="card-header"><i class="bi bi-hammer" aria-hidden="true"></i> Decision</div>

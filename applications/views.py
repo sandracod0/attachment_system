@@ -15,6 +15,7 @@ from django.views.generic import ListView
 from accounts.models import Role
 from core.permissions import RoleRequiredMixin, role_required
 from documents.forms import DocumentUploadForm
+from placements.models import Placement
 
 from . import services
 from .forms import ApplicationForm, DecisionForm
@@ -144,4 +145,7 @@ def application_review(request, pk):
         "app": app, "form": form, "documents": app.documents.all(),
         "other_applications": Application.objects.filter(student=app.student).exclude(pk=app.pk)
         .exclude(status=ApplicationStatus.DRAFT).select_related("organisation"),
+        # Shown as a warning only: approving another application is still allowed.
+        "existing_placements": Placement.objects.filter(application__student=app.student)
+        .exclude(application=app).select_related("application__organisation"),
     })

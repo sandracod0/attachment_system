@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% load core_tags %}
+{% block title %}My placements{% endblock %}
+{% block content %}
+{% include "partials/_page_header.html" with title="My placements" subtitle="You have more than one approved placement" icon="bi-geo-alt" %}
+<div class="row g-3" data-reveal>
+  {% for p in placements %}
+  <div class="col-md-6">
+    <a href="{% url 'placements:detail' p.pk %}" class="card spotlight-card h-100 text-decoration-none text-body">
+      <div class="card-body">
+        <div class="d-flex justify-content-between gap-2 mb-2"><h2 class="h6 mb-0">{{ p.application.organisation.name }}</h2>{% status_badge p %}</div>
+        <p class="small text-muted mb-0">{{ p.start_date|date:"j M Y" }} – {{ p.end_date|date:"j M Y" }}</p>
+      </div>
+    </a>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

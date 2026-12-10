@@ -113,11 +113,15 @@ def update(request, pk):
 
 @role_required(Role.STUDENT)
 def my_placement(request):
-    placement = services.placements_visible_to(request.user).order_by("-start_date").first()
-    if placement is None:
+    """One placement: open it. Several (a student may have more than one
+    approved application): list them. None: explain and go to applications."""
+    placements = list(services.placements_visible_to(request.user).order_by("-start_date"))
+    if not placements:
         messages.info(request, "You do not have a placement yet. It is created when your application is approved.")
         return redirect("applications:mine")
-    return redirect("placements:detail", pk=placement.pk)
+    if len(placements) == 1:
+        return redirect("placements:detail", pk=placements[0].pk)
+    return render(request, "placements/my_placements.html", {"placements": placements})
 
 
 class StudentListView(RoleRequiredMixin, ListView):

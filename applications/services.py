@@ -30,9 +30,6 @@ ALLOWED_TRANSITIONS = {
     S.REJECTED: set(),  # final
 }
 
-# Applications in these states block the student from submitting another one.
-OPEN_STATES = (S.SUBMITTED, S.APPROVED)
-
 
 def check_transition(application, new_status):
     if new_status not in ALLOWED_TRANSITIONS[application.status]:
@@ -74,8 +71,8 @@ def submit_application(application, *, student, request=None):
     if app.student_id != student.pk:
         raise WorkflowError("You can only submit your own applications.")
     check_transition(app, S.SUBMITTED)
-    if Application.objects.filter(student=student, status__in=OPEN_STATES).exclude(pk=app.pk).exists():
-        raise WorkflowError("You already have an application that is under review or approved.")
+    # A student may have several applications under review (or approved) at the
+    # same time, e.g. while waiting to hear from different organisations.
     old = app.get_status_display()
     app.status = S.SUBMITTED
     app.submitted_at = timezone.now()
