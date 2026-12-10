@@ -84,3 +84,19 @@ def docx_bytes(include_document_xml=True):
 
 def upload(name, content, content_type):
     return SimpleUploadedFile(name, content, content_type=content_type)
+
+
+def make_supervised_placement(student_username="stud", start_days_ago=28, weeks=12):
+    """A running placement with an academic and an industry supervisor allocated.
+    Returns (placement, academic_supervisor, industry_supervisor)."""
+    from placements.models import Placement, SupervisorAllocation
+    from accounts.models import Role
+    org = make_org(f"Org {next(_org_numbers)}")
+    student = make_user(Role.STUDENT, username=student_username)
+    app = make_application(student, org, status="approved", start_in_days=-start_days_ago, weeks=weeks)
+    placement = Placement.objects.create(application=app, start_date=app.proposed_start_date,
+                                         end_date=app.proposed_end_date)
+    academic = make_user(Role.ACADEMIC_SUPERVISOR, username=f"acad-{student_username}")
+    industry = make_user(Role.INDUSTRY_SUPERVISOR, username=f"ind-{student_username}", organisation=org)
+    SupervisorAllocation.objects.create(placement=placement, academic_supervisor=academic, industry_supervisor=industry)
+    return placement, academic, industry

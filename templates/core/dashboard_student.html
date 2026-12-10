@@ -47,6 +47,20 @@
   </div>
 </div>
 
+{% if placement %}
+{% if logbook.missing and placement.status == 'active' %}
+<div class="alert alert-warning d-flex flex-wrap gap-2 align-items-center" role="alert" data-reveal>
+  <i class="bi bi-alarm" aria-hidden="true"></i>
+  <span class="flex-grow-1"><strong>Logbook reminder:</strong> week{{ logbook.missing|length|pluralize }} {{ logbook.missing|join:", " }} {{ logbook.missing|length|pluralize:"is,are" }} overdue.</span>
+  <a href="{% url 'logbooks:create' placement.pk %}" class="btn btn-sm btn-accent">Write now</a>
+</div>
+{% endif %}
+<div class="row g-4 mb-4" data-reveal>
+  <div class="col-lg-8">{% include "partials/_logbook_summary.html" with extra_class="h-100" %}</div>
+  <div class="col-lg-4">{% include "partials/_assessment_status.html" with extra_class="h-100" show_marks=False %}</div>
+</div>
+{% endif %}
+
 <div class="row g-4" data-reveal>
   <div class="col-lg-4">
     <div class="card spotlight-card h-100">

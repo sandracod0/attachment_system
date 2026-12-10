@@ -45,3 +45,32 @@ class AuditLog(models.Model):
     def __str__(self):
         who = self.user.username if self.user else "anonymous"
         return f"{self.timestamp:%Y-%m-%d %H:%M} {who}: {self.action}"
+
+
+class SystemSettings(models.Model):
+    """
+    A single row of settings the administrator can change without editing code.
+    Always read it with SystemSettings.load().
+    """
+
+    academic_year = models.CharField(max_length=20, default="2026/2027",
+                                     help_text="Shown on dashboards and reports, e.g. 2026/2027.")
+    logbook_grace_days = models.PositiveSmallIntegerField(
+        default=3, help_text="Days after a week ends before its missing logbook entry counts as overdue.")
+    applications_open = models.BooleanField(
+        default=True, help_text="When switched off, students cannot submit new applications.")
+
+    class Meta:
+        verbose_name = verbose_name_plural = "system settings"
+
+    def __str__(self):
+        return "System settings"
+
+    def save(self, *args, **kwargs):
+        self.pk = 1  # there is only ever one row
+        super().save(*args, **kwargs)
+
+    @classmethod
+    def load(cls):
+        obj, _ = cls.objects.get_or_create(pk=1)
+        return obj

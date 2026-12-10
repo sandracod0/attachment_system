@@ -7,6 +7,7 @@
  *  3. Spotlight glow that follows the mouse   (vanilla JS + CSS variables)
  *  4. Confirmation prompt for dangerous buttons (data-confirm)
  *  5. Show/hide role-specific fields on the "create user" form
+ *  6. Live running total on the assessment form
  */
 (function () {
   "use strict";
@@ -64,6 +65,14 @@
     }
   });
 
+  // Same idea for a single button (e.g. "Save and submit" next to "Save draft").
+  document.addEventListener("click", function (e) {
+    const button = e.target.closest("[data-confirm-click]");
+    if (button && !window.confirm(button.getAttribute("data-confirm-click"))) {
+      e.preventDefault();
+    }
+  });
+
   // ---- 5. Role-specific fields on the user form ----------------------------
   const roleSelect = document.getElementById("id_role");
   if (roleSelect) {
@@ -76,5 +85,25 @@
     };
     roleSelect.addEventListener("change", update);
     update();
+  }
+
+  // ---- 6. Live assessment total --------------------------------------------
+  // Only a convenience for the supervisor: the real total is always
+  // calculated again on the server when the form is saved.
+  const scoreInputs = document.querySelectorAll(".score-input");
+  const totalEl = document.getElementById("live-total");
+  if (scoreInputs.length && totalEl) {
+    const recalc = function () {
+      let total = 0;
+      scoreInputs.forEach(function (input) {
+        const value = parseFloat(input.value);
+        const max = parseFloat(input.getAttribute("data-max"));
+        input.classList.toggle("is-invalid", !isNaN(value) && (value < 0 || value > max));
+        if (!isNaN(value)) { total += value; }
+      });
+      totalEl.textContent = Math.round(total * 100) / 100;
+    };
+    scoreInputs.forEach(function (input) { input.addEventListener("input", recalc); });
+    recalc();
   }
 })();

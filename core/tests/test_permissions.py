@@ -35,6 +35,12 @@ PROTECTED_PAGES = {
     "placements:list": {Role.COORDINATOR},
     "placements:students": {Role.COORDINATOR},
     "documents:review_list": {Role.COORDINATOR},
+    # Increment 3
+    "logbooks:review_queue": {Role.ACADEMIC_SUPERVISOR, Role.INDUSTRY_SUPERVISOR},
+    "assessments:criteria": {Role.ADMIN},
+    "assessments:criterion_create": {Role.ADMIN},
+    "core:settings": {Role.ADMIN},
+    "reports:index": {Role.COORDINATOR, Role.ADMIN},
 }
 
 

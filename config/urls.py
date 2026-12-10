@@ -17,6 +17,9 @@ urlpatterns = [
     path("placements/", include("placements.urls")),
     path("documents/", include("documents.urls")),
     path("notifications/", include("notifications.urls")),
+    path("logbooks/", include("logbooks.urls")),
+    path("assessments/", include("assessments.urls")),
+    path("reports/", include("reports.urls")),
     # Django's built-in admin site: a back-up tool for system administrators.
     path("django-admin/", admin.site.urls),
 ]

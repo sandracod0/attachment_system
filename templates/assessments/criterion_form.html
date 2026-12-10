@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{% if criterion %}Edit criterion{% else %}Add criterion{% endif %}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    {% if criterion %}{% include "partials/_page_header.html" with title="Edit criterion" subtitle=criterion.name icon="bi-pencil-square" %}
+    {% else %}{% include "partials/_page_header.html" with title="Add criterion" icon="bi-plus-square" %}{% endif %}
+    <div class="card"><div class="card-body p-4">
+      {% include "partials/_form_errors.html" %}
+      <form method="post" novalidate>{% csrf_token %}
+        {% include "partials/_field.html" with field=form.name %}
+        {% include "partials/_field.html" with field=form.description %}
+        <div class="row">
+          <div class="col-md-4">{% include "partials/_field.html" with field=form.max_marks %}</div>
+          <div class="col-md-4">{% include "partials/_field.html" with field=form.assessor_type %}</div>
+          <div class="col-md-4">{% include "partials/_field.html" with field=form.order %}</div>
+        </div>
+        {% include "partials/_field.html" with field=form.is_active %}
+        <button class="btn btn-primary btn-shine" type="submit">Save</button>
+        <a href="{% url 'assessments:criteria' %}" class="btn btn-outline-secondary">Cancel</a>
+      </form>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

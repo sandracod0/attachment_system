@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% load core_tags %}
+{% block title %}Week {{ entry.week_number }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+  {% include "partials/_page_header.html" with title=title subtitle=subtitle icon="bi-journal-text" %}
+  <div class="d-flex flex-wrap gap-2 mb-3">
+    <a href="{% url 'logbooks:placement' entry.placement.pk %}" class="btn btn-outline-primary"><i class="bi bi-arrow-left" aria-hidden="true"></i> All weeks</a>
+    {% if is_owner and entry.is_editable %}
+      <a href="{% url 'logbooks:edit' entry.pk %}" class="btn btn-outline-primary"><i class="bi bi-pencil" aria-hidden="true"></i> Edit</a>
+      <form method="post" action="{% url 'logbooks:submit' entry.pk %}" data-confirm="Submit week {{ entry.week_number }} for review?">{% csrf_token %}
+        <button class="btn btn-accent btn-shine" type="submit"><i class="bi bi-send-check" aria-hidden="true"></i> {% if entry.status == 'returned' %}Resubmit{% else %}Submit{% endif %}</button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+<div class="row g-4" data-reveal>
+  <div class="col-lg-7">
+    <div class="card spotlight-card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span>{{ entry.week_start|date:"j M" }} – {{ entry.week_end|date:"j M Y" }}</span>
+        <span>{% status_badge entry %}{% if entry.is_locked %} <i class="bi bi-lock-fill text-muted" title="Approved entries are locked" aria-label="Locked"></i>{% endif %}</span>
+      </div>
+      <div class="card-body">
+        <h2 class="h6">Activities</h2><p>{{ entry.activities|linebreaksbr }}</p>
+        <h2 class="h6">Skills gained</h2><p>{{ entry.skills_gained|linebreaksbr }}</p>
+        <h2 class="h6">Challenges</h2><p class="mb-0">{{ entry.challenges|linebreaksbr|default:"—" }}</p>
+      </div>
+      <div class="card-footer small text-muted bg-transparent">
+        Submitted: {{ entry.submitted_at|date:"j M Y, H:i"|default:"not yet" }}
+        {% if entry.reviewed_at %} · Reviewed by {{ entry.reviewed_by }} on {{ entry.reviewed_at|date:"j M Y" }}{% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    {% if review_form %}
+    <div class="card mb-4">
+      <div class="card-header"><i class="bi bi-clipboard-check" aria-hidden="true"></i> Review this entry</div>
+      <div class="card-body">
+        <form method="post" action="{% url 'logbooks:review' entry.pk %}" novalidate>{% csrf_token %}
+          <fieldset class="mb-3"><legend class="visually-hidden">Decision</legend>
+            <div class="row g-2">
+              {% for radio in review_form.decision %}<div class="col-6"><label class="decision-option d-flex gap-2 align-items-center w-100" for="{{ radio.id_for_label }}">{{ radio.tag }} {{ radio.choice_label }}</label></div>{% endfor %}
+            </div>
+          </fieldset>
+          {% include "partials/_field.html" with field=review_form.comment %}
+          <button class="btn btn-primary btn-shine" type="submit">Save review</button>
+        </form>
+      </div>
+    </div>
+    {% endif %}
+    <div class="card">
+      <div class="card-header"><i class="bi bi-chat-left-text" aria-hidden="true"></i> Supervisor feedback</div>
+      <ul class="list-group list-group-flush">
+        {% for fb in feedback %}
+          <li class="list-group-item"><div class="small fw-semibold">{{ fb.author.get_full_name }} <span class="text-muted fw-normal">· {{ fb.created_at|date:"j M Y, H:i" }}</span></div><div>{{ fb.comment|linebreaksbr }}</div></li>
+        {% empty %}<li class="list-group-item small text-muted">No feedback yet.</li>{% endfor %}
+      </ul>
+      {% if comment_form %}
+      <div class="card-body border-top">
+        <form method="post" action="{% url 'logbooks:comment' entry.pk %}" novalidate>{% csrf_token %}
+          {% include "partials/_field.html" with field=comment_form.comment %}
+          <button class="btn btn-sm btn-outline-primary" type="submit">Add comment</button>
+        </form>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

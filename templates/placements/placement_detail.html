@@ -38,6 +38,20 @@
   </div>
 
   <div class="col-lg-7">
+    {% include "partials/_logbook_summary.html" with extra_class="mb-4" %}
+    <div class="row g-4 mb-4">
+      <div class="col-md-{% if my_assessor_type %}7{% else %}12{% endif %}">
+        {% include "partials/_assessment_status.html" with show_marks=user.is_coordinator %}
+      </div>
+      {% if my_assessor_type %}
+      <div class="col-md-5">
+        <div class="card spotlight-card h-100"><div class="card-body d-flex flex-column justify-content-center">
+          <p class="small text-muted">You are this student's {{ my_assessor_type }} supervisor.</p>
+          <a href="{% url 'assessments:assess' placement.pk %}" class="btn btn-accent btn-shine"><i class="bi bi-clipboard-data" aria-hidden="true"></i> Open my assessment</a>
+        </div></div>
+      </div>
+      {% endif %}
+    </div>
     {% if user.role == Role.COORDINATOR %}
     <div class="card mb-4">
       <div class="card-header"><i class="bi bi-person-plus" aria-hidden="true"></i> {% if allocation %}Re-allocate{% else %}Allocate{% endif %} supervisors</div>

@@ -18,6 +18,8 @@ from applications.models import Application, ApplicationStatus
 from core.permissions import RoleRequiredMixin, role_required
 from documents.forms import DocumentUploadForm
 from documents.services import documents_visible_to
+from assessments.services import assessor_type_for, status_for as assessment_status_for
+from logbooks.services import progress as logbook_progress
 
 from . import services
 from .forms import AllocationForm, PlacementUpdateForm
@@ -67,6 +69,9 @@ def placement_detail(request, pk):
         "allocation": placement.active_allocation,
         "documents": documents_visible_to(user).filter(Q(placement=placement) | Q(application=placement.application)),
     }
+    ctx["logbook"] = logbook_progress(placement)
+    ctx["assessments"] = assessment_status_for(placement)
+    ctx["my_assessor_type"] = assessor_type_for(user, placement)
     if user.role == Role.STUDENT:
         ctx["upload_form"] = DocumentUploadForm(for_placement=True)
     if user.role == Role.COORDINATOR:

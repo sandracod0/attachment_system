@@ -12,6 +12,7 @@ from django.utils import timezone
 
 from accounts.models import Role, User
 from core.audit import log_action
+from core.models import SystemSettings
 from notifications.services import notify, notify_many
 from placements.models import Placement
 
@@ -71,6 +72,8 @@ def submit_application(application, *, student, request=None):
     if app.student_id != student.pk:
         raise WorkflowError("You can only submit your own applications.")
     check_transition(app, S.SUBMITTED)
+    if not SystemSettings.load().applications_open:
+        raise WorkflowError("Applications are currently closed. Please check with the attachment office.")
     # A student may have several applications under review (or approved) at the
     # same time, e.g. while waiting to hear from different organisations.
     old = app.get_status_display()

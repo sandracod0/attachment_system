@@ -23,7 +23,11 @@ from applications import services as app_services
 from applications.models import Application, ApplicationStatus
 from documents.models import Document, DocumentStatus, DocumentType
 from organisations.models import Organisation
+from assessments import services as assessment_services
+from logbooks import services as logbook_services
+from logbooks.models import LogbookEntry
 from placements import services as placement_services
+from placements.models import Placement
 
 # A tiny but valid PDF, so demo documents can be downloaded and opened.
 DEMO_PDF = (b"%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n"
@@ -124,6 +128,7 @@ class Command(BaseCommand):
             )
 
         self._seed_workflow(orgs)
+        self._seed_logbooks_and_assessments()
         self.stdout.write(self.style.SUCCESS("Demo data ready (synthetic records only)."))
         self.stdout.write(f"Password for every demo account: {DEMO_PASSWORD}")
         self.stdout.write("Usernames: admin, coordinator, dr.kamau, dr.achieng, isup.wanjiru, "
@@ -197,3 +202,46 @@ class Command(BaseCommand):
             app, coordinator=coordinator, decision=ApplicationStatus.REJECTED,
             comment="The organisation has no vacancies this term. Please apply elsewhere.")
         self.stdout.write("Created demo applications, placements, allocations and documents.")
+
+    # ------------------------------------------------------------------
+    # Logbook entries, feedback and assessments (Increment 3) for Brian,
+    # whose placement started four weeks ago.
+    # ------------------------------------------------------------------
+    def _seed_logbooks_and_assessments(self):
+        placement = Placement.objects.filter(application__student__username="s13-10001-22").first()
+        if placement is None or placement.logbook_entries.exists():
+            return
+        brian = placement.student
+        kamau = User.objects.get(username="dr.kamau")
+        wanjiru = User.objects.get(username="isup.wanjiru")
+        weeks = [
+            ("Orientation, met the ICT team, set up a development laptop and read the coding standards.",
+             "Using Git in a team; the company's ticketing process.", "Getting network access took two days."),
+            ("Fixed three bugs in the staff leave web app and wrote unit tests for them.",
+             "Django testing; reading other people's code.", ""),
+            ("Helped migrate a reporting database.", "SQL.", "Not sure what to write."),
+            ("Started building a dashboard page for the sales team.", "Bootstrap layout; Chart planning.", ""),
+        ]
+        entries = []
+        for number, (activities, skills, challenges) in enumerate(weeks, start=1):
+            entries.append(LogbookEntry.objects.create(
+                placement=placement, week_number=number, activities=activities,
+                skills_gained=skills, challenges=challenges))
+        # Week 1 approved, week 2 waiting for review, week 3 returned, week 4 still a draft.
+        for entry in entries[:3]:
+            logbook_services.submit_entry(entry, student=brian)
+        logbook_services.review_entry(entries[0], reviewer=wanjiru, decision="approved",
+                                      comment="Good start. Keep notes of the tools you set up.")
+        logbook_services.review_entry(entries[2], reviewer=kamau, decision="returned",
+                                      comment="Please describe what you did in the migration and what you learnt.")
+
+        # Industry assessment submitted; academic assessment saved as a draft.
+        industry = assessment_services.get_or_start(placement, wanjiru)
+        criteria = list(assessment_services.active_criteria(industry.assessor_type))
+        assessment_services.save_assessment(
+            industry, assessor=wanjiru, submit=True, comments="Reliable and eager to learn.",
+            scores={c.pk: round(c.max_marks * 0.8) for c in criteria})
+        academic = assessment_services.get_or_start(placement, kamau)
+        first = assessment_services.active_criteria(academic.assessor_type).first()
+        assessment_services.save_assessment(academic, assessor=kamau, scores={first.pk: 24})
+        self.stdout.write("Created demo logbook entries, feedback and assessments.")

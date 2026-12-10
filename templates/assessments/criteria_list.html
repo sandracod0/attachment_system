@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Assessment criteria{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+  {% include "partials/_page_header.html" with title="Assessment criteria" subtitle="What academic and industry supervisors mark, and out of how much" icon="bi-list-check" %}
+  <a href="{% url 'assessments:criterion_create' %}" class="btn btn-accent btn-shine mb-3"><i class="bi bi-plus-lg" aria-hidden="true"></i> Add criterion</a>
+</div>
+<div class="alert alert-warning small d-flex gap-2"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+  <div>Criteria marked <strong>[placeholder]</strong> were added automatically so the system works out of the box. Replace them with the department's official criteria: add the real ones and deactivate the placeholders.</div></div>
+<div class="row g-3 mb-3">
+  {% for label, total in totals.items %}<div class="col-sm-6"><div class="card"><div class="card-body py-2 d-flex justify-content-between"><span>{{ label }} (active)</span><strong>{{ total }} marks</strong></div></div></div>{% endfor %}
+</div>
+<div class="card"><div class="table-responsive">
+  <table class="table table-modern align-middle">
+    <thead><tr><th scope="col">Criterion</th><th scope="col">Assessor</th><th scope="col">Max</th><th scope="col">Used</th><th scope="col">Status</th><th scope="col" class="text-end">Actions</th></tr></thead>
+    <tbody>
+    {% for c in criteria %}
+      <tr>
+        <td><div class="fw-semibold">{{ c.name }}</div>{% if c.description %}<div class="small text-muted">{{ c.description }}</div>{% endif %}</td>
+        <td>{{ c.get_assessor_type_display }}</td>
+        <td>{{ c.max_marks }}</td>
+        <td class="small">{{ c.times_used }} time{{ c.times_used|pluralize }}</td>
+        <td>{% if c.is_active %}<span class="badge badge-soft badge-soft-success">Active</span>{% else %}<span class="badge badge-soft badge-soft-muted">Inactive</span>{% endif %}</td>
+        <td class="text-end text-nowrap">
+          <a href="{% url 'assessments:criterion_edit' c.pk %}" class="btn btn-sm btn-outline-primary" aria-label="Edit {{ c.name }}"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+          <form method="post" action="{% url 'assessments:criterion_toggle' c.pk %}" class="d-inline">{% csrf_token %}
+            <button class="btn btn-sm {% if c.is_active %}btn-outline-danger{% else %}btn-outline-primary{% endif %}" type="submit">{% if c.is_active %}Deactivate{% else %}Activate{% endif %}</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div></div>
+{% endblock %}

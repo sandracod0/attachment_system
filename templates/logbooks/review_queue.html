@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Logbook reviews{% endblock %}
+{% block content %}
+{% include "partials/_page_header.html" with title="Logbooks to review" subtitle="Submitted entries from your students, oldest first" icon="bi-journal-check" %}
+<div class="card" data-reveal><div class="table-responsive">
+  <table class="table table-modern align-middle">
+    <thead><tr><th scope="col">Student</th><th scope="col">Week</th><th scope="col">Organisation</th><th scope="col">Submitted</th><th scope="col"><span class="visually-hidden">Review</span></th></tr></thead>
+    <tbody>
+    {% for e in entries %}
+      <tr>
+        <td><div class="fw-semibold">{{ e.placement.application.student.get_full_name }}</div><div class="small text-muted">{{ e.placement.application.student.student_profile.registration_number }}</div></td>
+        <td>Week {{ e.week_number }}</td>
+        <td>{{ e.placement.application.organisation.name }}</td>
+        <td class="small">{{ e.submitted_at|timesince }} ago</td>
+        <td class="text-end"><a class="btn btn-sm btn-accent" href="{% url 'logbooks:detail' e.pk %}">Review</a></td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="5"><div class="empty-state"><i class="bi bi-check2-all" aria-hidden="true"></i><p class="mt-2 mb-0">Nothing to review. You're all caught up.</p></div></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div></div>
+{% endblock %}

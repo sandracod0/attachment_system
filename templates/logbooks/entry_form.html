@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{% if entry %}Edit week {{ entry.week_number }}{% else %}New logbook entry{% endif %}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-9 col-xl-8">
+    {% if entry %}{% include "partials/_page_header.html" with title="Edit logbook entry" subtitle=placement.organisation.name icon="bi-pencil-square" %}
+    {% else %}{% include "partials/_page_header.html" with title="New logbook entry" subtitle=placement.organisation.name icon="bi-journal-plus" %}{% endif %}
+    {% if entry and entry.status == 'returned' %}
+      {% for fb in entry.feedback.all %}<div class="comment-box mb-2 small"><strong>{{ fb.author }}:</strong> {{ fb.comment|linebreaksbr }}</div>{% endfor %}
+    {% endif %}
+    <div class="card"><div class="card-body p-4">
+      {% include "partials/_form_errors.html" %}
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <div class="row"><div class="col-md-4">{% include "partials/_field.html" with field=form.week_number %}</div></div>
+        {% include "partials/_field.html" with field=form.activities %}
+        {% include "partials/_field.html" with field=form.skills_gained %}
+        {% include "partials/_field.html" with field=form.challenges %}
+        <div class="d-flex flex-wrap gap-2">
+          <button type="submit" name="save" class="btn btn-outline-primary">Save draft</button>
+          <button type="submit" name="submit" class="btn btn-accent btn-shine" data-confirm-click="Submit this week to your supervisors? You cannot edit it while it is being reviewed.">Save and submit</button>
+          <a href="{% url 'logbooks:placement' placement.pk %}" class="btn btn-link">Cancel</a>
+        </div>
+      </form>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

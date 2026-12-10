@@ -12,7 +12,7 @@ logbooks, feedback, assessment, notifications and reports.
 |---|---|---|
 | 1 | Project setup, accounts and roles, security, organisations, user management, CSV import, audit log, UI theme | ✅ Done |
 | 2 | Applications, documents, placements, supervisor allocation, notifications | ✅ Done |
-| 3 | Logbooks, feedback, assessments, reports, final seed data | ⏳ Next |
+| 3 | Logbooks, feedback, assessments, reports, system settings, final seed data | ✅ Done |
 
 ## Technology
 
@@ -34,6 +34,9 @@ attachment_system/
 ├── placements/      Placement, SupervisorAllocation (with history), coordinator's student list
 ├── documents/       Document uploads, protected downloads, coordinator verification
 ├── notifications/   Notification model, notify() (in-app + email), navbar unread count
+├── logbooks/        Weekly LogbookEntry + Feedback, review queue, overdue-week rules
+├── assessments/     Criteria (admin), one Assessment per assessor, computed totals, locking
+├── reports/         Five filtered reports with CSV export (no models)
 ├── templates/       base.html, partials/, 403/404/500 pages, one folder per app
 ├── static/          css/style.css, js/main.js, vendor/ (Bootstrap, icons, anime.js)
 └── media/           uploaded files (never served directly, never committed)
@@ -113,7 +116,7 @@ Password for all of them: `DemoPass#2026`
 ### What the demo data contains
 | Student | Situation |
 |---|---|
-| Brian Kiptoo (`s13-10001-22`) | Approved, placement running, both supervisors allocated |
+| Brian Kiptoo (`s13-10001-22`) | Placement running with both supervisors. Logbook: week 1 approved, week 2 submitted, week 3 **returned** (overdue), week 4 draft. Industry assessment submitted, academic one in progress |
 | Faith Njeri (`s13-10002-22`) | Approved, **no supervisors yet** (try allocating as coordinator) |
 | Kevin Omondi (`s13-10003-22`) | Submitted, **waiting for review** (try approving as coordinator) |
 | Lucy Chebet (`s11-10004-22`) | Returned for changes (try editing and resubmitting) |
@@ -151,6 +154,26 @@ python manage.py test
   and coordinators see everything. Anything else returns 404.
 - **Notifications:** `notify()` stores an in-app message and sends an email (printed in the terminal by
   default) on application status changes, document verification and supervisor allocation.
+
+## Logbooks, assessments and reports (Increment 3)
+- **Logbook:** draft → submitted → approved / returned. Returned entries can be fixed and resubmitted;
+  approved entries are **locked**. One entry per week (database constraint). Students can only write entries
+  for weeks that have started, and only while the placement is active. Only the student's *current* academic or
+  industry supervisor can review.
+- **Overdue weeks:** a week is overdue when its last day plus the grace period (System settings, default 3 days)
+  has passed and it has no submitted or approved entry. Students see a reminder on their dashboard;
+  supervisors and the coordinator see counts.
+- **Assessments:** one per assessor per placement. Marks must be between 0 and each criterion's maximum, the total
+  is always calculated by the server, and submission needs every criterion marked. Submitted assessments are
+  **locked**. Students see the status only; coordinators see totals in the placement page and report.
+- **Assessment criteria** are managed by the administrator. The 8 seeded criteria are marked **[placeholder]**:
+  replace them with the department's official criteria. A criterion that has been used cannot change its
+  maximum or assessor type (old totals would become wrong); deactivate it instead.
+- **Reports** (coordinator and administrator): students without a placement, placements without a supervisor,
+  logbook status, assessments completed or missing, and application status counts. Each has filters and
+  **Export CSV**. Exported cells starting with `= + - @` are prefixed with `'` so Excel cannot run them as
+  formulas (CSV injection).
+- **System settings** (administrator): academic year, logbook grace days, and whether applications are open.
 
 ## Deploying (summary)
 Set `DEBUG=False`, a strong `SECRET_KEY`, `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`

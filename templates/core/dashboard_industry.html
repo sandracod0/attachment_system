@@ -2,6 +2,11 @@
 {% block title %}Industry supervisor dashboard{% endblock %}
 {% block content %}
 {% include "partials/_hero.html" with hero_text="Review weekly logbooks and assess students placed at your organisation." %}
+<div class="row g-3 mb-4" data-reveal>
+  {% include "partials/_stat_card.html" with value=placements|length label="Students placed with me" icon="bi-people" tone="emerald" %}
+  {% include "partials/_stat_card.html" with value=pending_total label="Logbook entries to review" icon="bi-journal-check" tone="tangerine" %}
+  {% include "partials/_stat_card.html" with value=overdue_total label="Students with overdue logbooks" icon="bi-alarm" tone="ink" %}
+</div>
 <div class="row g-4 mb-4" data-reveal>
   <div class="col-lg-4">
     <div class="card spotlight-card h-100">

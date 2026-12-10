@@ -9,6 +9,13 @@
   {% include "partials/_stat_card.html" with value=stats.students_without_placement label="Students without placement" icon="bi-mortarboard" tone="mint" %}
   {% include "partials/_stat_card.html" with value=stats.pending_documents label="Documents to verify" icon="bi-file-earmark-check" tone="emerald" %}
 </div>
+{% if stats.overdue_logbooks %}
+<div class="alert alert-warning d-flex flex-wrap gap-2 align-items-center" role="alert" data-reveal>
+  <i class="bi bi-alarm" aria-hidden="true"></i>
+  <span class="flex-grow-1"><strong>{{ stats.overdue_logbooks }}</strong> active placement{{ stats.overdue_logbooks|pluralize }} {{ stats.overdue_logbooks|pluralize:"has,have" }} overdue logbook weeks.</span>
+  <a href="{% url 'reports:report' 'logbook-status' %}?overdue_only=1" class="btn btn-sm btn-accent">See who</a>
+</div>
+{% endif %}
 <div class="row g-4" data-reveal>
   <div class="col-lg-8">
     <div class="card h-100">
@@ -47,6 +54,7 @@
         {% endfor %}
         <li class="list-group-item d-flex justify-content-between"><span>Active placements</span><span class="badge badge-soft badge-soft-info">{{ stats.active_placements }}</span></li>
         <li class="list-group-item d-flex justify-content-between"><span>Organisations</span><span class="badge badge-soft badge-soft-muted">{{ stats.organisations }}</span></li>
+        <li class="list-group-item d-flex justify-content-between"><a href="{% url 'reports:report' 'logbook-status' %}?overdue_only=1" class="text-body">Placements with overdue logbooks</a><span class="badge badge-soft badge-soft-danger">{{ stats.overdue_logbooks }}</span></li>
       </ul>
     </div>
   </div>

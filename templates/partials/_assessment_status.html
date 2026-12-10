@@ -1,0 +1,17 @@
+{% comment %}Assessment status card. Students see the status only; marks are shown to staff.{% endcomment %}
+<div class="card spotlight-card {{ extra_class }}">
+  <div class="card-header"><i class="bi bi-clipboard-data" aria-hidden="true"></i> Assessment</div>
+  <div class="card-body py-2">
+    {% for kind, a in assessments.items %}
+    <div class="assess-state">
+      <span>{{ a.label }}</span>
+      <span>
+        {% if a.state == "submitted" %}<span class="badge badge-soft badge-soft-success">Submitted</span>
+          {% if show_marks %} <strong class="ms-1">{{ a.assessment.total|floatformat:"-2" }}</strong>{% endif %}
+        {% elif a.state == "in_progress" %}<span class="badge badge-soft badge-soft-info">In progress</span>
+        {% else %}<span class="badge badge-soft badge-soft-muted">Not started</span>{% endif %}
+      </span>
+    </div>
+    {% endfor %}
+  </div>
+</div>

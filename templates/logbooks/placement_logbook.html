@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% load core_tags %}
+{% block title %}Logbook{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+  {% include "partials/_page_header.html" with title="Weekly logbook" subtitle=placement.student.get_full_name|add:" · "|add:placement.organisation.name icon="bi-journal-text" %}
+  <div class="d-flex gap-2 mb-3">
+    <a href="{% url 'placements:detail' placement.pk %}" class="btn btn-outline-primary"><i class="bi bi-geo-alt" aria-hidden="true"></i> Placement</a>
+    {% if can_write %}<a href="{% url 'logbooks:create' placement.pk %}" class="btn btn-accent btn-shine"><i class="bi bi-plus-lg" aria-hidden="true"></i> New entry</a>{% endif %}
+  </div>
+</div>
+
+{% if progress.missing %}
+<div class="alert alert-warning d-flex gap-2" role="alert">
+  <i class="bi bi-alarm" aria-hidden="true"></i>
+  <div><strong>Overdue:</strong> week{{ progress.missing|length|pluralize }} {{ progress.missing|join:", " }} {{ progress.missing|length|pluralize:"has,have" }} no submitted entry yet.</div>
+</div>
+{% endif %}
+
+<div class="row g-3 mb-4" data-reveal>
+  {% include "partials/_stat_card.html" with value=progress.approved label="Weeks approved" icon="bi-check2-circle" tone="emerald" %}
+  {% include "partials/_stat_card.html" with value=progress.submitted label="Awaiting review" icon="bi-hourglass-split" tone="mint" %}
+  {% include "partials/_stat_card.html" with value=progress.returned label="Returned for changes" icon="bi-arrow-return-left" tone="tangerine" %}
+  {% include "partials/_stat_card.html" with value=progress.missing|length label="Overdue weeks" icon="bi-alarm" tone="ink" %}
+</div>
+
+<div class="card mb-4" data-reveal><div class="card-body">
+  <div class="d-flex justify-content-between small mb-1"><span>Progress: {{ progress.approved }} of {{ progress.total_weeks }} weeks approved</span><span>{{ progress.percent }}%</span></div>
+  <div class="progress" role="progressbar" aria-label="Logbook progress" aria-valuenow="{{ progress.percent }}" aria-valuemin="0" aria-valuemax="100" style="height: .75rem">
+    <div class="progress-bar progress-emerald" style="width: {{ progress.percent }}%"></div>
+  </div>
+</div></div>
+
+<div class="row g-3" data-reveal>
+  {% for w in weeks %}
+  <div class="col-sm-6 col-lg-4 col-xl-3">
+    <div class="card week-card h-100 {% if w.missing %}is-missing{% elif not w.started %}is-future{% endif %}">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <h2 class="h6 mb-0">Week {{ w.number }}</h2>
+          {% if w.entry %}{% status_badge w.entry %}{% elif w.missing %}<span class="badge badge-soft badge-soft-danger">Overdue</span>{% elif w.started %}<span class="badge badge-soft badge-soft-muted">Not written</span>{% else %}<span class="badge badge-soft badge-soft-muted">Upcoming</span>{% endif %}
+        </div>
+        {% if w.entry %}
+          <p class="small text-muted text-truncate-3 mb-2">{{ w.entry.activities }}</p>
+          <a href="{% url 'logbooks:detail' w.entry.pk %}" class="stretched-link small">Open entry</a>
+        {% elif w.started and can_write %}
+          <a href="{% url 'logbooks:create' placement.pk %}" class="small">Write this week</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -5,17 +5,22 @@
   </div>
   <div class="table-responsive">
     <table class="table table-modern align-middle">
-      <thead><tr><th scope="col">Student</th><th scope="col">Organisation</th><th scope="col">Dates</th><th scope="col"><span class="visually-hidden">Open</span></th></tr></thead>
+      <thead><tr><th scope="col">Student</th><th scope="col">Organisation</th><th scope="col">Logbook</th><th scope="col">My assessment</th><th scope="col"><span class="visually-hidden">Open</span></th></tr></thead>
       <tbody>
       {% for p in placements %}
         <tr>
           <td><div class="fw-semibold">{{ p.application.student.get_full_name }}</div><div class="small text-muted">{{ p.application.student.student_profile.registration_number }}</div></td>
           <td>{{ p.application.organisation.name }}</td>
-          <td class="small">{{ p.start_date|date:"j M" }} – {{ p.end_date|date:"j M Y" }}</td>
-          <td class="text-end"><a href="{% url 'placements:detail' p.pk %}" class="btn btn-sm btn-outline-primary">Open</a></td>
+          <td class="small">
+            {% if p.pending_reviews %}<a href="{% url 'logbooks:review_queue' %}" class="badge badge-soft badge-soft-info text-decoration-none">{{ p.pending_reviews }} to review</a>{% endif %}
+            {% if p.overdue_weeks %}<span class="badge badge-soft badge-soft-danger">{{ p.overdue_weeks }} overdue</span>{% endif %}
+            {% if not p.pending_reviews and not p.overdue_weeks %}<span class="badge badge-soft badge-soft-success">Up to date</span>{% endif %}
+          </td>
+          <td class="small">{% if p.my_assessment.is_submitted %}<span class="badge badge-soft badge-soft-success">Submitted</span>{% elif p.my_assessment %}<span class="badge badge-soft badge-soft-info">Draft</span>{% else %}<span class="badge badge-soft badge-soft-muted">Not started</span>{% endif %}</td>
+          <td class="text-end text-nowrap"><a href="{% url 'logbooks:placement' p.pk %}" class="btn btn-sm btn-outline-primary">Logbook</a> <a href="{% url 'placements:detail' p.pk %}" class="btn btn-sm btn-outline-primary">Open</a></td>
         </tr>
       {% empty %}
-        <tr><td colspan="4"><div class="empty-state"><i class="bi bi-people" aria-hidden="true"></i><p class="mt-2 mb-0">{{ empty_text }}</p></div></td></tr>
+        <tr><td colspan="5"><div class="empty-state"><i class="bi bi-people" aria-hidden="true"></i><p class="mt-2 mb-0">{{ empty_text }}</p></div></td></tr>
       {% endfor %}
       </tbody>
     </table>

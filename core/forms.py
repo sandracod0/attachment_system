@@ -2,6 +2,8 @@
 
 from django import forms
 
+from .models import SystemSettings
+
 
 class BootstrapFormMixin:
     """
@@ -20,3 +22,9 @@ class BootstrapFormMixin:
             else:
                 css = "form-control"
             widget.attrs["class"] = f"{widget.attrs.get('class', '')} {css}".strip()
+
+
+class SystemSettingsForm(BootstrapFormMixin, forms.ModelForm):
+    class Meta:
+        model = SystemSettings
+        fields = ["academic_year", "logbook_grace_days", "applications_open"]

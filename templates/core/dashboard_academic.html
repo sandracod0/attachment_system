@@ -4,6 +4,8 @@
 {% include "partials/_hero.html" with hero_text="Review logbooks and assess the students allocated to you." %}
 <div class="row g-3 mb-4" data-reveal>
   {% include "partials/_stat_card.html" with value=placements|length label="Allocated students" icon="bi-people" tone="emerald" %}
+  {% include "partials/_stat_card.html" with value=pending_total label="Logbook entries to review" icon="bi-journal-check" tone="tangerine" %}
+  {% include "partials/_stat_card.html" with value=overdue_total label="Students with overdue logbooks" icon="bi-alarm" tone="ink" %}
 </div>
 <div class="row g-4" data-reveal>
   <div class="col-lg-8">{% include "partials/_my_students.html" with heading="My allocated students" empty_text="No students have been allocated to you yet." %}</div>

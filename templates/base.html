@@ -38,6 +38,9 @@
         {% if user.role == Role.STUDENT %}
           <li class="nav-item"><a class="nav-link {% if app_name == 'applications' %}active{% endif %}" href="{% url 'applications:mine' %}"><i class="bi bi-send" aria-hidden="true"></i> My applications</a></li>
           <li class="nav-item"><a class="nav-link {% if app_name == 'placements' %}active{% endif %}" href="{% url 'placements:mine' %}"><i class="bi bi-geo-alt" aria-hidden="true"></i> My placement</a></li>
+          <li class="nav-item"><a class="nav-link {% if app_name == 'logbooks' %}active{% endif %}" href="{% url 'logbooks:mine' %}"><i class="bi bi-journal-text" aria-hidden="true"></i> Logbook</a></li>
+        {% elif user.role == Role.ACADEMIC_SUPERVISOR or user.role == Role.INDUSTRY_SUPERVISOR %}
+          <li class="nav-item"><a class="nav-link {% if app_name == 'logbooks' %}active{% endif %}" href="{% url 'logbooks:review_queue' %}"><i class="bi bi-journal-check" aria-hidden="true"></i> Logbooks to review</a></li>
         {% elif user.role == Role.COORDINATOR %}
           <li class="nav-item"><a class="nav-link {% if app_name == 'applications' %}active{% endif %}" href="{% url 'applications:review_list' %}"><i class="bi bi-inboxes" aria-hidden="true"></i> Applications</a></li>
           <li class="nav-item"><a class="nav-link {% if app_name == 'placements' and url_name != 'students' %}active{% endif %}" href="{% url 'placements:list' %}"><i class="bi bi-geo-alt" aria-hidden="true"></i> Placements</a></li>
@@ -50,8 +53,12 @@
               <li><a class="dropdown-item" href="{% url 'organisations:list' %}"><i class="bi bi-buildings" aria-hidden="true"></i> Organisations</a></li>
             </ul>
           </li>
+          <li class="nav-item"><a class="nav-link {% if app_name == 'reports' %}active{% endif %}" href="{% url 'reports:index' %}"><i class="bi bi-file-earmark-bar-graph" aria-hidden="true"></i> Reports</a></li>
         {% elif user.role == Role.ADMIN %}
           <li class="nav-item"><a class="nav-link {% if 'user_' in url_name or 'import' in url_name %}active{% endif %}" href="{% url 'accounts:user_list' %}"><i class="bi bi-people" aria-hidden="true"></i> Users</a></li>
+          <li class="nav-item"><a class="nav-link {% if app_name == 'assessments' %}active{% endif %}" href="{% url 'assessments:criteria' %}"><i class="bi bi-list-check" aria-hidden="true"></i> Criteria</a></li>
+          <li class="nav-item"><a class="nav-link {% if url_name == 'settings' %}active{% endif %}" href="{% url 'core:settings' %}"><i class="bi bi-sliders" aria-hidden="true"></i> Settings</a></li>
+          <li class="nav-item"><a class="nav-link {% if app_name == 'reports' %}active{% endif %}" href="{% url 'reports:index' %}"><i class="bi bi-file-earmark-bar-graph" aria-hidden="true"></i> Reports</a></li>
           <li class="nav-item"><a class="nav-link {% if url_name == 'audit_log' %}active{% endif %}" href="{% url 'core:audit_log' %}"><i class="bi bi-shield-check" aria-hidden="true"></i> Audit log</a></li>
         {% endif %}
         {% endwith %}

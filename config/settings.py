@@ -61,6 +61,9 @@ INSTALLED_APPS = [
     "placements",
     "documents",
     "notifications",
+    "logbooks",
+    "assessments",
+    "reports",
 ]
 
 MIDDLEWARE = [

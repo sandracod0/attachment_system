@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Assessment{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-9 col-xl-8">
+    {% include "partials/_page_header.html" with title=assessment.get_assessor_type_display|add:" assessment" subtitle=placement.student.get_full_name|add:" · "|add:placement.organisation.name icon="bi-clipboard-data" %}
+    <div class="alert alert-info small d-flex gap-2"><i class="bi bi-info-circle" aria-hidden="true"></i>
+      <div>You can save a draft and come back later. Once you <strong>submit</strong>, the assessment is locked and cannot be changed.</div></div>
+    <div class="card"><div class="card-body p-4">
+      {% include "partials/_form_errors.html" %}
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% for field in form.score_fields %}
+        <div class="score-row row align-items-center g-2">
+          <div class="col-md-8">
+            <label class="form-label mb-0" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            <div class="form-text mt-0">{{ field.help_text }}</div>
+          </div>
+          <div class="col-md-4">
+            {{ field }}
+            {% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+          </div>
+        </div>
+        {% empty %}
+          <p class="text-muted">No active criteria are set up for this assessment. Please contact the system administrator.</p>
+        {% endfor %}
+        <div class="d-flex justify-content-end my-3">
+          <span class="total-chip" aria-live="polite">Total <strong id="live-total">{{ assessment.total }}</strong> / {{ max_total }}</span>
+        </div>
+        {% include "partials/_field.html" with field=form.comments %}
+        <div class="d-flex flex-wrap gap-2">
+          <button type="submit" name="save" class="btn btn-outline-primary">Save draft</button>
+          <button type="submit" name="submit" class="btn btn-accent btn-shine" data-confirm-click="Submit and lock this assessment? You will not be able to change it afterwards.">Submit assessment</button>
+          <a href="{% url 'placements:detail' placement.pk %}" class="btn btn-link">Back to placement</a>
+        </div>
+      </form>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

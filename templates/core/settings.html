@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}System settings{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    {% include "partials/_page_header.html" with title="System settings" subtitle="Change how the system behaves without editing code" icon="bi-sliders" %}
+    <div class="card"><div class="card-body p-4">
+      {% include "partials/_form_errors.html" %}
+      <form method="post" novalidate>{% csrf_token %}
+        {% for field in form %}{% include "partials/_field.html" with field=field %}{% endfor %}
+        <button class="btn btn-primary btn-shine" type="submit">Save settings</button>
+      </form>
+    </div></div>
+    <p class="small text-muted mt-3"><i class="bi bi-info-circle" aria-hidden="true"></i> Security settings such as session timeout and HTTPS are set in the server's <code>.env</code> file, not here.</p>
+  </div>
+</div>
+{% endblock %}

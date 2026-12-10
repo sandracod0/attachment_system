@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+{% include "partials/_page_header.html" with title="Reports" subtitle="Filter on screen, then export to CSV for Excel" icon="bi-file-earmark-bar-graph" %}
+<div class="row g-3" data-reveal>
+  {% for slug, r in reports.items %}
+  <div class="col-md-6 col-xl-4">
+    <a href="{% url 'reports:report' slug %}" class="card spotlight-card report-card h-100 text-decoration-none text-body">
+      <div class="card-body">
+        <i class="bi {{ r.icon }}" aria-hidden="true"></i>
+        <h2 class="h6 mt-2">{{ r.title }}</h2>
+        <p class="small text-muted mb-0">{{ r.description }}</p>
+      </div>
+    </a>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

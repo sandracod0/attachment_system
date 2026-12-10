@@ -236,3 +236,24 @@ h1, h2, h3, .h1, .h2, .h3 { letter-spacing: -.02em; font-weight: 700; }
 .comment-box { background: var(--tg-50); border-left: 4px solid var(--tg-400); border-radius: .5rem; padding: .75rem 1rem; }
 .doc-icon { width: 2.25rem; height: 2.25rem; border-radius: .6rem; display: grid; place-items: center;
   background: var(--em-50); color: var(--em-700); flex-shrink: 0; }
+
+/* ==========================================================================
+   Increment 3 additions
+   ========================================================================== */
+.progress-emerald { background: linear-gradient(90deg, var(--em-600), var(--em-400)); }
+.week-card { border-top: 4px solid var(--em-200); }
+.week-card.is-missing { border-top-color: #dc2626; background: #fff7f7; }
+.week-card.is-future { opacity: .6; }
+.text-truncate-3 { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.score-row { border-bottom: 1px dashed var(--line); padding: .75rem 0; }
+.score-row:last-child { border-bottom: 0; }
+.total-chip { display: inline-flex; align-items: baseline; gap: .35rem; padding: .5rem 1rem; border-radius: .9rem;
+  background: linear-gradient(135deg, var(--em-50), var(--tg-50)); border: 1px solid var(--line); }
+.total-chip strong { font-size: 1.75rem; color: var(--em-800); }
+.report-card .bi { font-size: 1.5rem; color: var(--em-700); }
+.assess-state { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .6rem 0; }
+.assess-state + .assess-state { border-top: 1px solid var(--line); }
+@media print {
+  .app-navbar, .app-footer, .filter-bar, .btn, form { display: none !important; }
+  body { background: #fff; }
+}

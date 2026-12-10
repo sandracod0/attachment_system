@@ -8,6 +8,18 @@
   {% include "partials/_stat_card.html" with value=counts.pending_password label="Awaiting first login" icon="bi-hourglass-split" tone="tangerine" %}
   {% include "partials/_stat_card.html" with value=failed_logins label="Failed logins (all time)" icon="bi-shield-exclamation" tone="ink" %}
 </div>
+{% if placeholder_criteria %}
+<div class="alert alert-warning d-flex flex-wrap gap-2 align-items-center" role="alert" data-reveal>
+  <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+  <span class="flex-grow-1">{{ placeholder_criteria }} placeholder assessment criteri{{ placeholder_criteria|pluralize:"on,a" }} {{ placeholder_criteria|pluralize:"is,are" }} still active. Replace them with the department's official criteria.</span>
+  <a href="{% url 'assessments:criteria' %}" class="btn btn-sm btn-accent">Manage criteria</a>
+</div>
+{% endif %}
+<div class="row g-3 mb-4" data-reveal>
+  <div class="col-md-4"><a href="{% url 'assessments:criteria' %}" class="card spotlight-card report-card h-100 text-decoration-none text-body"><div class="card-body"><i class="bi bi-list-check" aria-hidden="true"></i><h2 class="h6 mt-2 mb-1">Assessment criteria</h2><p class="small text-muted mb-0">What supervisors mark, and out of how much.</p></div></a></div>
+  <div class="col-md-4"><a href="{% url 'core:settings' %}" class="card spotlight-card report-card h-100 text-decoration-none text-body"><div class="card-body"><i class="bi bi-sliders" aria-hidden="true"></i><h2 class="h6 mt-2 mb-1">System settings</h2><p class="small text-muted mb-0">Academic year {{ settings.academic_year }} · applications {% if settings.applications_open %}open{% else %}closed{% endif %}.</p></div></a></div>
+  <div class="col-md-4"><a href="{% url 'reports:index' %}" class="card spotlight-card report-card h-100 text-decoration-none text-body"><div class="card-body"><i class="bi bi-file-earmark-bar-graph" aria-hidden="true"></i><h2 class="h6 mt-2 mb-1">Reports</h2><p class="small text-muted mb-0">Filtered lists with CSV export.</p></div></a></div>
+</div>
 <div class="row g-4" data-reveal>
   <div class="col-lg-5">
     <div class="card h-100">

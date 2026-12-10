@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% load core_tags %}
+{% block title %}{{ meta.title }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+  {% include "partials/_page_header.html" with title=meta.title subtitle=meta.description icon=meta.icon %}
+  <div class="d-flex gap-2 mb-3">
+    <a href="{% url 'reports:index' %}" class="btn btn-outline-primary"><i class="bi bi-arrow-left" aria-hidden="true"></i> Reports</a>
+    <a href="{% query_replace export='csv' %}" class="btn btn-accent btn-shine"><i class="bi bi-download" aria-hidden="true"></i> Export CSV</a>
+    <button type="button" class="btn btn-outline-secondary" onclick="window.print()"><i class="bi bi-printer" aria-hidden="true"></i> Print</button>
+  </div>
+</div>
+
+<form method="get" class="filter-bar row g-2 align-items-end mb-3">
+  {% if "programme" in meta.filters %}
+  <div class="col-md-5"><label for="programme" class="form-label small">Programme contains</label>
+    <input id="programme" name="programme" value="{{ request.GET.programme }}" class="form-control" placeholder="e.g. Computer Science"></div>
+  {% endif %}
+  {% if "year" in meta.filters %}
+  <div class="col-md-3"><label for="year" class="form-label small">Year of study</label>
+    <select id="year" name="year" class="form-select"><option value="">Any</option>
+      {% for y in "123456" %}<option value="{{ y }}" {% if request.GET.year == y %}selected{% endif %}>Year {{ y }}</option>{% endfor %}</select></div>
+  {% endif %}
+  {% if "organisation" in meta.filters %}
+  <div class="col-md-4"><label for="organisation" class="form-label small">Organisation</label>
+    <select id="organisation" name="organisation" class="form-select"><option value="">All organisations</option>
+      {% for o in organisations %}<option value="{{ o.pk }}" {% if request.GET.organisation == o.pk|stringformat:"s" %}selected{% endif %}>{{ o.name }}</option>{% endfor %}</select></div>
+  {% endif %}
+  {% if "placement_status" in meta.filters %}
+  <div class="col-md-3"><label for="placement_status" class="form-label small">Placement status</label>
+    <select id="placement_status" name="placement_status" class="form-select">
+      <option value="all" {% if request.GET.placement_status == "all" %}selected{% endif %}>All</option>
+      {% for value, label in placement_statuses %}<option value="{{ value }}" {% if request.GET.placement_status == value or not request.GET.placement_status and default_placement_status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+  {% endif %}
+  {% if "overdue_only" in meta.filters %}
+  <div class="col-md-3"><div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="overdue_only" name="overdue_only" value="1" {% if request.GET.overdue_only == "1" %}checked{% endif %}><label class="form-check-label" for="overdue_only">Only students with overdue weeks</label></div></div>
+  {% endif %}
+  {% if "missing_only" in meta.filters %}
+  <div class="col-md-3"><div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="missing_only" name="missing_only" value="1" {% if request.GET.missing_only == "1" %}checked{% endif %}><label class="form-check-label" for="missing_only">Only incomplete assessments</label></div></div>
+  {% endif %}
+  {% if "include_partial" in meta.filters %}
+  <div class="col-md-4"><div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="include_partial" name="include_partial" value="1" {% if request.GET.include_partial == "1" %}checked{% endif %}><label class="form-check-label" for="include_partial">Also show placements missing only an industry supervisor</label></div></div>
+  {% endif %}
+  <div class="col-md-2 d-grid ms-auto"><button class="btn btn-primary" type="submit"><i class="bi bi-funnel" aria-hidden="true"></i> Apply</button></div>
+</form>
+
+<p class="small text-muted">{{ rows|length }} row{{ rows|length|pluralize }} · generated {% now "j M Y, H:i" %}</p>
+<div class="card" data-reveal><div class="table-responsive">
+  <table class="table table-modern table-sm align-middle">
+    <thead><tr>{% for h in header %}<th scope="col">{{ h }}</th>{% endfor %}</tr></thead>
+    <tbody>
+      {% for row in rows %}<tr {% if forloop.last and slug == "application-status" %}class="fw-bold"{% endif %}>{% for cell in row %}<td>{{ cell|default_if_none:"" }}</td>{% endfor %}</tr>
+      {% empty %}<tr><td colspan="{{ header|length }}"><div class="empty-state"><i class="bi bi-emoji-smile" aria-hidden="true"></i><p class="mt-2 mb-0">Nothing to report for these filters.</p></div></td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div></div>
+{% endblock %}
