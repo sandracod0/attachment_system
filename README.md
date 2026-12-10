@@ -44,6 +44,8 @@ attachment_system/
 
 ## Setup on Windows with VS Code
 
+> A more detailed, beginner-friendly version with troubleshooting is in [`docs/SETUP_WINDOWS.md`](docs/SETUP_WINDOWS.md).
+
 ### 1. Install the tools
 - **Python 3.12** from python.org. Tick *"Add python.exe to PATH"* during installation.
 - **Git** from git-scm.com.
