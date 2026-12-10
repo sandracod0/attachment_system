@@ -123,6 +123,9 @@ Password for all of them: `DemoPass#2026`
 | Samuel Mwangi (`s11-10005-22`) | Draft |
 | Diana Wairimu (`s13-10006-21`) | Rejected, so she has no placement |
 
+## Defending the project
+See [`docs/DEFENCE_NOTES.md`](docs/DEFENCE_NOTES.md): a demo script, every requirement mapped to its code and tests, design decisions and likely panel questions.
+
 ## Running the tests
 ```powershell
 python manage.py test
