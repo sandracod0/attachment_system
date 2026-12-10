@@ -1,27 +1,54 @@
 {% extends "base.html" %}
+{% load core_tags %}
 {% block title %}Coordinator dashboard{% endblock %}
 {% block content %}
 {% include "partials/_hero.html" with hero_text="Oversee applications, placements, supervisors and reports." %}
 <div class="row g-3 mb-4" data-reveal>
-  {% include "partials/_stat_card.html" with value=stats.students label="Active students" icon="bi-mortarboard" tone="emerald" %}
-  {% include "partials/_stat_card.html" with value=stats.organisations label="Organisations" icon="bi-buildings" tone="tangerine" %}
-  {% include "partials/_stat_card.html" with value=stats.academic_supervisors label="Academic supervisors" icon="bi-person-workspace" tone="mint" %}
-  {% include "partials/_stat_card.html" with value=stats.industry_supervisors label="Industry supervisors" icon="bi-person-badge" tone="ink" %}
+  {% include "partials/_stat_card.html" with value=stats.pending_applications label="Applications to review" icon="bi-inboxes" tone="tangerine" %}
+  {% include "partials/_stat_card.html" with value=stats.unallocated label="Placements without supervisors" icon="bi-person-exclamation" tone="ink" %}
+  {% include "partials/_stat_card.html" with value=stats.students_without_placement label="Students without placement" icon="bi-mortarboard" tone="mint" %}
+  {% include "partials/_stat_card.html" with value=stats.pending_documents label="Documents to verify" icon="bi-file-earmark-check" tone="emerald" %}
 </div>
 <div class="row g-4" data-reveal>
-  <div class="col-md-6">
-    <div class="card spotlight-card h-100"><div class="card-body">
-      <h2 class="h5"><i class="bi bi-buildings" aria-hidden="true"></i> Organisations</h2>
-      <p class="text-muted">Add and update host organisations before students apply.</p>
-      <a href="{% url 'organisations:list' %}" class="btn btn-primary btn-sm">Manage organisations</a>
-    </div></div>
+  <div class="col-lg-8">
+    <div class="card h-100">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-hourglass-split" aria-hidden="true"></i> Waiting longest for review</span>
+        <a href="{% url 'applications:review_list' %}?status=submitted" class="small">All submitted</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-modern align-middle">
+          <thead><tr><th scope="col">Student</th><th scope="col">Organisation</th><th scope="col">Submitted</th><th scope="col"><span class="visually-hidden">Review</span></th></tr></thead>
+          <tbody>
+          {% for app in recent %}
+            <tr>
+              <td><div class="fw-semibold">{{ app.student.get_full_name }}</div><div class="small text-muted">{{ app.student.student_profile.registration_number }}</div></td>
+              <td>{{ app.organisation.name }}</td>
+              <td class="small">{{ app.submitted_at|timesince }} ago</td>
+              <td class="text-end"><a href="{% url 'applications:review' app.pk %}" class="btn btn-sm btn-accent">Review</a></td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="4"><div class="empty-state"><i class="bi bi-check2-circle" aria-hidden="true"></i><p class="mt-2 mb-0">No applications are waiting. Well done!</p></div></td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
   </div>
-  <div class="col-md-6">
-    <div class="card spotlight-card h-100"><div class="card-body">
-      <h2 class="h5"><i class="bi bi-person-badge" aria-hidden="true"></i> Industry supervisors</h2>
-      <p class="text-muted">Register workplace supervisors so they can review logbooks.</p>
-      <a href="{% url 'accounts:industry_supervisor_create' %}" class="btn btn-accent btn-sm">Register supervisor</a>
-    </div></div>
+  <div class="col-lg-4">
+    <div class="card h-100">
+      <div class="card-header"><i class="bi bi-bar-chart" aria-hidden="true"></i> Applications by status</div>
+      <ul class="list-group list-group-flush">
+        {% for label, value, n in status_counts %}
+          <li class="list-group-item d-flex justify-content-between align-items-center">
+            <a href="{% url 'applications:review_list' %}?status={{ value }}" class="text-body">{{ label }}</a>
+            <span class="badge badge-soft badge-soft-success">{{ n }}</span>
+          </li>
+        {% endfor %}
+        <li class="list-group-item d-flex justify-content-between"><span>Active placements</span><span class="badge badge-soft badge-soft-info">{{ stats.active_placements }}</span></li>
+        <li class="list-group-item d-flex justify-content-between"><span>Organisations</span><span class="badge badge-soft badge-soft-muted">{{ stats.organisations }}</span></li>
+      </ul>
+    </div>
   </div>
 </div>
 {% endblock %}

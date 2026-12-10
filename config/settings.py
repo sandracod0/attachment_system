@@ -57,6 +57,10 @@ INSTALLED_APPS = [
     "core",
     "accounts",
     "organisations",
+    "applications",
+    "placements",
+    "documents",
+    "notifications",
 ]
 
 MIDDLEWARE = [
@@ -86,6 +90,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "core.context_processors.site",
+                "notifications.context_processors.unread_notifications",
             ],
         },
     },

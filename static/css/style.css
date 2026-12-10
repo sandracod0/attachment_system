@@ -45,7 +45,7 @@ h1, h2, h3, .h1, .h2, .h3 { letter-spacing: -.02em; font-weight: 700; }
   background: linear-gradient(100deg, var(--em-900) 0%, var(--em-700) 60%, var(--em-600) 100%);
   box-shadow: 0 4px 20px -8px rgba(6, 78, 59, .6);
 }
-.app-navbar .nav-link { color: rgba(255, 255, 255, .85); border-radius: .5rem; padding: .45rem .8rem !important; transition: background .2s; }
+.app-navbar .nav-link { white-space: nowrap; color: rgba(255, 255, 255, .85); border-radius: .5rem; padding: .45rem .8rem !important; transition: background .2s; }
 .app-navbar .nav-link:hover, .app-navbar .nav-link:focus { color: #fff; background: rgba(255, 255, 255, .1); }
 .app-navbar .nav-link.active { color: #fff; background: rgba(255, 255, 255, .16); box-shadow: inset 0 -2px 0 var(--tg-400); }
 .brand-mark {
@@ -189,3 +189,50 @@ h1, h2, h3, .h1, .h2, .h3 { letter-spacing: -.02em; font-weight: 700; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .js-anim [data-reveal] > *, .js-anim [data-reveal].reveal-self { opacity: 1 !important; }
 }
+
+/* ==========================================================================
+   Increment 2 additions
+   ========================================================================== */
+.badge-soft-info { background: #e0f2fe; color: #075985; }
+
+/* Notification bell in the navbar */
+.btn-bell { position: relative; color: #fff; border: 1px solid rgba(255, 255, 255, .25); border-radius: .75rem; }
+.btn-bell:hover, .btn-bell:focus { color: #fff; background: rgba(255, 255, 255, .12); }
+.bell-count {
+  position: absolute; top: -.4rem; right: -.4rem; min-width: 1.25rem; height: 1.25rem; padding: 0 .3rem;
+  border-radius: 99px; background: var(--tg-400); color: var(--ink); font-size: .7rem; font-weight: 700;
+  display: grid; place-items: center; box-shadow: 0 0 0 2px var(--em-800);
+}
+.bell-count.pulse { animation: pulse 2s ease-out infinite; }
+@keyframes pulse { 0% { box-shadow: 0 0 0 2px var(--em-800), 0 0 0 2px rgba(251, 146, 60, .7); }
+                   100% { box-shadow: 0 0 0 2px var(--em-800), 0 0 0 12px rgba(251, 146, 60, 0); } }
+
+/* Workflow stepper (Draft -> Submitted -> Decision -> Placement) */
+.stepper { display: flex; gap: .5rem; list-style: none; padding: 0; margin: 0; }
+.stepper li { flex: 1; text-align: center; position: relative; font-size: .8rem; color: var(--muted); }
+.stepper li::before {
+  content: ""; position: absolute; top: 1rem; left: -50%; width: 100%; height: 3px; background: var(--line); z-index: 0;
+}
+.stepper li:first-child::before { display: none; }
+.stepper .dot {
+  position: relative; z-index: 1; width: 2rem; height: 2rem; margin: 0 auto .35rem; border-radius: 50%;
+  display: grid; place-items: center; background: #fff; border: 2px solid var(--line); color: var(--muted);
+}
+.stepper li.done { color: var(--em-800); font-weight: 600; }
+.stepper li.done .dot { background: var(--em-600); border-color: var(--em-600); color: #fff; }
+.stepper li.done::before { background: var(--em-500); }
+.stepper li.current { color: var(--tg-700); font-weight: 600; }
+.stepper li.current .dot { border-color: var(--tg-500); color: var(--tg-700); background: var(--tg-50); }
+.stepper li.failed .dot { background: #fee2e2; border-color: #dc2626; color: #991b1b; }
+
+/* Notification list */
+.notif-item { border-left: 4px solid transparent; }
+.notif-item.unread { border-left-color: var(--tg-400); background: var(--tg-50); }
+.notif-item button { text-align: left; }
+
+/* Decision radio cards on the review page */
+.decision-option { border: 1px solid var(--line); border-radius: .75rem; padding: .75rem 1rem; cursor: pointer; }
+.decision-option:has(input:checked) { border-color: var(--em-600); background: var(--em-50); }
+.comment-box { background: var(--tg-50); border-left: 4px solid var(--tg-400); border-radius: .5rem; padding: .75rem 1rem; }
+.doc-icon { width: 2.25rem; height: 2.25rem; border-radius: .6rem; display: grid; place-items: center;
+  background: var(--em-50); color: var(--em-700); flex-shrink: 0; }

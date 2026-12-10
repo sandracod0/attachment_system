@@ -32,3 +32,55 @@ def make_user(role, username=None, must_change_password=False, **profile):
             position="Manager",
         )
     return user
+
+
+# ---------------------------------------------------------------------------
+# Increment 2 helpers
+# ---------------------------------------------------------------------------
+import io  # noqa: E402
+import itertools  # noqa: E402
+import zipfile  # noqa: E402
+from datetime import timedelta  # noqa: E402
+
+from django.core.files.uploadedfile import SimpleUploadedFile  # noqa: E402
+from django.utils import timezone  # noqa: E402
+
+
+_org_numbers = itertools.count(1)
+
+
+def make_application(student, organisation=None, status="draft", start_in_days=14, weeks=12):
+    """Create an application directly in the given status (bypassing the workflow)."""
+    from applications.models import Application
+    start = timezone.localdate() + timedelta(days=start_in_days)
+    return Application.objects.create(
+        student=student, organisation=organisation or make_org(f"Org {next(_org_numbers)}"),
+        proposed_start_date=start, proposed_end_date=start + timedelta(weeks=weeks), status=status,
+    )
+
+
+def make_placement(student, organisation=None):
+    """An approved application plus its placement."""
+    from placements.models import Placement
+    app = make_application(student, organisation, status="approved")
+    return Placement.objects.create(application=app, start_date=app.proposed_start_date,
+                                    end_date=app.proposed_end_date)
+
+
+# Smallest byte sequences that pass each magic-number check.
+PDF_BYTES = b"%PDF-1.4\n%synthetic test file\n%%EOF\n"
+PNG_BYTES = b"\x89PNG\r\n\x1a\n" + b"\x00" * 32
+JPG_BYTES = b"\xff\xd8\xff\xe0" + b"\x00" * 32
+
+
+def docx_bytes(include_document_xml=True):
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as archive:
+        archive.writestr("[Content_Types].xml", "<Types/>")
+        if include_document_xml:
+            archive.writestr("word/document.xml", "<w:document/>")
+    return buffer.getvalue()
+
+
+def upload(name, content, content_type):
+    return SimpleUploadedFile(name, content, content_type=content_type)

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% load core_tags %}
+{% block title %}Placements{% endblock %}
+{% block content %}
+{% include "partials/_page_header.html" with title="Placements" subtitle="Confirmed placements and their supervisors" icon="bi-geo-alt" %}
+<form method="get" class="filter-bar row g-2 align-items-end mb-3" role="search">
+  <div class="col-md-5">
+    <label for="q" class="form-label small">Search</label>
+    <input type="search" id="q" name="q" value="{{ request.GET.q }}" class="form-control" placeholder="Student, reg. no. or organisation">
+  </div>
+  <div class="col-6 col-md-2">
+    <label for="status" class="form-label small">Status</label>
+    <select id="status" name="status" class="form-select">
+      <option value="">Any</option>
+      {% for value, label in statuses %}<option value="{{ value }}" {% if request.GET.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-6 col-md-3">
+    <label for="allocation" class="form-label small">Supervisors</label>
+    <select id="allocation" name="allocation" class="form-select">
+      <option value="">Any</option>
+      <option value="no" {% if request.GET.allocation == "no" %}selected{% endif %}>Not allocated</option>
+      <option value="yes" {% if request.GET.allocation == "yes" %}selected{% endif %}>Allocated</option>
+    </select>
+  </div>
+  <div class="col-md-2 d-grid"><button class="btn btn-primary" type="submit"><i class="bi bi-funnel" aria-hidden="true"></i> Filter</button></div>
+</form>
+<div class="card"><div class="table-responsive">
+  <table class="table table-modern align-middle">
+    <thead><tr><th scope="col">Student</th><th scope="col">Organisation</th><th scope="col">Dates</th><th scope="col">Status</th><th scope="col">Supervisors</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+    <tbody>
+    {% for p in object_list %}
+      <tr>
+        <td><div class="fw-semibold">{{ p.application.student.get_full_name }}</div><div class="small text-muted">{{ p.application.student.student_profile.registration_number }}</div></td>
+        <td>{{ p.application.organisation.name }}</td>
+        <td class="small">{{ p.start_date|date:"j M Y" }} – {{ p.end_date|date:"j M Y" }}</td>
+        <td>{% status_badge p %}</td>
+        <td>{% if p.is_allocated %}<span class="badge badge-soft badge-soft-success"><i class="bi bi-check-lg" aria-hidden="true"></i> Allocated</span>{% else %}<span class="badge badge-soft badge-soft-warning">Not allocated</span>{% endif %}</td>
+        <td class="text-end"><a href="{% url 'placements:detail' p.pk %}" class="btn btn-sm {% if p.is_allocated %}btn-outline-primary{% else %}btn-accent{% endif %}">{% if p.is_allocated %}Open{% else %}Allocate{% endif %}</a></td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="6"><div class="empty-state"><i class="bi bi-geo" aria-hidden="true"></i><p class="mt-2 mb-0">No placements match.</p></div></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div></div>
+{% include "partials/_pagination.html" %}
+{% endblock %}

@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% load core_tags %}
+{% block title %}Placement{% endblock %}
+{% block content %}
+{% include "partials/_page_header.html" with title=placement.student.get_full_name subtitle=placement.organisation.name icon="bi-geo-alt" %}
+<div class="row g-4" data-reveal>
+  <div class="col-lg-5">
+    <div class="card spotlight-card mb-4">
+      <div class="card-header d-flex justify-content-between align-items-center">Placement {% status_badge placement %}</div>
+      <div class="card-body">
+        <dl class="row small mb-0">
+          <dt class="col-5">Student</dt><dd class="col-7">{{ placement.student.get_full_name }}<br><span class="text-muted">{{ placement.student.student_profile.registration_number }}</span></dd>
+          <dt class="col-5">Organisation</dt><dd class="col-7">{{ placement.organisation.name }}<br><span class="text-muted">{{ placement.organisation.address }}, {{ placement.organisation.county }}</span></dd>
+          <dt class="col-5">Contact</dt><dd class="col-7">{{ placement.organisation.contact_person }} · {{ placement.organisation.phone }}</dd>
+          <dt class="col-5">Dates</dt><dd class="col-7">{{ placement.start_date|date:"j M Y" }} – {{ placement.end_date|date:"j M Y" }} ({{ placement.duration_weeks }} weeks)</dd>
+          <dt class="col-5">Confirmed</dt><dd class="col-7">{{ placement.confirmed_at|date:"j M Y" }}{% if placement.confirmed_by %} by {{ placement.confirmed_by }}{% endif %}</dd>
+        </dl>
+      </div>
+    </div>
+    <div class="card spotlight-card mb-4">
+      <div class="card-header"><i class="bi bi-people" aria-hidden="true"></i> Supervisors</div>
+      <div class="card-body">
+        {% if allocation %}
+          <div class="d-flex gap-3 align-items-center mb-3">
+            <span class="avatar" style="background: var(--em-100)" aria-hidden="true">{{ allocation.academic_supervisor.first_name|first }}{{ allocation.academic_supervisor.last_name|first }}</span>
+            <div><div class="fw-semibold">{{ allocation.academic_supervisor.get_full_name }}</div><div class="small text-muted">Academic supervisor · {{ allocation.academic_supervisor.email }}</div></div>
+          </div>
+          <div class="d-flex gap-3 align-items-center">
+            <span class="avatar" style="background: var(--tg-100)" aria-hidden="true">{% if allocation.industry_supervisor %}{{ allocation.industry_supervisor.first_name|first }}{{ allocation.industry_supervisor.last_name|first }}{% else %}?{% endif %}</span>
+            <div>{% if allocation.industry_supervisor %}<div class="fw-semibold">{{ allocation.industry_supervisor.get_full_name }}</div><div class="small text-muted">Industry supervisor · {{ allocation.industry_supervisor.email }}</div>
+                 {% else %}<div class="text-muted small">Industry supervisor not yet allocated</div>{% endif %}</div>
+          </div>
+        {% else %}
+          <p class="text-muted mb-0"><i class="bi bi-hourglass-split" aria-hidden="true"></i> Supervisors have not been allocated yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    {% if user.role == Role.COORDINATOR %}
+    <div class="card mb-4">
+      <div class="card-header"><i class="bi bi-person-plus" aria-hidden="true"></i> {% if allocation %}Re-allocate{% else %}Allocate{% endif %} supervisors</div>
+      <div class="card-body">
+        <form method="post" action="{% url 'placements:allocate' placement.pk %}" novalidate>{% csrf_token %}
+          <div class="row">
+            <div class="col-md-6">{% include "partials/_field.html" with field=allocation_form.academic_supervisor %}</div>
+            <div class="col-md-6">{% include "partials/_field.html" with field=allocation_form.industry_supervisor %}</div>
+          </div>
+          <button class="btn btn-accent btn-shine" type="submit">Save allocation</button>
+          <a class="btn btn-link btn-sm" href="{% url 'accounts:industry_supervisor_create' %}">Register a new industry supervisor</a>
+        </form>
+      </div>
+    </div>
+    <div class="card mb-4">
+      <div class="card-header"><i class="bi bi-calendar-check" aria-hidden="true"></i> Confirmed dates and status</div>
+      <div class="card-body">
+        <form method="post" action="{% url 'placements:update' placement.pk %}" novalidate>{% csrf_token %}
+          <div class="row">
+            <div class="col-md-4">{% include "partials/_field.html" with field=update_form.start_date %}</div>
+            <div class="col-md-4">{% include "partials/_field.html" with field=update_form.end_date %}</div>
+            <div class="col-md-4">{% include "partials/_field.html" with field=update_form.status %}</div>
+          </div>
+          <button class="btn btn-primary" type="submit">Update placement</button>
+        </form>
+      </div>
+    </div>
+    {% endif %}
+
+    {% if user.role == Role.STUDENT %}
+      {% url 'documents:upload_placement' placement.pk as upload_url %}
+      {% include "partials/_documents.html" with documents=documents upload_form=upload_form upload_url=upload_url can_delete=True %}
+    {% else %}
+      {% include "partials/_documents.html" with documents=documents review=user.is_coordinator %}
+    {% endif %}
+
+    {% if history %}
+    <div class="card mt-4">
+      <div class="card-header"><i class="bi bi-clock-history" aria-hidden="true"></i> Allocation history</div>
+      <div class="table-responsive"><table class="table table-modern table-sm align-middle">
+        <thead><tr><th scope="col">Date</th><th scope="col">Academic</th><th scope="col">Industry</th><th scope="col">By</th><th scope="col">State</th></tr></thead>
+        <tbody>{% for a in history %}
+          <tr><td class="small">{{ a.allocated_at|date:"j M Y H:i" }}</td><td>{{ a.academic_supervisor }}</td><td>{{ a.industry_supervisor|default:"—" }}</td><td class="small">{{ a.allocated_by|default:"—" }}</td>
+          <td>{% if a.is_active %}<span class="badge badge-soft badge-soft-success">Current</span>{% else %}<span class="badge badge-soft badge-soft-muted">Ended</span>{% endif %}</td></tr>
+        {% endfor %}</tbody>
+      </table></div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

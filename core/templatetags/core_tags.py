@@ -22,3 +22,25 @@ def add_class(field, css):
     """Render a form field with an extra CSS class: {{ form.name|add_class:'x' }}"""
     existing = field.field.widget.attrs.get("class", "")
     return field.as_widget(attrs={"class": f"{existing} {css}".strip()})
+
+
+# Colour of the status badge for each workflow status.
+STATUS_BADGES = {
+    "draft": "badge-soft-muted",
+    "submitted": "badge-soft-info",
+    "pending": "badge-soft-warning",
+    "returned": "badge-soft-warning",
+    "approved": "badge-soft-success",
+    "verified": "badge-soft-success",
+    "active": "badge-soft-success",
+    "completed": "badge-soft-info",
+    "rejected": "badge-soft-danger",
+}
+
+
+@register.inclusion_tag("partials/_status_badge.html")
+def status_badge(obj, field="status"):
+    """{% status_badge application %} -> a coloured pill showing the status label."""
+    value = getattr(obj, field)
+    label = getattr(obj, f"get_{field}_display")()
+    return {"css": STATUS_BADGES.get(value, "badge-soft-muted"), "label": label}

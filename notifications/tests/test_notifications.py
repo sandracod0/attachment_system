@@ -1,0 +1,58 @@
+from django.core import mail
+from django.test import TestCase
+from django.urls import reverse
+
+from accounts.models import Role
+from core.tests.utils import make_user
+from notifications.models import Notification
+from notifications.services import notify
+
+
+class NotificationTests(TestCase):
+    def setUp(self):
+        self.user = make_user(Role.STUDENT, username="stud")
+        self.other = make_user(Role.STUDENT, username="other")
+        self.client.force_login(self.user)
+
+    def test_notify_stores_and_emails(self):
+        with self.captureOnCommitCallbacks(execute=True):
+            notify(self.user, "Hello there", "/dashboard/")
+        self.assertEqual(self.user.notifications.count(), 1)
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertIn("Hello there", mail.outbox[0].body)
+
+    def test_inactive_users_are_not_notified(self):
+        self.other.is_active = False
+        self.other.save()
+        self.assertIsNone(notify(self.other, "Ignored"))
+
+    def test_unread_count_in_navbar(self):
+        notify(self.user, "One")
+        notify(self.user, "Two")
+        response = self.client.get(reverse("notifications:list"))
+        self.assertEqual(response.context["unread_notification_count"], 2)
+
+    def test_open_marks_read_and_redirects(self):
+        n = notify(self.user, "Go", "/applications/mine/")
+        response = self.client.post(reverse("notifications:open", args=[n.pk]))
+        self.assertRedirects(response, "/applications/mine/")
+        n.refresh_from_db()
+        self.assertTrue(n.is_read)
+
+    def test_external_links_are_not_followed(self):
+        n = notify(self.user, "Phish", "https://evil.example.com/")
+        response = self.client.post(reverse("notifications:open", args=[n.pk]))
+        self.assertRedirects(response, reverse("notifications:list"))
+
+    def test_cannot_open_someone_elses_notification(self):
+        n = notify(self.other, "Private")
+        self.assertEqual(self.client.post(reverse("notifications:open", args=[n.pk])).status_code, 404)
+        n.refresh_from_db()
+        self.assertFalse(n.is_read)
+
+    def test_mark_all_read_only_affects_own(self):
+        notify(self.user, "Mine")
+        notify(self.other, "Theirs")
+        self.client.post(reverse("notifications:mark_all_read"))
+        self.assertFalse(Notification.objects.filter(recipient=self.user, is_read=False).exists())
+        self.assertTrue(Notification.objects.filter(recipient=self.other, is_read=False).exists())

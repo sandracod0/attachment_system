@@ -1,0 +1,61 @@
+{% comment %}
+Document list + optional upload form.
+Usage: {% include "partials/_documents.html" with documents=documents upload_form=upload_form upload_url=... can_delete=True review=False %}
+{% endcomment %}
+{% load core_tags %}
+<div class="card spotlight-card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span><i class="bi bi-paperclip" aria-hidden="true"></i> Documents</span>
+    <span class="badge badge-soft badge-soft-muted">{{ documents|length }}</span>
+  </div>
+  <ul class="list-group list-group-flush">
+    {% for doc in documents %}
+    <li class="list-group-item d-flex gap-3 align-items-start">
+      <span class="doc-icon" aria-hidden="true"><i class="bi {% if doc.extension == 'pdf' %}bi-filetype-pdf{% elif doc.extension == 'docx' %}bi-filetype-docx{% else %}bi-file-earmark-image{% endif %}"></i></span>
+      <div class="flex-grow-1 min-w-0">
+        <a href="{% url 'documents:download' doc.pk %}" class="fw-semibold text-break">{{ doc.original_name }}</a>
+        <div class="small text-muted">{{ doc.get_document_type_display }} · {{ doc.uploaded_at|date:"j M Y" }} · {% status_badge doc %}</div>
+        {% if doc.reviewer_comment %}<div class="small mt-1"><i class="bi bi-chat-left-text" aria-hidden="true"></i> {{ doc.reviewer_comment }}</div>{% endif %}
+      </div>
+      {% if can_delete and doc.owner_id == user.pk and doc.status != 'verified' %}
+      <form method="post" action="{% url 'documents:delete' doc.pk %}" data-confirm="Delete {{ doc.original_name }}?">{% csrf_token %}
+        <button class="btn btn-sm btn-outline-danger" type="submit" aria-label="Delete {{ doc.original_name }}"><i class="bi bi-trash" aria-hidden="true"></i></button>
+      </form>
+      {% endif %}
+      {% if review and doc.status == 'pending' %}
+      <div class="d-flex gap-1">
+        <form method="post" action="{% url 'documents:review' doc.pk %}">{% csrf_token %}
+          <input type="hidden" name="decision" value="verified"><input type="hidden" name="next" value="{{ request.path }}">
+          <button class="btn btn-sm btn-primary" type="submit"><i class="bi bi-check-lg" aria-hidden="true"></i> Verify</button>
+        </form>
+        <button class="btn btn-sm btn-outline-danger" type="button" data-bs-toggle="collapse" data-bs-target="#reject-{{ doc.pk }}" aria-expanded="false" aria-controls="reject-{{ doc.pk }}">Reject</button>
+      </div>
+      {% endif %}
+    </li>
+    {% if review and doc.status == 'pending' %}
+    <li class="list-group-item collapse" id="reject-{{ doc.pk }}">
+      <form method="post" action="{% url 'documents:review' doc.pk %}" class="d-flex gap-2">{% csrf_token %}
+        <input type="hidden" name="decision" value="rejected"><input type="hidden" name="next" value="{{ request.path }}">
+        <label class="visually-hidden" for="reason-{{ doc.pk }}">Reason for rejecting</label>
+        <input id="reason-{{ doc.pk }}" name="comment" class="form-control form-control-sm" placeholder="Reason (required)" required maxlength="255">
+        <button class="btn btn-sm btn-danger" type="submit">Reject</button>
+      </form>
+    </li>
+    {% endif %}
+    {% empty %}
+    <li class="list-group-item text-muted small">No documents uploaded yet.</li>
+    {% endfor %}
+  </ul>
+  {% if upload_form %}
+  <div class="card-body border-top">
+    <form method="post" action="{{ upload_url }}" enctype="multipart/form-data" novalidate>
+      {% csrf_token %}
+      <div class="row g-2">
+        <div class="col-md-5">{% include "partials/_field.html" with field=upload_form.document_type %}</div>
+        <div class="col-md-7">{% include "partials/_field.html" with field=upload_form.file %}</div>
+      </div>
+      <button class="btn btn-accent btn-sm btn-shine" type="submit"><i class="bi bi-cloud-upload" aria-hidden="true"></i> Upload</button>
+    </form>
+  </div>
+  {% endif %}
+</div>

@@ -2,7 +2,11 @@
 {% block title %}Academic supervisor dashboard{% endblock %}
 {% block content %}
 {% include "partials/_hero.html" with hero_text="Review logbooks and assess the students allocated to you." %}
-<div data-reveal>
-  {% include "partials/_coming_next.html" with icon="bi-people" heading="Allocated students" text="Students allocated to you by the attachment coordinator will be listed here." %}
+<div class="row g-3 mb-4" data-reveal>
+  {% include "partials/_stat_card.html" with value=placements|length label="Allocated students" icon="bi-people" tone="emerald" %}
+</div>
+<div class="row g-4" data-reveal>
+  <div class="col-lg-8">{% include "partials/_my_students.html" with heading="My allocated students" empty_text="No students have been allocated to you yet." %}</div>
+  <div class="col-lg-4">{% include "partials/_recent_notifications.html" %}</div>
 </div>
 {% endblock %}

@@ -11,8 +11,8 @@ logbooks, feedback, assessment, notifications and reports.
 | Increment | Scope | Status |
 |---|---|---|
 | 1 | Project setup, accounts and roles, security, organisations, user management, CSV import, audit log, UI theme | ✅ Done |
-| 2 | Applications, documents, placements, supervisor allocation, notifications | ⏳ Next |
-| 3 | Logbooks, feedback, assessments, reports, final seed data | ⏳ |
+| 2 | Applications, documents, placements, supervisor allocation, notifications | ✅ Done |
+| 3 | Logbooks, feedback, assessments, reports, final seed data | ⏳ Next |
 
 ## Technology
 
@@ -30,6 +30,10 @@ attachment_system/
 ├── accounts/        custom User + profiles, login, password change,
 │                    user management, CSV import (services.py holds the rules)
 ├── organisations/   host organisations (coordinator)
+├── applications/    Application model + workflow (draft → submitted → approved/returned/rejected)
+├── placements/      Placement, SupervisorAllocation (with history), coordinator's student list
+├── documents/       Document uploads, protected downloads, coordinator verification
+├── notifications/   Notification model, notify() (in-app + email), navbar unread count
 ├── templates/       base.html, partials/, 403/404/500 pages, one folder per app
 ├── static/          css/style.css, js/main.js, vendor/ (Bootstrap, icons, anime.js)
 └── media/           uploaded files (never served directly, never committed)
@@ -106,6 +110,16 @@ Password for all of them: `DemoPass#2026`
 | Industry supervisor | `isup.wanjiru`, `isup.otieno`, `isup.hassan` |
 | Student | `s13-10001-22` … `s13-10006-21` |
 
+### What the demo data contains
+| Student | Situation |
+|---|---|
+| Brian Kiptoo (`s13-10001-22`) | Approved, placement running, both supervisors allocated |
+| Faith Njeri (`s13-10002-22`) | Approved, **no supervisors yet** (try allocating as coordinator) |
+| Kevin Omondi (`s13-10003-22`) | Submitted, **waiting for review** (try approving as coordinator) |
+| Lucy Chebet (`s11-10004-22`) | Returned for changes (try editing and resubmitting) |
+| Samuel Mwangi (`s11-10005-22`) | Draft |
+| Diana Wairimu (`s13-10006-21`) | Rejected, so she has no placement |
+
 ## Running the tests
 ```powershell
 python manage.py test
@@ -122,6 +136,20 @@ python manage.py test
 - Audit log of logins, failed logins and account changes (`core/audit.py`).
 - Production settings from `.env`: `DEBUG=False`, `ALLOWED_HOSTS`, and `SECURE_SSL=True` for HTTPS-only,
   secure cookies and HSTS.
+
+## Workflow and file-upload rules (Increment 2)
+- **Applications:** draft → submitted → approved / returned / rejected. A returned application can be edited
+  and resubmitted; approved and rejected are final. The allowed moves are listed once, in
+  `applications/services.py` (`ALLOWED_TRANSITIONS`). Approving creates the placement in the **same
+  database transaction**.
+- **Documents:** only PDF, JPG, PNG and DOCX, up to 5 MB. The extension, the browser's content type and the
+  file's first bytes (its "magic number") must all agree (`core/validators.py`). Files are saved with random
+  names in `media/`, which has **no public URL**. Downloads go through a view that checks permissions.
+- **Who sees what:** `placements_visible_to()` and `documents_visible_to()` are the only places that decide
+  access. Students see their own records, supervisors see only placements they are *currently* allocated to,
+  and coordinators see everything. Anything else returns 404.
+- **Notifications:** `notify()` stores an in-app message and sends an email (printed in the terminal by
+  default) on application status changes, document verification and supervisor allocation.
 
 ## Deploying (summary)
 Set `DEBUG=False`, a strong `SECRET_KEY`, `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`

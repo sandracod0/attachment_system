@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% load core_tags %}
+{% block title %}Applications{% endblock %}
+{% block content %}
+{% include "partials/_page_header.html" with title="Applications" subtitle="Review student attachment applications" icon="bi-inboxes" %}
+<form method="get" class="filter-bar row g-2 align-items-end mb-3" role="search">
+  <div class="col-md-6">
+    <label for="q" class="form-label small">Search</label>
+    <input type="search" id="q" name="q" value="{{ request.GET.q }}" class="form-control" placeholder="Student name, reg. no. or organisation">
+  </div>
+  <div class="col-md-4">
+    <label for="status" class="form-label small">Status</label>
+    <select id="status" name="status" class="form-select">
+      <option value="">All statuses</option>
+      {% for value, label in statuses %}<option value="{{ value }}" {% if request.GET.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-md-2 d-grid"><button class="btn btn-primary" type="submit"><i class="bi bi-funnel" aria-hidden="true"></i> Filter</button></div>
+</form>
+<div class="card"><div class="table-responsive">
+  <table class="table table-modern align-middle">
+    <thead><tr><th scope="col">Student</th><th scope="col">Organisation</th><th scope="col">Proposed dates</th><th scope="col">Submitted</th><th scope="col">Status</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+    <tbody>
+    {% for app in object_list %}
+      <tr>
+        <td><div class="fw-semibold">{{ app.student.get_full_name }}</div><div class="small text-muted">{{ app.student.student_profile.registration_number }}</div></td>
+        <td>{{ app.organisation.name }}</td>
+        <td class="small">{{ app.proposed_start_date|date:"j M Y" }} – {{ app.proposed_end_date|date:"j M Y" }}</td>
+        <td class="small">{{ app.submitted_at|date:"j M Y" }}</td>
+        <td>{% status_badge app %}</td>
+        <td class="text-end"><a href="{% url 'applications:review' app.pk %}" class="btn btn-sm {% if app.status == 'submitted' %}btn-accent{% else %}btn-outline-primary{% endif %}">{% if app.status == 'submitted' %}Review{% else %}View{% endif %}</a></td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="6"><div class="empty-state"><i class="bi bi-inbox" aria-hidden="true"></i><p class="mt-2 mb-0">No applications match.</p></div></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div></div>
+{% include "partials/_pagination.html" %}
+{% endblock %}

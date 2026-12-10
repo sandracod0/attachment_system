@@ -28,6 +28,13 @@ PROTECTED_PAGES = {
     "accounts:industry_supervisor_create": {Role.COORDINATOR},
     "organisations:list": {Role.COORDINATOR},
     "organisations:create": {Role.COORDINATOR},
+    # Increment 2
+    "applications:mine": {Role.STUDENT},
+    "applications:create": {Role.STUDENT},
+    "applications:review_list": {Role.COORDINATOR},
+    "placements:list": {Role.COORDINATOR},
+    "placements:students": {Role.COORDINATOR},
+    "documents:review_list": {Role.COORDINATOR},
 }
 
 

@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% load core_tags %}
+{% block title %}Documents{% endblock %}
+{% block content %}
+{% include "partials/_page_header.html" with title="Documents" subtitle="Verify letters and reports uploaded by students" icon="bi-file-earmark-check" %}
+<ul class="nav nav-pills mb-3">
+  {% for value, label in statuses %}
+  <li class="nav-item"><a class="nav-link {% if current_status == value %}active{% endif %}" href="?status={{ value }}">{{ label }}</a></li>
+  {% endfor %}
+  <li class="nav-item"><a class="nav-link {% if current_status == 'all' %}active{% endif %}" href="?status=all">All</a></li>
+</ul>
+<form method="get" class="filter-bar row g-2 align-items-end mb-3" role="search">
+  <input type="hidden" name="status" value="{{ current_status }}">
+  <div class="col-md-10">
+    <label for="q" class="form-label small">Search</label>
+    <input type="search" id="q" name="q" value="{{ request.GET.q }}" class="form-control" placeholder="Student name, reg. no. or file name">
+  </div>
+  <div class="col-md-2 d-grid"><button class="btn btn-primary" type="submit"><i class="bi bi-search" aria-hidden="true"></i> Search</button></div>
+</form>
+<div class="card"><div class="table-responsive">
+  <table class="table table-modern align-middle">
+    <thead><tr><th scope="col">Document</th><th scope="col">Student</th><th scope="col">For</th><th scope="col">Status</th><th scope="col" class="text-end">Actions</th></tr></thead>
+    <tbody>
+    {% for doc in object_list %}
+      <tr>
+        <td><a href="{% url 'documents:download' doc.pk %}" class="fw-semibold text-break">{{ doc.original_name }}</a><div class="small text-muted">{{ doc.get_document_type_display }} · {{ doc.uploaded_at|date:"j M Y" }}</div></td>
+        <td>{{ doc.owner.get_full_name }}<div class="small text-muted">{{ doc.owner.student_profile.registration_number }}</div></td>
+        <td class="small">{% if doc.application_id %}<a href="{% url 'applications:review' doc.application_id %}">Application: {{ doc.application.organisation.name }}</a>{% else %}<a href="{% url 'placements:detail' doc.placement_id %}">Placement: {{ doc.placement.application.organisation.name }}</a>{% endif %}</td>
+        <td>{% status_badge doc %}{% if doc.reviewer_comment %}<div class="small text-muted">{{ doc.reviewer_comment }}</div>{% endif %}</td>
+        <td class="text-end text-nowrap">
+          {% if doc.status == 'pending' %}
+          <form method="post" action="{% url 'documents:review' doc.pk %}" class="d-inline">{% csrf_token %}
+            <input type="hidden" name="decision" value="verified"><input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <button class="btn btn-sm btn-primary" type="submit"><i class="bi bi-check-lg" aria-hidden="true"></i> Verify</button>
+          </form>
+          <button class="btn btn-sm btn-outline-danger" type="button" data-bs-toggle="collapse" data-bs-target="#rej-{{ doc.pk }}" aria-expanded="false" aria-controls="rej-{{ doc.pk }}">Reject</button>
+          <form method="post" action="{% url 'documents:review' doc.pk %}" class="collapse mt-2" id="rej-{{ doc.pk }}">{% csrf_token %}
+            <input type="hidden" name="decision" value="rejected"><input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <div class="input-group input-group-sm">
+              <label class="visually-hidden" for="reason-{{ doc.pk }}">Reason</label>
+              <input id="reason-{{ doc.pk }}" name="comment" class="form-control" placeholder="Reason (required)" required maxlength="255">
+              <button class="btn btn-danger" type="submit">Reject</button>
+            </div>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="5"><div class="empty-state"><i class="bi bi-file-earmark-check" aria-hidden="true"></i><p class="mt-2 mb-0">Nothing here. All caught up!</p></div></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div></div>
+{% include "partials/_pagination.html" %}
+{% endblock %}

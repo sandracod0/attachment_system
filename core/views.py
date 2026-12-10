@@ -10,8 +10,12 @@ from django.db.models import Count, Q
 from django.shortcuts import redirect, render
 from django.views.generic import ListView
 
-from accounts.models import Role, User
+from accounts.models import Role, StudentProfile, User
+from applications.models import Application, ApplicationStatus
+from documents.models import Document, DocumentStatus
 from organisations.models import Organisation
+from placements.models import Placement, PlacementStatus
+from placements.services import placements_visible_to
 
 from .models import AuditLog
 from .permissions import RoleRequiredMixin, role_required
@@ -38,31 +42,64 @@ def dashboard(request):
 
 @role_required(Role.STUDENT)
 def dashboard_student(request):
-    # Application status and logbook progress are added in Increments 2 and 3.
-    profile = getattr(request.user, "student_profile", None)
-    return render(request, "core/dashboard_student.html", {"profile": profile})
+    user = request.user
+    profile = getattr(user, "student_profile", None)
+    application = Application.objects.filter(student=user).select_related("organisation").first()
+    placement = placements_visible_to(user).order_by("-start_date").first()
+    return render(request, "core/dashboard_student.html", {
+        "profile": profile,
+        "application": application,
+        "application_count": Application.objects.filter(student=user).count(),
+        "placement": placement,
+        "allocation": placement.active_allocation if placement else None,
+        "documents": Document.objects.filter(owner=user)[:5],
+        "notifications": user.notifications.all()[:5],
+        # Logbook progress is added in Increment 3.
+    })
+
+
+def _supervisor_dashboard(request, template):
+    placements = placements_visible_to(request.user).filter(status=PlacementStatus.ACTIVE)
+    return render(request, template, {
+        "placements": placements,
+        "profile": getattr(request.user, "industry_profile", None),
+        "notifications": request.user.notifications.all()[:5],
+    })
 
 
 @role_required(Role.ACADEMIC_SUPERVISOR)
 def dashboard_academic(request):
-    return render(request, "core/dashboard_academic.html")
+    return _supervisor_dashboard(request, "core/dashboard_academic.html")
 
 
 @role_required(Role.INDUSTRY_SUPERVISOR)
 def dashboard_industry(request):
-    profile = getattr(request.user, "industry_profile", None)
-    return render(request, "core/dashboard_industry.html", {"profile": profile})
+    return _supervisor_dashboard(request, "core/dashboard_industry.html")
 
 
 @role_required(Role.COORDINATOR)
 def dashboard_coordinator(request):
+    active_placements = Placement.objects.filter(status=PlacementStatus.ACTIVE)
     stats = {
-        "students": User.objects.filter(role=Role.STUDENT, is_active=True).count(),
+        "pending_applications": Application.objects.filter(status=ApplicationStatus.SUBMITTED).count(),
+        # Active placements that have no active supervisor allocation yet.
+        "unallocated": active_placements.exclude(allocations__is_active=True).count(),
+        "students_without_placement": StudentProfile.objects.filter(user__is_active=True)
+        .exclude(user__applications__placement__isnull=False).count(),
+        "pending_documents": Document.objects.filter(status=DocumentStatus.PENDING).count(),
+        "active_placements": active_placements.count(),
         "organisations": Organisation.objects.count(),
-        "industry_supervisors": User.objects.filter(role=Role.INDUSTRY_SUPERVISOR, is_active=True).count(),
-        "academic_supervisors": User.objects.filter(role=Role.ACADEMIC_SUPERVISOR, is_active=True).count(),
+        # Overdue logbooks are counted in Increment 3.
     }
-    return render(request, "core/dashboard_coordinator.html", {"stats": stats})
+    by_status = dict(Application.objects.exclude(status=ApplicationStatus.DRAFT)
+                     .values_list("status").annotate(n=Count("id")))
+    status_counts = [(label, value, by_status.get(value, 0))
+                     for value, label in ApplicationStatus.choices if value != ApplicationStatus.DRAFT]
+    recent = (Application.objects.filter(status=ApplicationStatus.SUBMITTED)
+              .select_related("student__student_profile", "organisation").order_by("submitted_at")[:6])
+    return render(request, "core/dashboard_coordinator.html", {
+        "stats": stats, "status_counts": status_counts, "recent": recent,
+    })
 
 
 @role_required(Role.ADMIN)

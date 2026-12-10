@@ -1,0 +1,13 @@
+<div class="card h-100">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span><i class="bi bi-bell" aria-hidden="true"></i> Latest notifications</span>
+    <a href="{% url 'notifications:list' %}" class="small">See all</a>
+  </div>
+  <ul class="list-group list-group-flush small">
+    {% for n in notifications %}
+      <li class="list-group-item notif-item {% if not n.is_read %}unread{% endif %}">{{ n.message }}<div class="text-muted">{{ n.created_at|timesince }} ago</div></li>
+    {% empty %}
+      <li class="list-group-item text-muted">You're all caught up.</li>
+    {% endfor %}
+  </ul>
+</div>

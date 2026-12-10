@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Students{% endblock %}
+{% block content %}
+{% include "partials/_page_header.html" with title="Students" subtitle="Every active student and their attachment progress" icon="bi-mortarboard" %}
+<form method="get" class="filter-bar row g-2 align-items-end mb-3" role="search">
+  <div class="col-md-6">
+    <label for="q" class="form-label small">Search</label>
+    <input type="search" id="q" name="q" value="{{ request.GET.q }}" class="form-control" placeholder="Name, reg. no. or programme">
+  </div>
+  <div class="col-md-4">
+    <label for="state" class="form-label small">Progress</label>
+    <select id="state" name="state" class="form-select">
+      <option value="">All students</option>
+      <option value="unplaced" {% if request.GET.state == "unplaced" %}selected{% endif %}>Without a placement</option>
+      <option value="pending" {% if request.GET.state == "pending" %}selected{% endif %}>Application awaiting review</option>
+      <option value="placed" {% if request.GET.state == "placed" %}selected{% endif %}>Placed</option>
+    </select>
+  </div>
+  <div class="col-md-2 d-grid"><button class="btn btn-primary" type="submit"><i class="bi bi-funnel" aria-hidden="true"></i> Filter</button></div>
+</form>
+<div class="card"><div class="table-responsive">
+  <table class="table table-modern align-middle">
+    <thead><tr><th scope="col">Reg. number</th><th scope="col">Name</th><th scope="col">Programme</th><th scope="col">Progress</th></tr></thead>
+    <tbody>
+    {% for s in object_list %}
+      <tr>
+        <td class="fw-semibold">{{ s.registration_number }}</td>
+        <td>{{ s.user.get_full_name }}<div class="small text-muted">{{ s.user.email }}</div></td>
+        <td class="small">{{ s.programme }}, year {{ s.year_of_study }}</td>
+        <td>
+          {% if s.has_placement %}<span class="badge badge-soft badge-soft-success">Placed</span>
+          {% elif s.has_pending %}<span class="badge badge-soft badge-soft-info">Awaiting review</span>
+          {% else %}<span class="badge badge-soft badge-soft-warning">No placement</span>{% endif %}
+        </td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="4"><div class="empty-state"><p class="mb-0">No students match.</p></div></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div></div>
+{% include "partials/_pagination.html" %}
+{% endblock %}
