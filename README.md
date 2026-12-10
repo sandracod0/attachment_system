@@ -1,0 +1,129 @@
+# AttachTrack: Digital Attachment Management System
+
+A role-based Django web application for managing university students' industrial
+attachment: applications, placements, supervisor allocation, documents, weekly
+logbooks, feedback, assessment, notifications and reports.
+
+> COMP 493 Systems Project. All demo data is **synthetic**: there are no real student records.
+
+## Build status
+
+| Increment | Scope | Status |
+|---|---|---|
+| 1 | Project setup, accounts and roles, security, organisations, user management, CSV import, audit log, UI theme | ✅ Done |
+| 2 | Applications, documents, placements, supervisor allocation, notifications | ⏳ Next |
+| 3 | Logbooks, feedback, assessments, reports, final seed data | ⏳ |
+
+## Technology
+
+Python 3.12 · Django 5.2 LTS · MySQL (SQLite fallback) · Django templates · Bootstrap 5 ·
+Bootstrap Icons · anime.js (small animations) · vanilla JavaScript.
+Front-end libraries are stored in `static/vendor/`, so the system works **without internet**.
+
+## Project structure
+
+```
+attachment_system/
+├── config/          settings.py (reads .env), urls.py
+├── core/            shared code: AuditLog, role decorators/mixins, middleware,
+│                    dashboards, seed_demo command, template tags
+├── accounts/        custom User + profiles, login, password change,
+│                    user management, CSV import (services.py holds the rules)
+├── organisations/   host organisations (coordinator)
+├── templates/       base.html, partials/, 403/404/500 pages, one folder per app
+├── static/          css/style.css, js/main.js, vendor/ (Bootstrap, icons, anime.js)
+└── media/           uploaded files (never served directly, never committed)
+```
+
+## Setup on Windows with VS Code
+
+### 1. Install the tools
+- **Python 3.12** from python.org. Tick *"Add python.exe to PATH"* during installation.
+- **Git** from git-scm.com.
+- **MySQL Server 8** and **MySQL Workbench** using the MySQL Installer for Windows
+  (you may skip MySQL for now and use SQLite, see step 4).
+- **VS Code** with the *Python* extension by Microsoft.
+
+### 2. Get the code and open it
+```powershell
+git clone https://github.com/<your-username>/attachment_system.git
+cd attachment_system
+code .
+```
+
+### 3. Create and activate a virtual environment (VS Code terminal: Ctrl+`)
+```powershell
+py -3.12 -m venv .venv
+.venv\Scripts\activate
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+```
+If PowerShell refuses to run `activate`, run this once:
+`Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
+In VS Code, choose **Ctrl+Shift+P → Python: Select Interpreter → .venv**.
+
+### 4. Configure the environment
+```powershell
+copy .env.example .env
+python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
+```
+Paste the printed key into `SECRET_KEY` in `.env`.
+
+**Option A: MySQL (main database).** Open MySQL Workbench or the MySQL command line as root and run:
+```sql
+CREATE DATABASE attachment_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER 'attachment_user'@'localhost' IDENTIFIED BY 'choose-a-strong-password';
+GRANT ALL PRIVILEGES ON attachment_db.* TO 'attachment_user'@'localhost';
+-- Needed only for running tests (Django creates a test_attachment_db database):
+GRANT ALL PRIVILEGES ON test_attachment_db.* TO 'attachment_user'@'localhost';
+FLUSH PRIVILEGES;
+```
+Then set `DB_ENGINE=mysql`, `DB_PASSWORD=...` and `DB_HOST=localhost` in `.env`.
+
+**Option B: SQLite (quick start).** Set `DB_ENGINE=sqlite` in `.env`. Nothing else is needed.
+
+### 5. Create the tables, an administrator and demo data
+```powershell
+python manage.py migrate
+python manage.py createsuperuser     # becomes a "System administrator"
+python manage.py seed_demo           # optional: synthetic users and organisations
+```
+
+### 6. Run the server
+```powershell
+python manage.py runserver
+```
+Open http://127.0.0.1:8000. Emails (such as new-account details) are printed in the terminal.
+
+### Demo accounts (after `seed_demo`)
+Password for all of them: `DemoPass#2026`
+
+| Role | Username |
+|---|---|
+| System administrator | `admin` |
+| Attachment coordinator | `coordinator` |
+| Academic supervisor | `dr.kamau`, `dr.achieng` |
+| Industry supervisor | `isup.wanjiru`, `isup.otieno`, `isup.hassan` |
+| Student | `s13-10001-22` … `s13-10006-21` |
+
+## Running the tests
+```powershell
+python manage.py test
+```
+
+## Security features (Increment 1)
+- Django password hashing (PBKDF2) and password-strength validators.
+- No self-registration. New accounts get a random temporary password and **must change it at first login**
+  (`core/middleware.py`).
+- Automatic logout after 30 minutes of inactivity (`SESSION_IDLE_TIMEOUT_MINUTES`).
+- **django-axes**: 5 failed logins for the same username and IP address lock that combination for 15 minutes.
+- Role checks on every view (`core/permissions.py`). The wrong role gets a friendly 403 page.
+- CSRF protection on all forms. Logout is POST-only.
+- Audit log of logins, failed logins and account changes (`core/audit.py`).
+- Production settings from `.env`: `DEBUG=False`, `ALLOWED_HOSTS`, and `SECURE_SSL=True` for HTTPS-only,
+  secure cookies and HSTS.
+
+## Deploying (summary)
+Set `DEBUG=False`, a strong `SECRET_KEY`, `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`
+and `SECURE_SSL=True`, run `python manage.py collectstatic`, and check with
+`python manage.py check --deploy`.

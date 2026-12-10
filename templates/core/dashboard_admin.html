@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Administrator dashboard{% endblock %}
+{% block content %}
+{% include "partials/_hero.html" with hero_text="Manage accounts, roles and system security." %}
+<div class="row g-3 mb-4" data-reveal>
+  {% include "partials/_stat_card.html" with value=counts.total label="Total accounts" icon="bi-people" tone="emerald" %}
+  {% include "partials/_stat_card.html" with value=counts.active label="Active accounts" icon="bi-person-check" tone="mint" %}
+  {% include "partials/_stat_card.html" with value=counts.pending_password label="Awaiting first login" icon="bi-hourglass-split" tone="tangerine" %}
+  {% include "partials/_stat_card.html" with value=failed_logins label="Failed logins (all time)" icon="bi-shield-exclamation" tone="ink" %}
+</div>
+<div class="row g-4" data-reveal>
+  <div class="col-lg-5">
+    <div class="card h-100">
+      <div class="card-header d-flex justify-content-between align-items-center">Accounts by role
+        <a href="{% url 'accounts:user_create' %}" class="btn btn-sm btn-accent"><i class="bi bi-person-plus" aria-hidden="true"></i> New</a></div>
+      <ul class="list-group list-group-flush">
+        {% for label, n in role_counts %}
+        <li class="list-group-item d-flex justify-content-between"><span>{{ label }}</span><span class="badge badge-soft badge-soft-success">{{ n }}</span></li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <div class="card h-100">
+      <div class="card-header d-flex justify-content-between align-items-center">Recent activity
+        <a href="{% url 'core:audit_log' %}" class="small">View audit log</a></div>
+      <ul class="list-group list-group-flush small">
+        {% for log in recent %}
+        <li class="list-group-item">
+          <span class="badge badge-soft {% if log.action == 'LOGIN_FAILED' %}badge-soft-danger{% else %}badge-soft-muted{% endif %}">{{ log.action }}</span>
+          {{ log.object_description }} <span class="text-muted">· {{ log.timestamp|timesince }} ago</span>
+        </li>
+        {% empty %}<li class="list-group-item text-muted">No activity yet.</li>{% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

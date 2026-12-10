@@ -1,0 +1,8 @@
+# Web framework - 5.2 is the current Long-Term Support (LTS) release
+Django>=5.2,<5.3
+# Reads settings and secrets from the .env file
+django-environ>=0.11,<1.0
+# Locks out repeated failed logins
+django-axes>=7.0,<10.0
+# MySQL driver recommended by Django (Windows wheels exist for Python 3.12)
+mysqlclient>=2.2,<3.0

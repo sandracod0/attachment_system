@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Import students{% endblock %}
+{% block content %}
+{% include "partials/_page_header.html" with title="Import students from CSV" subtitle="Create many student accounts at once" icon="bi-filetype-csv" %}
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card"><div class="card-body p-4">
+      <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+        {% include "partials/_field.html" with field=form.csv_file %}
+        <button type="submit" class="btn btn-primary btn-shine"><i class="bi bi-upload" aria-hidden="true"></i> Import</button>
+        <a href="{% url 'accounts:user_list' %}" class="btn btn-outline-secondary">Cancel</a>
+      </form>
+    </div></div>
+    {% if errors %}
+    <div class="card mt-3 border-danger">
+      <div class="card-header text-danger"><i class="bi bi-x-octagon" aria-hidden="true"></i> Problems found ({{ errors|length }})</div>
+      <ul class="list-group list-group-flush">
+        {% for row, msg in errors %}<li class="list-group-item"><strong>Row {{ row }}:</strong> {{ msg }}</li>{% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+  </div>
+  <div class="col-lg-5">
+    <div class="card spotlight-card"><div class="card-body">
+      <h2 class="h6">How it works</h2>
+      <ol class="small text-muted ps-3">
+        <li>Download the template and fill in one student per row.</li>
+        <li>Save it as <em>CSV UTF-8</em> and upload it here.</li>
+        <li>Every row is checked first. If any row has a problem, <strong>nothing</strong> is imported, so you can fix the file and try again.</li>
+        <li>Usernames are made from registration numbers (e.g. S13/12345/21 → s13-12345-21).</li>
+      </ol>
+      <a href="{% url 'accounts:student_import_template' %}" class="btn btn-accent btn-sm"><i class="bi bi-download" aria-hidden="true"></i> Download template</a>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

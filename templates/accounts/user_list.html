@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Users{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+  {% include "partials/_page_header.html" with title="User accounts" subtitle="Create, edit and deactivate accounts" icon="bi-people" %}
+  <div class="d-flex gap-2 mb-3">
+    <a href="{% url 'accounts:student_import' %}" class="btn btn-outline-primary"><i class="bi bi-filetype-csv" aria-hidden="true"></i> Import students</a>
+    <a href="{% url 'accounts:user_create' %}" class="btn btn-accent btn-shine"><i class="bi bi-person-plus" aria-hidden="true"></i> New user</a>
+  </div>
+</div>
+
+<form method="get" class="filter-bar row g-2 align-items-end mb-3" role="search">
+  <div class="col-md-5">
+    <label for="q" class="form-label small">Search</label>
+    <input type="search" id="q" name="q" value="{{ request.GET.q }}" class="form-control" placeholder="Name, username, email or reg. no.">
+  </div>
+  <div class="col-6 col-md-3">
+    <label for="role" class="form-label small">Role</label>
+    <select id="role" name="role" class="form-select">
+      <option value="">All roles</option>
+      {% for value, label in roles %}<option value="{{ value }}" {% if request.GET.role == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-6 col-md-2">
+    <label for="status" class="form-label small">Status</label>
+    <select id="status" name="status" class="form-select">
+      <option value="">Any</option>
+      <option value="active" {% if request.GET.status == "active" %}selected{% endif %}>Active</option>
+      <option value="inactive" {% if request.GET.status == "inactive" %}selected{% endif %}>Inactive</option>
+    </select>
+  </div>
+  <div class="col-md-2 d-grid"><button class="btn btn-primary" type="submit"><i class="bi bi-funnel" aria-hidden="true"></i> Filter</button></div>
+</form>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-modern align-middle">
+      <thead><tr><th scope="col">Name</th><th scope="col">Username</th><th scope="col">Role</th><th scope="col">Status</th><th scope="col" class="text-end">Actions</th></tr></thead>
+      <tbody>
+      {% for u in object_list %}
+        <tr>
+          <td><div class="fw-semibold">{{ u.get_full_name }}</div><div class="small text-muted">{{ u.email }}</div></td>
+          <td>{{ u.username }}{% if u.is_student %}<div class="small text-muted">{{ u.student_profile.registration_number }}</div>{% endif %}</td>
+          <td>{{ u.get_role_display }}</td>
+          <td>
+            {% if u.is_active %}<span class="badge badge-soft badge-soft-success">Active</span>{% else %}<span class="badge badge-soft badge-soft-muted">Inactive</span>{% endif %}
+            {% if u.must_change_password and u.is_active %}<span class="badge badge-soft badge-soft-warning">Temp. password</span>{% endif %}
+          </td>
+          <td class="text-end text-nowrap">
+            <a href="{% url 'accounts:user_edit' u.pk %}" class="btn btn-sm btn-outline-primary" aria-label="Edit {{ u }}"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+            <form method="post" action="{% url 'accounts:user_reset_password' u.pk %}" class="d-inline" data-confirm="Reset the password for {{ u }}? They will get a new temporary password.">
+              {% csrf_token %}<button class="btn btn-sm btn-outline-secondary" type="submit" aria-label="Reset password for {{ u }}" title="Reset password"><i class="bi bi-key" aria-hidden="true"></i></button>
+            </form>
+            {% if u != user %}
+            <form method="post" action="{% url 'accounts:user_toggle_active' u.pk %}" class="d-inline" data-confirm="{% if u.is_active %}Deactivate{% else %}Activate{% endif %} {{ u }}?">
+              {% csrf_token %}
+              {% if u.is_active %}
+                <button class="btn btn-sm btn-outline-danger" type="submit" aria-label="Deactivate {{ u }}" title="Deactivate"><i class="bi bi-person-slash" aria-hidden="true"></i></button>
+              {% else %}
+                <button class="btn btn-sm btn-outline-primary" type="submit" aria-label="Activate {{ u }}" title="Activate"><i class="bi bi-person-check" aria-hidden="true"></i></button>
+              {% endif %}
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5"><div class="empty-state"><i class="bi bi-search" aria-hidden="true"></i><p class="mt-2 mb-0">No users match your filters.</p></div></td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% include "partials/_pagination.html" %}
+{% endblock %}

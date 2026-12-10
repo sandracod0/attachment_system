@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Edit contact details{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-8 col-lg-6">
+    {% include "partials/_page_header.html" with title="Edit contact details" icon="bi-pencil-square" %}
+    <div class="card"><div class="card-body p-4">
+      {% include "partials/_form_errors.html" %}
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% for field in form %}{% include "partials/_field.html" with field=field %}{% endfor %}
+        <div class="d-flex gap-2">
+          <button type="submit" class="btn btn-primary">Save</button>
+          <a href="{% url 'accounts:profile' %}" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+      </form>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Industry supervisors{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+  {% include "partials/_page_header.html" with title="Industry supervisors" subtitle="Workplace supervisors registered in the system" icon="bi-person-badge" %}
+  <a href="{% url 'accounts:industry_supervisor_create' %}" class="btn btn-accent btn-shine mb-3"><i class="bi bi-person-plus" aria-hidden="true"></i> Register supervisor</a>
+</div>
+<form method="get" class="filter-bar row g-2 align-items-end mb-3" role="search">
+  <div class="col-md-9">
+    <label for="q" class="form-label small">Search</label>
+    <input type="search" id="q" name="q" value="{{ request.GET.q }}" class="form-control" placeholder="Name, email or organisation">
+  </div>
+  <div class="col-md-3 d-grid"><button class="btn btn-primary" type="submit"><i class="bi bi-search" aria-hidden="true"></i> Search</button></div>
+</form>
+<div class="card"><div class="table-responsive">
+  <table class="table table-modern align-middle">
+    <thead><tr><th scope="col">Name</th><th scope="col">Organisation</th><th scope="col">Position</th><th scope="col">Contact</th></tr></thead>
+    <tbody>
+    {% for p in object_list %}
+      <tr>
+        <td class="fw-semibold">{{ p.user.get_full_name }}{% if not p.user.is_active %} <span class="badge badge-soft badge-soft-muted">Inactive</span>{% endif %}</td>
+        <td>{{ p.organisation }}</td><td>{{ p.position }}</td>
+        <td><div>{{ p.user.email }}</div><div class="small text-muted">{{ p.phone|default:"" }}</div></td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="4"><div class="empty-state"><i class="bi bi-person-badge" aria-hidden="true"></i><p class="mt-2 mb-0">No industry supervisors yet.</p></div></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div></div>
+{% include "partials/_pagination.html" %}
+{% endblock %}

@@ -1,0 +1,7 @@
+<section class="hero mb-4" data-reveal>
+  <div class="position-relative" style="z-index:1">
+    <span class="hero-chip mb-2"><i class="bi bi-calendar3" aria-hidden="true"></i> {% now "l, j F Y" %}</span>
+    <h1 class="h2 mb-1">Hello, <span class="gradient-text">{{ user.first_name|default:user.username }}</span></h1>
+    <p class="lead mb-0">{{ hero_text }}</p>
+  </div>
+</section>

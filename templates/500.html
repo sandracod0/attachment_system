@@ -1,0 +1,18 @@
+{% load static %}<!DOCTYPE html>
+{# Stand-alone on purpose: when the server fails, Django renders this page without any context, so it must not depend on base.html, the user or the database. #}
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Something went wrong</title>
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body class="app-body">
+<main class="container py-5 text-center">
+  <div class="error-code gradient-text">500</div>
+  <h1 class="h3 mt-2">Something went wrong</h1>
+  <p class="text-muted">An unexpected error occurred. It has been logged and we will look into it. Please try again later.</p>
+  <a href="/" class="btn btn-primary">Back to the home page</a>
+</main>
+</body>
+</html>

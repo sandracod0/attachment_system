@@ -1,0 +1,191 @@
+/* ==========================================================================
+   AttachTrack theme - emerald, white and tangerine
+   --------------------------------------------------------------------------
+   Built on Bootstrap 5 by overriding its CSS variables. The animated effects
+   (gradient text, spotlight cards, aurora background, count-up numbers) are
+   inspired by modern component galleries but written in plain CSS and
+   vanilla JavaScript, because this project does not use React.
+   Colour contrast: text colours below meet WCAG AA (4.5:1) on white.
+   ========================================================================== */
+
+:root {
+  /* Emerald scale */
+  --em-50: #ecfdf5;  --em-100: #d1fae5; --em-200: #a7f3d0; --em-400: #34d399;
+  --em-500: #10b981; --em-600: #059669; --em-700: #047857; --em-800: #065f46; --em-900: #064e3b;
+  /* Tangerine scale (only 700+ is dark enough for text on white) */
+  --tg-50: #fff7ed;  --tg-100: #ffedd5; --tg-300: #fdba74; --tg-400: #fb923c;
+  --tg-500: #f97316; --tg-600: #ea580c; --tg-700: #c2410c;
+  --ink: #0f172a; --muted: #526071; --line: #e5ece9; --surface: #ffffff; --canvas: #f6faf8;
+  --radius: 1rem;
+  --shadow-sm: 0 1px 2px rgba(6, 78, 59, .06), 0 1px 3px rgba(6, 78, 59, .08);
+  --shadow-md: 0 10px 30px -12px rgba(6, 78, 59, .25);
+
+  /* Bootstrap variable overrides */
+  --bs-primary: var(--em-700); --bs-primary-rgb: 4, 120, 87;
+  --bs-link-color: var(--em-700); --bs-link-color-rgb: 4, 120, 87;
+  --bs-link-hover-color: var(--em-900); --bs-link-hover-color-rgb: 6, 78, 59;
+  --bs-body-color: var(--ink); --bs-body-bg: var(--canvas);
+  --bs-secondary-color: var(--muted);
+  --bs-border-color: var(--line);
+  --bs-border-radius: .65rem; --bs-border-radius-lg: var(--radius);
+  --bs-focus-ring-color: rgba(249, 115, 22, .35);
+  --bs-body-font-family: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+body.app-body { min-height: 100vh; display: flex; flex-direction: column; }
+.text-muted { color: var(--muted) !important; }
+h1, h2, h3, .h1, .h2, .h3 { letter-spacing: -.02em; font-weight: 700; }
+
+/* Accessible skip link and a clearly visible keyboard focus ring */
+.skip-link { position: absolute; left: 1rem; top: .5rem; z-index: 2000; background: #fff; padding: .5rem 1rem; border-radius: .5rem; }
+:focus-visible { outline: 3px solid var(--tg-500); outline-offset: 2px; }
+
+/* --- Navbar --------------------------------------------------------------- */
+.app-navbar {
+  background: linear-gradient(100deg, var(--em-900) 0%, var(--em-700) 60%, var(--em-600) 100%);
+  box-shadow: 0 4px 20px -8px rgba(6, 78, 59, .6);
+}
+.app-navbar .nav-link { color: rgba(255, 255, 255, .85); border-radius: .5rem; padding: .45rem .8rem !important; transition: background .2s; }
+.app-navbar .nav-link:hover, .app-navbar .nav-link:focus { color: #fff; background: rgba(255, 255, 255, .1); }
+.app-navbar .nav-link.active { color: #fff; background: rgba(255, 255, 255, .16); box-shadow: inset 0 -2px 0 var(--tg-400); }
+.brand-mark {
+  display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: .6rem;
+  background: linear-gradient(135deg, var(--tg-400), var(--tg-500)); color: var(--ink);
+}
+.btn-user { color: #fff; border: 1px solid rgba(255, 255, 255, .25); border-radius: .75rem; padding: .3rem .7rem; }
+.btn-user:hover, .btn-user:focus, .btn-user.show { color: #fff; background: rgba(255, 255, 255, .12); }
+.role-label { font-size: .72rem; color: var(--em-100); }
+.avatar {
+  display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%;
+  background: #fff; color: var(--em-800); font-weight: 700; font-size: .8rem;
+}
+
+/* --- Buttons ------------------------------------------------------------- */
+.btn-primary {
+  --bs-btn-bg: var(--em-700); --bs-btn-border-color: var(--em-700);
+  --bs-btn-hover-bg: var(--em-800); --bs-btn-hover-border-color: var(--em-800);
+  --bs-btn-active-bg: var(--em-900); --bs-btn-active-border-color: var(--em-900);
+  --bs-btn-disabled-bg: var(--em-600); --bs-btn-disabled-border-color: var(--em-600);
+}
+.btn-outline-primary {
+  --bs-btn-color: var(--em-700); --bs-btn-border-color: var(--em-600);
+  --bs-btn-hover-bg: var(--em-700); --bs-btn-hover-border-color: var(--em-700); --bs-btn-hover-color: #fff;
+  --bs-btn-active-bg: var(--em-800); --bs-btn-active-border-color: var(--em-800);
+}
+/* Tangerine call-to-action: dark text keeps contrast above 4.5:1 */
+.btn-accent {
+  --bs-btn-color: var(--ink); --bs-btn-bg: var(--tg-400); --bs-btn-border-color: var(--tg-400);
+  --bs-btn-hover-color: var(--ink); --bs-btn-hover-bg: var(--tg-500); --bs-btn-hover-border-color: var(--tg-500);
+  --bs-btn-active-color: var(--ink); --bs-btn-active-bg: var(--tg-600); --bs-btn-active-border-color: var(--tg-600);
+  font-weight: 600;
+}
+.btn { font-weight: 500; }
+.btn-shine { position: relative; overflow: hidden; }
+.btn-shine::after { /* a light sweep across the button on hover */
+  content: ""; position: absolute; inset: 0; transform: translateX(-120%);
+  background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, .45) 50%, transparent 65%);
+}
+.btn-shine:hover::after { transition: transform .8s ease; transform: translateX(120%); }
+
+/* --- Cards and surfaces -------------------------------------------------- */
+.card { border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-sm); }
+.card-header { background: transparent; border-bottom: 1px solid var(--line); font-weight: 600; }
+.page-icon {
+  display: inline-grid; place-items: center; width: 3rem; height: 3rem; border-radius: .9rem; font-size: 1.35rem;
+  background: linear-gradient(135deg, var(--em-50), var(--tg-50)); color: var(--em-700); border: 1px solid var(--line);
+}
+
+/* Spotlight card: a soft glow follows the mouse (position set by main.js) */
+.spotlight-card { position: relative; overflow: hidden; isolation: isolate; transition: transform .25s ease, box-shadow .25s ease; }
+.spotlight-card::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; opacity: 0; transition: opacity .3s;
+  background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), rgba(249, 115, 22, .14), transparent 60%);
+}
+.spotlight-card:hover::before { opacity: 1; }
+.spotlight-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+
+/* Statistic cards on dashboards */
+.stat-card .stat-icon {
+  width: 2.75rem; height: 2.75rem; border-radius: .8rem; display: grid; place-items: center; font-size: 1.25rem;
+}
+.stat-card .stat-value { font-size: 2rem; font-weight: 800; letter-spacing: -.03em; line-height: 1; }
+.stat-card .stat-label { color: var(--muted); font-size: .85rem; }
+.tone-emerald .stat-icon { background: var(--em-100); color: var(--em-800); }
+.tone-tangerine .stat-icon { background: var(--tg-100); color: var(--tg-700); }
+.tone-ink .stat-icon { background: #e2e8f0; color: #1e293b; }
+.tone-mint .stat-icon { background: var(--em-50); color: var(--em-700); border: 1px solid var(--em-200); }
+
+/* Hero banner at the top of each dashboard */
+.hero {
+  position: relative; overflow: hidden; border-radius: 1.25rem; color: #fff; padding: 2rem;
+  background: linear-gradient(120deg, var(--em-900), var(--em-700) 55%, var(--em-600));
+}
+.hero::after { /* decorative tangerine glow */
+  content: ""; position: absolute; width: 22rem; height: 22rem; right: -6rem; top: -10rem; border-radius: 50%;
+  background: radial-gradient(circle, rgba(251, 146, 60, .55), transparent 65%); pointer-events: none;
+}
+.hero .lead { color: var(--em-50); }
+.hero-chip { display: inline-flex; align-items: center; gap: .4rem; padding: .25rem .7rem; border-radius: 99px;
+  background: rgba(255, 255, 255, .14); border: 1px solid rgba(255, 255, 255, .25); font-size: .8rem; }
+
+/* Animated gradient text (emerald -> tangerine) */
+.gradient-text {
+  background: linear-gradient(90deg, var(--em-600), var(--tg-500), var(--em-500), var(--tg-500));
+  background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: gradient-pan 8s linear infinite;
+}
+.hero .gradient-text, .auth-aside .gradient-text { background-image: linear-gradient(90deg, #fff, var(--tg-300), #fff, var(--em-200)); }
+@keyframes gradient-pan { to { background-position: 300% 0; } }
+
+/* --- Tables, forms, badges ---------------------------------------------- */
+.table-modern { --bs-table-bg: transparent; margin-bottom: 0; }
+.table-modern thead th {
+  font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted);
+  background: var(--em-50); border-bottom: 1px solid var(--line); white-space: nowrap;
+}
+.table-modern tbody tr { transition: background .15s; }
+.table-modern tbody tr:hover { background: var(--tg-50); }
+.form-control, .form-select { border-color: #cfdcd6; }
+.form-control:focus, .form-select:focus { border-color: var(--em-500); box-shadow: 0 0 0 .2rem rgba(16, 185, 129, .2); }
+.form-label { font-weight: 500; }
+.badge-soft { font-weight: 600; padding: .35em .7em; border-radius: 99px; }
+.badge-soft-success { background: var(--em-100); color: var(--em-800); }
+.badge-soft-warning { background: var(--tg-100); color: var(--tg-700); }
+.badge-soft-muted { background: #e2e8f0; color: #334155; }
+.badge-soft-danger { background: #fee2e2; color: #991b1b; }
+.pagination { --bs-pagination-active-bg: var(--em-700); --bs-pagination-active-border-color: var(--em-700); --bs-pagination-color: var(--em-700); }
+.filter-bar { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem; }
+.empty-state { text-align: center; padding: 3rem 1rem; color: var(--muted); }
+.empty-state i { font-size: 2.5rem; color: var(--em-400); }
+.role-section { border-left: 4px solid var(--tg-400); background: var(--tg-50); border-radius: .75rem; padding: 1rem 1rem .25rem; }
+.secret-box { font-family: ui-monospace, Consolas, monospace; background: var(--em-50); border: 1px dashed var(--em-500);
+  padding: .25rem .6rem; border-radius: .5rem; user-select: all; }
+
+/* --- Auth (login) page with an animated "aurora" background ------------- */
+.auth-body { min-height: 100vh; background: var(--em-900); }
+.auth-wrap { min-height: 100vh; }
+.auth-aside { position: relative; overflow: hidden; color: #fff; background: var(--em-900); }
+.aurora { position: absolute; inset: -20%; filter: blur(60px); opacity: .9; pointer-events: none; }
+.aurora span { position: absolute; border-radius: 50%; animation: drift 18s ease-in-out infinite alternate; }
+.aurora span:nth-child(1) { width: 50%; height: 50%; left: 5%; top: 10%; background: var(--em-500); }
+.aurora span:nth-child(2) { width: 45%; height: 45%; right: 0; top: 35%; background: var(--tg-500); animation-duration: 22s; }
+.aurora span:nth-child(3) { width: 40%; height: 40%; left: 25%; bottom: 0; background: var(--em-700); animation-duration: 26s; }
+@keyframes drift { 50% { transform: translate(8%, -6%) scale(1.15); } 100% { transform: translate(-6%, 8%) scale(.95); } }
+.auth-aside-content { position: relative; z-index: 1; }
+.auth-aside .feature { display: flex; gap: .75rem; align-items: flex-start; margin-bottom: 1rem; color: var(--em-50); }
+.auth-aside .feature i { color: var(--tg-300); font-size: 1.2rem; }
+.auth-panel { background: #fff; }
+.auth-card { max-width: 25rem; width: 100%; }
+
+/* --- Footer and error pages --------------------------------------------- */
+.app-footer { color: var(--muted); border-top: 1px solid var(--line); background: #fff; }
+.error-code { font-size: clamp(4rem, 14vw, 8rem); font-weight: 800; line-height: 1; }
+
+/* Elements animated by main.js start hidden only when JS is running */
+.js-anim [data-reveal] > *, .js-anim [data-reveal].reveal-self { opacity: 0; }
+
+/* Respect users who ask their system for less motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .js-anim [data-reveal] > *, .js-anim [data-reveal].reveal-self { opacity: 1 !important; }
+}

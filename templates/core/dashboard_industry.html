@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Industry supervisor dashboard{% endblock %}
+{% block content %}
+{% include "partials/_hero.html" with hero_text="Review weekly logbooks and assess students placed at your organisation." %}
+<div class="row g-4" data-reveal>
+  <div class="col-lg-5">
+    <div class="card spotlight-card h-100">
+      <div class="card-header"><i class="bi bi-building" aria-hidden="true"></i> My organisation</div>
+      <div class="card-body">
+        {% if profile %}
+          <p class="fw-semibold mb-1">{{ profile.organisation.name }}</p>
+          <p class="small text-muted mb-0">{{ profile.position }} · {{ profile.organisation.county }}</p>
+        {% else %}<p class="text-muted mb-0">No organisation linked. Please contact the attachment office.</p>{% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-7">
+    {% include "partials/_coming_next.html" with icon="bi-people" heading="Students placed with you" text="Students placed at your organisation will be listed here." %}
+  </div>
+</div>
+{% endblock %}

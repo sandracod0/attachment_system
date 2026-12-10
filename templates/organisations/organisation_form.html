@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{% if org %}Edit organisation{% else %}Add organisation{% endif %}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-9 col-xl-8">
+    {% if org %}{% include "partials/_page_header.html" with title="Edit organisation" subtitle=org.name icon="bi-building-gear" %}
+    {% else %}{% include "partials/_page_header.html" with title="Add organisation" icon="bi-building-add" %}{% endif %}
+    <div class="card"><div class="card-body p-4">
+      {% include "partials/_form_errors.html" %}
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <div class="row">
+          {% for field in form %}<div class="col-md-6">{% include "partials/_field.html" with field=field %}</div>{% endfor %}
+        </div>
+        <div class="d-flex gap-2">
+          <button type="submit" class="btn btn-primary btn-shine">Save</button>
+          <a href="{% url 'organisations:list' %}" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+      </form>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

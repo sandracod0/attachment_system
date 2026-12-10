@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Organisations{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+  {% include "partials/_page_header.html" with title="Organisations" subtitle="Host organisations for industrial attachment" icon="bi-buildings" %}
+  <a href="{% url 'organisations:create' %}" class="btn btn-accent btn-shine mb-3"><i class="bi bi-plus-lg" aria-hidden="true"></i> Add organisation</a>
+</div>
+<form method="get" class="filter-bar row g-2 align-items-end mb-3" role="search">
+  <div class="col-md-6">
+    <label for="q" class="form-label small">Search</label>
+    <input type="search" id="q" name="q" value="{{ request.GET.q }}" class="form-control" placeholder="Name, contact person or email">
+  </div>
+  <div class="col-md-4">
+    <label for="county" class="form-label small">County</label>
+    <select id="county" name="county" class="form-select">
+      <option value="">All counties</option>
+      {% for value, label in counties %}<option value="{{ value }}" {% if request.GET.county == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-md-2 d-grid"><button class="btn btn-primary" type="submit"><i class="bi bi-funnel" aria-hidden="true"></i> Filter</button></div>
+</form>
+<div class="card"><div class="table-responsive">
+  <table class="table table-modern align-middle">
+    <thead><tr><th scope="col">Organisation</th><th scope="col">County</th><th scope="col">Contact person</th><th scope="col">Supervisors</th><th scope="col" class="text-end">Actions</th></tr></thead>
+    <tbody>
+    {% for org in object_list %}
+      <tr>
+        <td><div class="fw-semibold">{{ org.name }}</div><div class="small text-muted">{{ org.address }}</div></td>
+        <td>{{ org.county }}</td>
+        <td><div>{{ org.contact_person }}</div><div class="small text-muted">{{ org.email }} · {{ org.phone }}</div></td>
+        <td><span class="badge badge-soft badge-soft-success">{{ org.supervisor_count }}</span></td>
+        <td class="text-end text-nowrap">
+          <a href="{% url 'organisations:edit' org.pk %}" class="btn btn-sm btn-outline-primary" aria-label="Edit {{ org.name }}"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+          <form method="post" action="{% url 'organisations:delete' org.pk %}" class="d-inline" data-confirm="Delete {{ org.name }}? This cannot be undone.">
+            {% csrf_token %}<button type="submit" class="btn btn-sm btn-outline-danger" aria-label="Delete {{ org.name }}"><i class="bi bi-trash" aria-hidden="true"></i></button>
+          </form>
+        </td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="5"><div class="empty-state"><i class="bi bi-buildings" aria-hidden="true"></i><p class="mt-2 mb-0">No organisations found.</p></div></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div></div>
+{% include "partials/_pagination.html" %}
+{% endblock %}

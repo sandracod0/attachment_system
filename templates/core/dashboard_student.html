@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Student dashboard{% endblock %}
+{% block content %}
+{% include "partials/_hero.html" with hero_text="Track your attachment application, placement and weekly logbook here." %}
+<div class="row g-4" data-reveal>
+  <div class="col-lg-5">
+    <div class="card spotlight-card h-100">
+      <div class="card-header"><i class="bi bi-person-vcard" aria-hidden="true"></i> My details</div>
+      <div class="card-body">
+        {% if profile %}
+        <dl class="row mb-0 small">
+          <dt class="col-5">Registration no.</dt><dd class="col-7">{{ profile.registration_number }}</dd>
+          <dt class="col-5">Programme</dt><dd class="col-7">{{ profile.programme }}</dd>
+          <dt class="col-5">Year of study</dt><dd class="col-7">{{ profile.year_of_study }}</dd>
+          <dt class="col-5">Phone</dt><dd class="col-7">{{ profile.phone|default:"—" }}</dd>
+        </dl>
+        {% else %}<p class="text-muted mb-0">Your student profile has not been set up. Please contact the attachment office.</p>{% endif %}
+        <a href="{% url 'accounts:profile_edit' %}" class="btn btn-sm btn-outline-primary mt-3">Update contact details</a>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-7">
+    {% include "partials/_coming_next.html" with icon="bi-send" heading="Attachment application" text="Your application status and placement details will appear here." %}
+  </div>
+</div>
+{% endblock %}

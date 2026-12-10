@@ -1,0 +1,10 @@
+{% comment %}Usage: {% include "partials/_page_header.html" with title="Users" subtitle="..." icon="bi-people" %}{% endcomment %}
+<div class="page-header d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4" data-reveal>
+  <div class="d-flex align-items-center gap-3">
+    {% if icon %}<span class="page-icon" aria-hidden="true"><i class="bi {{ icon }}"></i></span>{% endif %}
+    <div>
+      <h1 class="h3 mb-0">{{ title }}</h1>
+      {% if subtitle %}<p class="text-muted mb-0">{{ subtitle }}</p>{% endif %}
+    </div>
+  </div>
+</div>

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}My profile{% endblock %}
+{% block content %}
+{% include "partials/_page_header.html" with title="My profile" subtitle=user.get_role_display icon="bi-person-circle" %}
+<div class="row g-4" data-reveal>
+  <div class="col-lg-7">
+    <div class="card spotlight-card h-100">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        Account details
+        <a href="{% url 'accounts:profile_edit' %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil" aria-hidden="true"></i> Edit contact details</a>
+      </div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-sm-4">Name</dt><dd class="col-sm-8">{{ user.get_full_name }}</dd>
+          <dt class="col-sm-4">Username</dt><dd class="col-sm-8">{{ user.username }}</dd>
+          <dt class="col-sm-4">Email</dt><dd class="col-sm-8">{{ user.email }}</dd>
+          <dt class="col-sm-4">Role</dt><dd class="col-sm-8">{{ user.get_role_display }}</dd>
+          {% if user.is_student %}
+            <dt class="col-sm-4">Registration no.</dt><dd class="col-sm-8">{{ profile.registration_number }}</dd>
+            <dt class="col-sm-4">Programme</dt><dd class="col-sm-8">{{ profile.programme }}</dd>
+            <dt class="col-sm-4">Year of study</dt><dd class="col-sm-8">{{ profile.year_of_study }}</dd>
+          {% elif user.is_industry_supervisor %}
+            <dt class="col-sm-4">Organisation</dt><dd class="col-sm-8">{{ profile.organisation }}</dd>
+            <dt class="col-sm-4">Position</dt><dd class="col-sm-8">{{ profile.position }}</dd>
+          {% endif %}
+          {% if profile %}<dt class="col-sm-4">Phone</dt><dd class="col-sm-8">{{ profile.phone|default:"—" }}</dd>{% endif %}
+        </dl>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card spotlight-card h-100">
+      <div class="card-header">Security</div>
+      <div class="card-body">
+        <p class="text-muted">Last login: {{ user.last_login|date:"j M Y, H:i"|default:"—" }}</p>
+        <p class="small text-muted">Details such as your name and registration number are managed by the attachment office. Contact them if something is wrong.</p>
+        <a href="{% url 'accounts:password_change' %}" class="btn btn-accent btn-shine"><i class="bi bi-key" aria-hidden="true"></i> Change password</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

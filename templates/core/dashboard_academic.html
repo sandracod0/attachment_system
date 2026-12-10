@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Academic supervisor dashboard{% endblock %}
+{% block content %}
+{% include "partials/_hero.html" with hero_text="Review logbooks and assess the students allocated to you." %}
+<div data-reveal>
+  {% include "partials/_coming_next.html" with icon="bi-people" heading="Allocated students" text="Students allocated to you by the attachment coordinator will be listed here." %}
+</div>
+{% endblock %}
