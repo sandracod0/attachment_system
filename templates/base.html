@@ -24,7 +24,7 @@
 
 {% block navbar %}
 {% if user.is_authenticated %}
-<nav class="navbar navbar-expand-lg navbar-dark app-navbar sticky-top" aria-label="Main navigation">
+<nav class="navbar navbar-expand-md navbar-dark app-navbar sticky-top" aria-label="Main navigation">
   <div class="container-xl">
     <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'core:dashboard' %}">
       {% include "partials/_logo.html" with size=34 variant="light" %}
@@ -36,43 +36,43 @@
     </button>
     <div class="collapse navbar-collapse" id="mainNav">
       {% with url_name=request.resolver_match.url_name %}
-      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+      <ul class="navbar-nav me-auto mb-2 mb-md-0{% if user.role == Role.COORDINATOR or user.role == Role.ADMIN %} nav-many{% endif %}">
         <li class="nav-item">
-          <a class="nav-link {% if 'dashboard' in url_name %}active{% endif %}" href="{% url 'core:dashboard' %}">
-            <i class="bi bi-grid-1x2" aria-hidden="true"></i> Dashboard</a>
+          <a title="Dashboard" class="nav-link {% if 'dashboard' in url_name %}active{% endif %}" href="{% url 'core:dashboard' %}">
+            <i class="bi bi-grid-1x2" aria-hidden="true"></i> <span class="nav-text">Dashboard</span></a>
         </li>
         {# Role-aware links: each role sees only the pages it may use. #}
         {% with app_name=request.resolver_match.app_name %}
         {% if user.role == Role.STUDENT %}
-          <li class="nav-item"><a class="nav-link {% if app_name == 'applications' %}active{% endif %}" href="{% url 'applications:mine' %}"><i class="bi bi-send" aria-hidden="true"></i> My applications</a></li>
-          <li class="nav-item"><a class="nav-link {% if app_name == 'placements' %}active{% endif %}" href="{% url 'placements:mine' %}"><i class="bi bi-geo-alt" aria-hidden="true"></i> My placement</a></li>
-          <li class="nav-item"><a class="nav-link {% if app_name == 'logbooks' %}active{% endif %}" href="{% url 'logbooks:mine' %}"><i class="bi bi-journal-text" aria-hidden="true"></i> Logbook</a></li>
+          <li class="nav-item"><a title="My applications" class="nav-link {% if app_name == 'applications' %}active{% endif %}" href="{% url 'applications:mine' %}"><i class="bi bi-send" aria-hidden="true"></i> <span class="nav-text">My applications</span></a></li>
+          <li class="nav-item"><a title="My placement" class="nav-link {% if app_name == 'placements' %}active{% endif %}" href="{% url 'placements:mine' %}"><i class="bi bi-geo-alt" aria-hidden="true"></i> <span class="nav-text">My placement</span></a></li>
+          <li class="nav-item"><a title="Logbook" class="nav-link {% if app_name == 'logbooks' %}active{% endif %}" href="{% url 'logbooks:mine' %}"><i class="bi bi-journal-text" aria-hidden="true"></i> <span class="nav-text">Logbook</span></a></li>
         {% elif user.role == Role.ACADEMIC_SUPERVISOR or user.role == Role.INDUSTRY_SUPERVISOR %}
-          <li class="nav-item"><a class="nav-link {% if app_name == 'logbooks' %}active{% endif %}" href="{% url 'logbooks:review_queue' %}"><i class="bi bi-journal-check" aria-hidden="true"></i> Logbooks to review</a></li>
+          <li class="nav-item"><a title="Logbooks to review" class="nav-link {% if app_name == 'logbooks' %}active{% endif %}" href="{% url 'logbooks:review_queue' %}"><i class="bi bi-journal-check" aria-hidden="true"></i> <span class="nav-text">Logbooks to review</span></a></li>
         {% elif user.role == Role.COORDINATOR %}
-          <li class="nav-item"><a class="nav-link {% if app_name == 'applications' %}active{% endif %}" href="{% url 'applications:review_list' %}"><i class="bi bi-inboxes" aria-hidden="true"></i> Applications</a></li>
-          <li class="nav-item"><a class="nav-link {% if app_name == 'placements' and url_name != 'students' %}active{% endif %}" href="{% url 'placements:list' %}"><i class="bi bi-geo-alt" aria-hidden="true"></i> Placements</a></li>
-          <li class="nav-item"><a class="nav-link {% if app_name == 'documents' %}active{% endif %}" href="{% url 'documents:review_list' %}"><i class="bi bi-file-earmark-check" aria-hidden="true"></i> Documents</a></li>
+          <li class="nav-item"><a title="Applications" class="nav-link {% if app_name == 'applications' %}active{% endif %}" href="{% url 'applications:review_list' %}"><i class="bi bi-inboxes" aria-hidden="true"></i> <span class="nav-text">Applications</span></a></li>
+          <li class="nav-item"><a title="Placements" class="nav-link {% if app_name == 'placements' and url_name != 'students' %}active{% endif %}" href="{% url 'placements:list' %}"><i class="bi bi-geo-alt" aria-hidden="true"></i> <span class="nav-text">Placements</span></a></li>
+          <li class="nav-item"><a title="Documents" class="nav-link {% if app_name == 'documents' %}active{% endif %}" href="{% url 'documents:review_list' %}"><i class="bi bi-file-earmark-check" aria-hidden="true"></i> <span class="nav-text">Documents</span></a></li>
           <li class="nav-item dropdown">
-            <a class="nav-link dropdown-toggle {% if app_name == 'organisations' or url_name == 'students' or 'industry_supervisor' in url_name %}active{% endif %}" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-people" aria-hidden="true"></i> Directory</a>
+            <a title="Directory" class="nav-link dropdown-toggle {% if app_name == 'organisations' or url_name == 'students' or 'industry_supervisor' in url_name %}active{% endif %}" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-people" aria-hidden="true"></i> <span class="nav-text">Directory</span></a>
             <ul class="dropdown-menu shadow-sm">
               <li><a class="dropdown-item" href="{% url 'placements:students' %}"><i class="bi bi-mortarboard" aria-hidden="true"></i> Students</a></li>
               <li><a class="dropdown-item" href="{% url 'accounts:industry_supervisor_list' %}"><i class="bi bi-person-badge" aria-hidden="true"></i> Industry supervisors</a></li>
               <li><a class="dropdown-item" href="{% url 'organisations:list' %}"><i class="bi bi-buildings" aria-hidden="true"></i> Organisations</a></li>
             </ul>
           </li>
-          <li class="nav-item"><a class="nav-link {% if app_name == 'reports' %}active{% endif %}" href="{% url 'reports:index' %}"><i class="bi bi-file-earmark-bar-graph" aria-hidden="true"></i> Reports</a></li>
+          <li class="nav-item"><a title="Reports" class="nav-link {% if app_name == 'reports' %}active{% endif %}" href="{% url 'reports:index' %}"><i class="bi bi-file-earmark-bar-graph" aria-hidden="true"></i> <span class="nav-text">Reports</span></a></li>
         {% elif user.role == Role.ADMIN %}
-          <li class="nav-item"><a class="nav-link {% if 'user_' in url_name or 'import' in url_name %}active{% endif %}" href="{% url 'accounts:user_list' %}"><i class="bi bi-people" aria-hidden="true"></i> Users</a></li>
-          <li class="nav-item"><a class="nav-link {% if app_name == 'assessments' %}active{% endif %}" href="{% url 'assessments:criteria' %}"><i class="bi bi-list-check" aria-hidden="true"></i> Criteria</a></li>
-          <li class="nav-item"><a class="nav-link {% if url_name == 'settings' %}active{% endif %}" href="{% url 'core:settings' %}"><i class="bi bi-sliders" aria-hidden="true"></i> Settings</a></li>
-          <li class="nav-item"><a class="nav-link {% if app_name == 'reports' %}active{% endif %}" href="{% url 'reports:index' %}"><i class="bi bi-file-earmark-bar-graph" aria-hidden="true"></i> Reports</a></li>
-          <li class="nav-item"><a class="nav-link {% if url_name == 'audit_log' %}active{% endif %}" href="{% url 'core:audit_log' %}"><i class="bi bi-shield-check" aria-hidden="true"></i> Audit log</a></li>
+          <li class="nav-item"><a title="Users" class="nav-link {% if 'user_' in url_name or 'import' in url_name %}active{% endif %}" href="{% url 'accounts:user_list' %}"><i class="bi bi-people" aria-hidden="true"></i> <span class="nav-text">Users</span></a></li>
+          <li class="nav-item"><a title="Criteria" class="nav-link {% if app_name == 'assessments' %}active{% endif %}" href="{% url 'assessments:criteria' %}"><i class="bi bi-list-check" aria-hidden="true"></i> <span class="nav-text">Criteria</span></a></li>
+          <li class="nav-item"><a title="Settings" class="nav-link {% if url_name == 'settings' %}active{% endif %}" href="{% url 'core:settings' %}"><i class="bi bi-sliders" aria-hidden="true"></i> <span class="nav-text">Settings</span></a></li>
+          <li class="nav-item"><a title="Reports" class="nav-link {% if app_name == 'reports' %}active{% endif %}" href="{% url 'reports:index' %}"><i class="bi bi-file-earmark-bar-graph" aria-hidden="true"></i> <span class="nav-text">Reports</span></a></li>
+          <li class="nav-item"><a title="Audit log" class="nav-link {% if url_name == 'audit_log' %}active{% endif %}" href="{% url 'core:audit_log' %}"><i class="bi bi-shield-check" aria-hidden="true"></i> <span class="nav-text">Audit log</span></a></li>
         {% endif %}
         {% endwith %}
       </ul>
       {% endwith %}
-      <a href="{% url 'notifications:list' %}" class="btn btn-bell me-2 my-2 my-lg-0"
+      <a href="{% url 'notifications:list' %}" class="btn btn-bell me-2 my-2 my-md-0"
          aria-label="Notifications{% if unread_notification_count %}, {{ unread_notification_count }} unread{% endif %}">
         <i class="bi bi-bell" aria-hidden="true"></i>
         {% if unread_notification_count %}<span class="bell-count pulse" aria-hidden="true">{% if unread_notification_count > 99 %}99+{% else %}{{ unread_notification_count }}{% endif %}</span>{% endif %}

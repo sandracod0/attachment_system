@@ -374,9 +374,16 @@ dl dd { color: var(--ink); font-weight: 500; margin-bottom: .55rem; }
 /* The larger body text must not widen the navbar (coordinators have the most links) */
 .app-navbar { font-size: 15px; }
 .app-navbar .nav-link { font-size: 15px; padding: .5rem .7rem !important; }
-@media (min-width: 992px) and (max-width: 1299.98px) { .app-navbar .nav-link { padding: .5rem .55rem !important; } }
+@media (min-width: 768px) and (max-width: 1299.98px) { .app-navbar .nav-link { padding: .5rem .55rem !important; } }
 /* Small laptops: show only the avatar in the account button so every link fits */
-@media (min-width: 992px) and (max-width: 1199.98px) { .btn-user-text { display: none !important; } }
+@media (min-width: 768px) and (max-width: 1199.98px) { .btn-user-text { display: none !important; } }
+/* Laptops and tablets keep the menu open. Where the names would not fit, the links show
+   icons only; the name stays readable by screen readers and appears as a tooltip. */
+@media (min-width: 768px) and (max-width: 991.98px) {
+  .app-navbar .nav-many .nav-text { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .app-navbar .nav-many .nav-link { padding: .5rem .7rem !important; }
+  .app-navbar .nav-many .nav-link .bi { font-size: 1.1rem; }
+}
 
 /* Keep screen-reader-only labels inside table scroll areas (stops sideways page scroll on phones) */
 .table-responsive { position: relative; }
