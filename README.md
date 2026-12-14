@@ -128,6 +128,9 @@ Password for all of them: `DemoPass#2026`
 | Samuel Mwangi (`s11-10005-22`) | Draft |
 | Diana Wairimu (`s13-10006-21`) | Rejected, so she has no placement |
 
+## How the system works (diagrams)
+See [`docs/DAMS_How_The_System_Works.pdf`](docs/DAMS_How_The_System_Works.pdf): 18 pages of flow diagrams with plain-English explanations of every process, from account creation to assessment.
+
 ## Defending the project
 See [`docs/DEFENCE_NOTES.md`](docs/DEFENCE_NOTES.md): a demo script, every requirement mapped to its code and tests, design decisions and likely panel questions.
 
