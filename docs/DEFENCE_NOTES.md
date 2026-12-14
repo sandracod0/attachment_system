@@ -58,7 +58,7 @@ Run `python manage.py seed_demo` first. Every password is `DemoPass#2026`.
 | MySQL main DB, SQLite fallback | `config/settings.py:110` (`DB_ENGINE` switch) |
 | Secrets from environment / `.env` | `config/settings.py` (top), `.env.example`; missing `SECRET_KEY` with `DEBUG=False` stops start-up (`config/settings.py:38`) |
 | Django templates, Bootstrap 5, vanilla JS only | `templates/`, `static/js/main.js`, `static/vendor/` (stored locally, so it works offline) |
-| Django test framework | `*/tests/` (139 tests, see §6) |
+| Django test framework | `*/tests/` (148 tests, see §6) |
 
 ### 4.2 Users and roles
 
@@ -67,10 +67,10 @@ Run `python manage.py seed_demo` first. Every password is `DemoPass#2026`.
 | Custom user with role + `must_change_password` | `accounts/models.py:37` (`User`), roles at `accounts/models.py:19` | `core/tests/test_permissions.py` |
 | Student profile (unique reg. no.) | `accounts/models.py:88` | `accounts/tests/test_services.py` |
 | Industry supervisor profile | `accounts/models.py:106` | `placements/tests/test_allocation.py` |
-| No self-registration; admin/coordinator create accounts | `accounts/services.py:100` (`create_user`) | `test_coordinator_can_only_create_industry_supervisors` |
-| CSV bulk import | `accounts/services.py:193` (all-or-nothing) | `test_one_bad_row_means_nothing_is_imported` |
+| No self-registration; admin/coordinator create accounts | `accounts/services.py:109` (`create_user`) | `test_coordinator_can_only_create_industry_supervisors` |
+| CSV bulk import | `accounts/services.py:206` (all-or-nothing) | `test_one_bad_row_means_nothing_is_imported` |
 | Temporary password + forced change | `accounts/services.py:36`, `core/middleware.py:15` | `test_user_with_temporary_password_is_redirected`, `test_changing_password_clears_the_flag` |
-| Deactivate instead of delete | `accounts/services.py:149` | `test_admin_cannot_deactivate_self`, `test_inactive_user_cannot_log_in` |
+| Deactivate instead of delete | `accounts/services.py:162` | `test_admin_cannot_deactivate_self`, `test_inactive_user_cannot_log_in` |
 | A dashboard per role | `core/views.py` (`dashboard_*`), `templates/core/` | `test_dashboard_redirects_to_role_dashboard` |
 
 ### 4.3 Data model
@@ -135,9 +135,9 @@ unread count in the navbar comes from `notifications/context_processors.py:4`.
 | Files in MEDIA_ROOT, no public URL, permission-checked download | No media URL in `config/urls.py`; download view | `config/settings.py:219`, `documents/views.py:65` | `test_media_files_have_no_public_url`, `test_download_permissions_for_each_role` |
 | Production settings from env | `DEBUG`, `ALLOWED_HOSTS`, secure/HttpOnly cookies, HSTS, SSL redirect | `config/settings.py:193` | `python manage.py check --deploy` |
 | Audit log: logins, status changes, assessments | Signals + `log_action()` | `core/audit.py:29`, `:52` | `test_successful_login_is_audited`, `test_failed_login_is_audited` |
-| Passwords are never emailed: welcome and reset emails carry a **one-time link** that expires (24 h) | Django's password-reset tokens | `accounts/services.py:64`, `accounts/views.py:72` | `test_known_email_gets_a_link_not_a_password`, `test_new_account_email_has_a_set_password_link_and_no_password`, `test_expired_link_is_refused` |
+| Passwords are never emailed: welcome and reset emails carry a **one-time link** that expires (24 h) | Django's password-reset tokens | `accounts/services.py:70`, `accounts/views.py:72` | `test_known_email_gets_a_link_not_a_password`, `test_new_account_email_has_a_set_password_link_and_no_password`, `test_expired_link_is_refused` |
 | Reset page and login errors never reveal which accounts exist | Same message and page for known/unknown emails; one login error for every failure | `accounts/forms.py` (`LoginForm`) | `test_unknown_email_looks_the_same_and_sends_nothing`, `test_error_message_does_not_reveal_which_part_was_wrong` |
-| Reset emails rate-limited (5 per IP per hour) | Cache counter | `accounts/services.py:83` | `test_reset_requests_are_rate_limited_per_ip` |
+| Reset emails rate-limited (5 per IP per hour) | Cache counter | `accounts/services.py:92` | `test_reset_requests_are_rate_limited_per_ip` |
 | Friendly 403 / 404 / 500 pages | `templates/403.html`, `404.html`, `500.html` (stand-alone) | n/a | n/a |
 | **Extra:** race conditions | Rows locked with `select_for_update()` before status changes | e.g. `applications/services.py:46` | `test_cannot_approve_twice` |
 | **Extra:** open-redirect protection | Notification links must be on this site | `notifications/views.py:33` | `test_external_links_are_not_followed` |
@@ -197,13 +197,14 @@ comments that explain *why*.
 | …email a link instead of a password? | Email sits unencrypted in inboxes and gets forwarded. A link works once, expires, and the password is never written down anywhere. |
 | …make students see assessment status but not marks? | The brief says "assessment status". Releasing marks is a departmental decision outside the scope. |
 
-## 6. Test summary (139 tests, all passing)
+## 6. Test summary (148 tests, all passing)
 
 | Area | File | Tests |
 |---|---|---|
 | Role permissions (every role × every page) | `core/tests/test_permissions.py` | 6 (150 sub-checks: 25 pages × 5 roles + anonymous) |
 | Login, lockout, forced password change, audit | `accounts/tests/test_auth.py` | 7 |
-| Forgotten password, welcome email, login messages | `accounts/tests/test_password_reset.py` | 10 |
+| Forgotten password, welcome email (sent / failed / printed), login messages | `accounts/tests/test_password_reset.py` | 13 |
+| Kenyan phone numbers (07/01 mobiles, landlines, spaces, +254) | `core/tests/test_phone.py` | 5 |
 | Account creation, CSV import | `accounts/tests/test_services.py` | 10 |
 | Application transitions | `applications/tests/test_workflow.py` | 18 |
 | Object-level access between two students | `applications/tests/test_object_access.py` | 4 |
@@ -215,7 +216,7 @@ comments that explain *why*.
 | Notifications | `notifications/tests/test_notifications.py` | 7 |
 | Organisations | `organisations/tests/test_organisations.py` | 4 |
 | System settings | `core/tests/test_settings.py` | 3 |
-| Landing page (public, links, one h1, icons exist, no external files) | `landing/tests/test_landing.py` | 9 |
+| Landing page (public, links, one h1, icons exist, no external files, cache-busting) | `landing/tests/test_landing.py` | 10 |
 
 Run them with `python manage.py test`.
 

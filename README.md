@@ -105,6 +105,7 @@ python manage.py seed_demo           # optional: synthetic users and organisatio
 python manage.py runserver
 ```
 Open http://127.0.0.1:8000 to see the landing page; click **Login** to sign in. Emails (such as new-account details) are printed in the terminal.
+To send **real** emails (e.g. through Gmail), follow [`docs/EMAIL_SETUP.md`](docs/EMAIL_SETUP.md).
 
 ### Demo accounts (after `seed_demo`)
 Password for all of them: `DemoPass#2026`

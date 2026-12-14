@@ -1,12 +1,5 @@
-"""Shared constants and validators (Kenyan counties, phone number format)."""
+"""Shared constants (Kenyan counties). Phone numbers are handled in core/phone.py."""
 
-from django.core.validators import RegexValidator
-
-# Accepts 07XXXXXXXX, 01XXXXXXXX or +2547XXXXXXXX / +2541XXXXXXXX.
-phone_validator = RegexValidator(
-    regex=r"^(?:\+254|0)[17]\d{8}$",
-    message="Enter a valid Kenyan phone number, e.g. 0712345678 or +254712345678.",
-)
 
 KENYAN_COUNTIES = [
     "Baringo", "Bomet", "Bungoma", "Busia", "Elgeyo-Marakwet", "Embu", "Garissa",

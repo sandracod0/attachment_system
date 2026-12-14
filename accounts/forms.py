@@ -13,7 +13,7 @@ from django.contrib.auth.forms import (
 )
 
 from core.forms import BootstrapFormMixin
-from core.constants import phone_validator
+from core.phone import KenyanPhoneFormField
 from organisations.models import Organisation
 
 from .models import IndustrySupervisorProfile, Role, StudentProfile, User, registration_number_validator
@@ -85,7 +85,7 @@ class UserCreateForm(BootstrapFormMixin, forms.ModelForm):
     organisation = forms.ModelChoiceField(queryset=Organisation.objects.all(), required=False)
     position = forms.CharField(required=False, max_length=120)
     # Shared by both profiles
-    phone = forms.CharField(required=False, max_length=13, validators=[phone_validator])
+    phone = KenyanPhoneFormField(required=False)
 
     STUDENT_FIELDS = ("registration_number", "programme", "year_of_study")
     INDUSTRY_FIELDS = ("organisation", "position")
@@ -177,7 +177,7 @@ class OwnContactForm(BootstrapFormMixin, forms.Form):
     Names, registration numbers and roles are managed by the office."""
 
     email = forms.EmailField()
-    phone = forms.CharField(required=False, max_length=13, validators=[phone_validator])
+    phone = KenyanPhoneFormField(required=False)
 
     def __init__(self, *args, user=None, **kwargs):
         self.user = user
@@ -229,7 +229,7 @@ class StudentImportRowForm(forms.Form):
     email = forms.EmailField()
     programme = forms.CharField(max_length=150)
     year_of_study = forms.IntegerField(min_value=1, max_value=6)
-    phone = forms.CharField(required=False, max_length=13, validators=[phone_validator])
+    phone = KenyanPhoneFormField(required=False)
 
     def __init__(self, data, *args, **kwargs):
         # Normalise before validating: trim spaces, upper-case reg numbers.

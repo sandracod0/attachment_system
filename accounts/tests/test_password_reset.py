@@ -16,7 +16,7 @@ from unittest import mock
 from django.contrib.auth.tokens import default_token_generator
 from django.core import mail
 from django.core.cache import cache
-from django.test import TestCase
+from django.test import TestCase, TransactionTestCase
 from django.urls import reverse
 
 from accounts import services
@@ -147,3 +147,39 @@ class LoginPageTests(TestCase):
         response = self.client.get(reverse("accounts:login"))
         self.assertContains(response, reverse("accounts:password_reset"))
         self.assertContains(response, 'autocomplete="current-password"')
+
+
+class WelcomeEmailStatusTests(TransactionTestCase):
+    """The Login details page tells the administrator what happened to each email.
+
+    TransactionTestCase runs without a wrapping transaction, exactly like a real
+    request, so the email is sent as soon as the account is saved."""
+
+    def create(self):
+        admin = make_user(Role.ADMIN, username="boss")
+        self.client.force_login(admin)
+        return self.client.post(reverse("accounts:user_create"), {
+            "first_name": "New", "last_name": "Person", "username": "newbie", "email": "newbie@example.com",
+            "role": Role.COORDINATOR,
+        })
+
+    def test_sent(self):
+        response = self.create()  # tests use Django's in-memory email backend
+        self.assertContains(response, '<span class="badge badge-soft badge-soft-success">Sent</span>', html=True)
+        self.assertEqual(mail.outbox[0].to, ["newbie@example.com"])
+        self.assertNotContains(response, "Emails are not being sent yet")
+
+    def test_printed_in_terminal_in_development_mode(self):
+        from django.test import override_settings
+        with override_settings(EMAIL_BACKEND="django.core.mail.backends.console.EmailBackend"):
+            response = self.create()
+        self.assertContains(response, "Emails are not being sent yet")
+        self.assertContains(response, "Printed in terminal")
+
+    def test_failure_is_reported_and_account_still_created(self):
+        from unittest import mock
+        with mock.patch("accounts.services.send_mail", side_effect=OSError("mail server unreachable")):
+            response = self.create()
+        self.assertContains(response, "Failed")
+        from accounts.models import User
+        self.assertTrue(User.objects.filter(username="newbie").exists())

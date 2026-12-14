@@ -2,7 +2,8 @@
 
 from django.db import models
 
-from core.constants import COUNTY_CHOICES, phone_validator
+from core.constants import COUNTY_CHOICES
+from core.phone import KenyanPhoneField
 from core.models import TimeStampedModel
 
 
@@ -12,7 +13,7 @@ class Organisation(TimeStampedModel):
     county = models.CharField(max_length=40, choices=COUNTY_CHOICES)
     contact_person = models.CharField(max_length=120)
     email = models.EmailField()
-    phone = models.CharField(max_length=13, validators=[phone_validator])
+    phone = KenyanPhoneField()
 
     class Meta:
         ordering = ["name"]

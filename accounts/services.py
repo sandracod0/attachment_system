@@ -61,11 +61,18 @@ def set_password_url(user):
     return settings.SITE_URL + path
 
 
+def emails_are_only_printed():
+    """True while the console backend is used (development default): emails are
+    printed in the server terminal instead of being sent."""
+    return settings.EMAIL_BACKEND.endswith("console.EmailBackend")
+
+
 def send_welcome_email(user):
     """
     Email the username and a set-your-password LINK. We deliberately do not
     email the password itself: email is stored in plain text in inboxes and
     can be forwarded, while the link works only once and expires.
+    Returns True if the mail server accepted the email, False if it failed.
     A failure is logged but does not stop the account being created.
     """
     try:
@@ -76,8 +83,10 @@ def send_welcome_email(user):
             "link_hours": settings.PASSWORD_LINK_HOURS,
         })
         send_mail(f"Your {settings.SITE_NAME} account", body, None, [user.email])
+        return True
     except Exception:  # noqa: BLE001 - email problems must not break account creation
         logger.exception("Could not send welcome email to user %s", user.pk)
+        return False
 
 
 def password_reset_allowed(ip_address):
@@ -132,7 +141,11 @@ def create_user(*, created_by, role, first_name, last_name, username, email,
     log_action(created_by, "USER_CREATED", f"Created {user.get_role_display()} account '{user.username}'", request)
     if send_email:
         # on_commit: only send the email once the account is really saved.
-        transaction.on_commit(lambda: send_welcome_email(user))
+        # Runs once the account is really saved. The result is kept on the user
+        # object so the page can say whether the email was sent.
+        def _send():
+            user.welcome_email_sent = send_welcome_email(user)
+        transaction.on_commit(_send)
     return user, temp_password
 
 

@@ -191,6 +191,7 @@ def _create_account(request, allowed_roles, title, back_url):
         # a cookie or the session.
         return render(request, "accounts/user_credentials.html", {
             "created": [(user, temp_password)], "back_url": back_url,
+            "emails_printed": services.emails_are_only_printed(),
         })
     return render(request, "accounts/user_form.html", {
         "form": form, "title": title, "back_url": back_url, "is_create": True,
@@ -261,6 +262,7 @@ def student_import(request):
             messages.success(request, f"{len(result.created)} students were imported.")
             return render(request, "accounts/user_credentials.html", {
                 "created": result.created, "back_url": reverse_lazy("accounts:user_list"),
+                "emails_printed": services.emails_are_only_printed(),
             })
         messages.error(request, "Nothing was imported. Please fix the rows listed below and try again.")
         return render(request, "accounts/student_import.html", {"form": StudentImportForm(), "errors": result.errors})
