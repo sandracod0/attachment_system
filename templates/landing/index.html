@@ -4,14 +4,14 @@ Public landing page. Each section lives in its own file in landing/sections/,
 and repeated pieces (feature card, section heading) in landing/components/.
 Text comes from landing/content.py. Styles: static/css/landing.css.
 {% endcomment %}
-{% load static %}
+{% load static core_tags %}
 {% block title %}{{ SITE_FULL_NAME }}{% endblock %}
 {% block extra_head %}
   <meta name="description" content="{{ SITE_NAME }} brings students, university supervisors and host organisations together to manage industrial attachment: applications, placements, logbooks, documents and assessment.">
   <meta name="theme-color" content="#102A43">
   {# Hide reveal-on-scroll content only when JavaScript runs (set before first paint, so nothing flickers). #}
   <script>document.documentElement.classList.add("js-lp");</script>
-  <link rel="stylesheet" href="{% static 'css/landing.css' %}">
+  <link rel="stylesheet" href="{% static_v 'css/landing.css' %}">
 {% endblock %}
 {% block body_class %}lp-body{% endblock %}
 {% block navbar %}{% include "landing/sections/_nav.html" %}{% endblock %}
@@ -26,4 +26,4 @@ Text comes from landing/content.py. Styles: static/css/landing.css.
   {% include "landing/sections/_cta.html" %}
 {% endblock %}
 {% block footer %}{% include "landing/sections/_footer.html" %}{% endblock %}
-{% block extra_js %}<script src="{% static 'js/landing.js' %}"></script>{% endblock %}
+{% block extra_js %}<script src="{% static_v 'js/landing.js' %}"></script>{% endblock %}

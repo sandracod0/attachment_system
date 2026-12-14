@@ -70,11 +70,48 @@ def icon(name, size=20, css=""):
     {% icon "bell" %} or {% icon "check" 16 "text-success" %}
     Icons are decorative (aria-hidden); the text next to them carries the meaning.
     """
-    from django.templatetags.static import static
     from django.utils.html import format_html
 
     return format_html(
         '<svg class="icon {}" width="{}" height="{}" aria-hidden="true" focusable="false">'
         '<use href="{}#{}"></use></svg>',
-        css, size, size, static("img/icons.svg"), name,
+        css, size, size, versioned_static_url("img/icons.svg"), name,
     )
+
+
+# ---------------------------------------------------------------------------
+# Cache-busting for our own CSS, JavaScript and icon files
+# ---------------------------------------------------------------------------
+_version_cache = {}
+
+
+def versioned_static_url(path):
+    """
+    The normal static URL plus "?v=<time the file last changed>".
+
+    Why: browsers keep a saved copy of style.css etc. If the file changes but
+    its address does not, the browser may keep using the OLD copy, so a new
+    page gets old styles (broken colours and icons). Adding the change time
+    gives every new version of a file a new address, so browsers fetch it.
+    In development the time is re-read on every request; in production it is
+    read once and remembered.
+    """
+    from django.conf import settings
+    from django.contrib.staticfiles import finders
+    from django.templatetags.static import static
+
+    if not settings.DEBUG and path in _version_cache:
+        return _version_cache[path]
+    found = finders.find(path)
+    url = static(path)
+    if found:
+        import os
+        url = f"{url}?v={int(os.path.getmtime(found))}"
+    _version_cache[path] = url
+    return url
+
+
+@register.simple_tag
+def static_v(path):
+    """{% static_v 'css/style.css' %} -> /static/css/style.css?v=1765712345"""
+    return versioned_static_url(path)

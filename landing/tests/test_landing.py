@@ -54,7 +54,7 @@ class LandingPageTests(TestCase):
         """Catches a forgotten icon (which would show as an empty box)."""
         sprite_ids = set(re.findall(r'<symbol id="([a-z0-9-]+)"', SPRITE.read_text()))
         html = self.get().content.decode()
-        used = set(re.findall(r'icons\.svg#([a-z0-9-]+)', html))
+        used = set(re.findall(r'icons\.svg(?:\?v=\d+)?#([a-z0-9-]+)', html))
         self.assertTrue(used)
         self.assertEqual(used - sprite_ids, set())
 
@@ -74,3 +74,19 @@ class RenamedBrandTests(TestCase):
         response = self.client.get(reverse("accounts:login"))
         self.assertContains(response, "DAMS")
         self.assertNotContains(response, "AttachTrack")
+
+
+class CacheBustingTests(TestCase):
+    """Our own CSS/JS/icon files carry ?v=<change time>, so browsers never mix an
+    old cached style.css with a new page (which breaks colours and icons)."""
+
+    def test_own_static_files_are_versioned(self):
+        for url in (reverse("landing:home"), reverse("accounts:login")):
+            html = self.client.get(url).content.decode()
+            with self.subTest(page=url):
+                self.assertRegex(html, r"/static/css/style\.css\?v=\d+")
+                self.assertRegex(html, r"/static/js/main\.js\?v=\d+")
+                self.assertNotRegex(html, r'/static/css/style\.css"')
+        html = self.client.get(reverse("landing:home")).content.decode()
+        self.assertRegex(html, r"/static/css/landing\.css\?v=\d+")
+        self.assertRegex(html, r"/static/img/icons\.svg\?v=\d+#")

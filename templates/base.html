@@ -1,4 +1,4 @@
-{% load static %}<!DOCTYPE html>
+{% load static core_tags %}<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -7,8 +7,8 @@
   {# Libraries are stored locally in static/vendor so the system works offline. #}
   <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}">
   <link rel="stylesheet" href="{% static 'vendor/bootstrap-icons/bootstrap-icons.min.css' %}">
-  <link rel="stylesheet" href="{% static 'css/style.css' %}">
-  <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static_v 'css/style.css' %}">
+  <link rel="icon" href="{% static_v 'img/favicon.svg' %}" type="image/svg+xml">
   {% block extra_head %}{% endblock %}
 </head>
 <body class="{% block body_class %}app-body{% endblock %}">
@@ -112,7 +112,7 @@
 
 <script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
 <script src="{% static 'vendor/animejs/anime.umd.min.js' %}"></script>
-<script src="{% static 'js/main.js' %}"></script>
+<script src="{% static_v 'js/main.js' %}"></script>
 {% block extra_js %}{% endblock %}
 </body>
 </html>
