@@ -137,7 +137,7 @@ python manage.py createsuperuser
 ```powershell
 python manage.py runserver
 ```
-Open **http://127.0.0.1:8000** in your browser. Log in as `admin`, `coordinator`, `dr.kamau`,
+Open **http://127.0.0.1:8000** in your browser: you see the DAMS landing page. Click **Login**, then sign in as `admin`, `coordinator`, `dr.kamau`,
 `isup.wanjiru` or `s13-10001-22`, all with password `DemoPass#2026`.
 Emails (new accounts, notifications) appear **in this terminal**. Stop the server with **Ctrl+C**.
 
@@ -145,7 +145,7 @@ Emails (new accounts, notifications) appear **in this terminal**. Stop the serve
 ```powershell
 python manage.py test
 ```
-Expected result: `Ran 130 tests … OK`. Tests take longer on MySQL than on SQLite. That is normal.
+Expected result: `Ran 139 tests … OK`. Tests take longer on MySQL than on SQLite. That is normal.
 
 ### D3. Optional: run and debug from VS Code
 Create `.vscode/launch.json` (Run and Debug → "create a launch.json file" → **Python** →

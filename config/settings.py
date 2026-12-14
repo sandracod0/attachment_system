@@ -64,6 +64,7 @@ INSTALLED_APPS = [
     "logbooks",
     "assessments",
     "reports",
+    "landing",
 ]
 
 MIDDLEWARE = [
@@ -228,7 +229,7 @@ EMAIL_PORT = env.int("EMAIL_PORT", default=587)
 EMAIL_HOST_USER = env("EMAIL_HOST_USER", default="")
 EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", default="")
 EMAIL_USE_TLS = env.bool("EMAIL_USE_TLS", default=True)
-DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="Attachment System <no-reply@example.com>")
+DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="DAMS <no-reply@example.com>")
 
 # ---------------------------------------------------------------------------
 # Messages - map Django message levels to Bootstrap alert classes
@@ -237,7 +238,8 @@ from django.contrib.messages import constants as message_constants  # noqa: E402
 
 MESSAGE_TAGS = {message_constants.ERROR: "danger"}
 
-SITE_NAME = "AttachTrack"
+SITE_NAME = "DAMS"
+SITE_FULL_NAME = "Digital Attachment Management System"
 
 # Full address of the site, used to build links inside emails
 # (e.g. the "set your password" link). Change it in .env for production.

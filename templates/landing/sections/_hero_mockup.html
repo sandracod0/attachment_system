@@ -1,0 +1,119 @@
+{% load core_tags %}
+{% comment %}
+Product preview: a realistic student dashboard built in HTML/CSS (not an image).
+The names and organisation are the same synthetic records as the demo data.
+For screen readers the whole preview is one image with a description; the
+detailed labels inside are hidden from them (aria-hidden) to avoid noise.
+{% endcomment %}
+<div class="lp-mock-wrap lp-reveal" style="--d: 2" role="img"
+     aria-label="Preview of the DAMS student dashboard: application approved, placement in week 6 of 12, feedback from the academic supervisor, verified documents and upcoming attachment activities.">
+  <div aria-hidden="true">
+    <div class="lp-mock">
+      <div class="lp-mock-bar">
+        <span class="lp-mock-dots"><i></i><i></i><i></i></span>
+        <span class="lp-mock-url">{% icon "lock" 11 %} dams.app/student/dashboard</span>
+        <span class="lp-mock-bar-end"></span>
+      </div>
+
+      <div class="lp-mock-body">
+        <div class="lp-mock-side">
+          <span class="lp-mock-logo">{% include "partials/_logo.html" with size=26 variant="light" %}</span>
+          <span class="lp-mock-nav is-active">{% icon "layout-dashboard" 16 %}</span>
+          <span class="lp-mock-nav">{% icon "send" 16 %}</span>
+          <span class="lp-mock-nav">{% icon "book-open-check" 16 %}</span>
+          <span class="lp-mock-nav">{% icon "files" 16 %}</span>
+          <span class="lp-mock-nav">{% icon "message-square" 16 %}</span>
+          <span class="lp-mock-nav lp-mock-nav-end">{% icon "settings" 16 %}</span>
+        </div>
+
+        <div class="lp-mock-main">
+          <div class="lp-mock-head">
+            <div>
+              <div class="lp-m-muted lp-m-xs">Good morning</div>
+              <div class="lp-m-title">Brian Kiptoo</div>
+            </div>
+            <div class="lp-mock-head-end">
+              <span class="lp-mock-search">{% icon "search" 12 %} Search</span>
+              <span class="lp-mock-bell">{% icon "bell" 14 %}<i></i></span>
+              <span class="lp-mock-avatar">BK</span>
+            </div>
+          </div>
+
+          <div class="lp-mock-grid">
+            {# Application status #}
+            <div class="lp-mcard">
+              <div class="lp-mcard-h"><span>Application status</span><span class="lp-tag lp-tag-success">Approved</span></div>
+              <ol class="lp-mini-steps">
+                <li class="is-done"><span>{% icon "check" 10 %}</span>Submitted</li>
+                <li class="is-done"><span>{% icon "check" 10 %}</span>Reviewed</li>
+                <li class="is-done"><span>{% icon "check" 10 %}</span>Approved</li>
+                <li class="is-current"><span></span>Placed</li>
+              </ol>
+              <div class="lp-m-muted lp-m-xs lp-mcard-foot">{% icon "building-2" 12 %} Rift Valley Data Solutions · Nakuru</div>
+            </div>
+
+            {# Placement progress #}
+            <div class="lp-mcard lp-mcard-progress">
+              <div class="lp-mcard-h"><span>Placement progress</span></div>
+              <div class="lp-progress-row">
+                <svg class="lp-ring" width="64" height="64" viewBox="0 0 64 64">
+                  <circle cx="32" cy="32" r="26" class="lp-ring-track"/>
+                  <circle cx="32" cy="32" r="26" class="lp-ring-value"/>
+                </svg>
+                <div>
+                  <div class="lp-m-big">Week 6 <span class="lp-m-muted">/ 12</span></div>
+                  <span class="lp-tag lp-tag-info">On track</span>
+                </div>
+              </div>
+            </div>
+
+            {# Supervisor feedback #}
+            <div class="lp-mcard lp-mcard-feedback">
+              <div class="lp-mcard-h"><span>Supervisor feedback</span><span class="lp-m-muted lp-m-xs">2h ago</span></div>
+              <div class="lp-person">
+                <span class="lp-person-avatar">JK</span>
+                <div><div class="lp-m-strong">Dr. James Kamau</div><div class="lp-m-muted lp-m-xs">Academic supervisor</div></div>
+              </div>
+              <p class="lp-quote">Clear write-up of the API work this week. Add your test results next time.</p>
+            </div>
+
+            {# Documents #}
+            <div class="lp-mcard lp-mcard-docs">
+              <div class="lp-mcard-h"><span>Documents</span><span class="lp-m-muted lp-m-xs">2 of 3 verified</span></div>
+              <ul class="lp-doc-list">
+                <li><span>{% icon "file-text" 13 %} <span>Introduction letter</span></span><span class="lp-tag lp-tag-success">Verified</span></li>
+                <li><span>{% icon "file-text" 13 %} <span>Acceptance letter</span></span><span class="lp-tag lp-tag-success">Verified</span></li>
+                <li><span>{% icon "book-open-check" 13 %} <span>Logbook · week 6</span></span><span class="lp-tag lp-tag-warn">In review</span></li>
+              </ul>
+            </div>
+
+            {# Upcoming activities #}
+            <div class="lp-mcard lp-mcard-upcoming lp-span-all">
+              <div class="lp-mcard-h"><span>Upcoming</span><span class="lp-m-muted lp-m-xs">This week</span></div>
+              <div class="lp-upcoming">
+                <div class="lp-event">
+                  <span class="lp-date"><small>Thu</small><b>10:00</b></span>
+                  <div><div class="lp-m-strong">Supervisor visit</div><div class="lp-m-muted lp-m-xs">On site · Dr. James Kamau</div></div>
+                </div>
+                <div class="lp-event">
+                  <span class="lp-date lp-date-warn"><small>Fri</small><b>17:00</b></span>
+                  <div><div class="lp-m-strong">Logbook week 7 due</div><div class="lp-m-muted lp-m-xs">Submit for review</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {# Floating notifications around the preview #}
+    <div class="lp-float lp-float-1">
+      <span class="lp-float-tile lp-float-success">{% icon "circle-check" 18 %}</span>
+      <div><div class="lp-m-strong">Logbook week 6 approved</div><div class="lp-m-muted lp-m-xs">Grace Wanjiru · just now</div></div>
+    </div>
+    <div class="lp-float lp-float-2">
+      <span class="lp-float-tile lp-float-brand">{% icon "handshake" 18 %}</span>
+      <div><div class="lp-m-strong">Placement confirmed</div><div class="lp-m-muted lp-m-xs">Supervisors allocated</div></div>
+    </div>
+  </div>
+</div>

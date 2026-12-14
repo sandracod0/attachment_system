@@ -1,0 +1,11 @@
+{% comment %}
+DAMS logo mark: a "D" (for DAMS) containing a check mark (an approved attachment).
+Usage: {% include "partials/_logo.html" with size=32 %}
+       {% include "partials/_logo.html" with size=32 variant="light" %}  on dark backgrounds
+Drawn with SVG shapes, so it is sharp at any size and needs no image file.
+{% endcomment %}
+<svg class="dams-logo" width="{{ size|default:32 }}" height="{{ size|default:32 }}" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+  <rect width="32" height="32" rx="9" fill="{% if variant == 'light' %}#ffffff{% else %}#102A43{% endif %}"/>
+  <path d="M10 8.5h5.25a7.5 7.5 0 0 1 0 15H10z" fill="none" stroke="{% if variant == 'light' %}#102A43{% else %}#ffffff{% endif %}" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M13.4 16.1l2.1 2.1 3.9-4.3" fill="none" stroke="{% if variant == 'light' %}#0891B2{% else %}#06B6D4{% endif %}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

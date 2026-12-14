@@ -61,3 +61,20 @@ def set_attrs(field, spec):
     if "class" in attrs:
         attrs["class"] = f"{existing} {attrs['class']}".strip()
     return field.as_widget(attrs=attrs)
+
+
+@register.simple_tag
+def icon(name, size=20, css=""):
+    """
+    Inline a Lucide icon from the project's sprite (static/img/icons.svg).
+    {% icon "bell" %} or {% icon "check" 16 "text-success" %}
+    Icons are decorative (aria-hidden); the text next to them carries the meaning.
+    """
+    from django.templatetags.static import static
+    from django.utils.html import format_html
+
+    return format_html(
+        '<svg class="icon {}" width="{}" height="{}" aria-hidden="true" focusable="false">'
+        '<use href="{}#{}"></use></svg>',
+        css, size, size, static("img/icons.svg"), name,
+    )

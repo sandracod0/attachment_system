@@ -1,0 +1,10 @@
+{% comment %}One feature card. Expects "feature" (icon, title, points) and "number".{% endcomment %}
+{% load core_tags %}
+<article class="lp-card lp-reveal" style="--d: {{ number|add:'-1' }}">
+  <span class="lp-card-index" aria-hidden="true">{{ number|stringformat:"02d" }}</span>
+  <span class="lp-icon-tile">{% icon feature.icon 22 %}</span>
+  <h3>{{ feature.title }}</h3>
+  <ul>
+    {% for point in feature.points %}<li>{% icon "check" 16 %}<span>{{ point }}</span></li>{% endfor %}
+  </ul>
+</article>

@@ -1,0 +1,36 @@
+{% load core_tags %}
+<header class="lp-nav" id="lp-nav">
+  <nav class="navbar navbar-expand-lg" aria-label="Main navigation">
+    <div class="container lp-container">
+      <a class="lp-brand" href="#top" aria-label="{{ SITE_NAME }}, {{ SITE_FULL_NAME }}: back to top">
+        {% include "partials/_logo.html" with size=36 %}
+        <span class="lp-brand-text">
+          <span class="lp-brand-name">{{ SITE_NAME }}</span>
+          <span class="lp-brand-sub">{{ SITE_FULL_NAME }}</span>
+        </span>
+      </a>
+
+      <button class="lp-menu-btn d-lg-none" type="button" data-bs-toggle="collapse" data-bs-target="#lp-menu"
+              aria-controls="lp-menu" aria-expanded="false" aria-label="Menu">
+        {% icon "menu" 22 "lp-icon-open" %}{% icon "x" 22 "lp-icon-close" %}
+      </button>
+
+      <div class="collapse navbar-collapse" id="lp-menu">
+        <ul class="navbar-nav mx-lg-auto lp-links">
+          {% for label, anchor in nav_links %}
+            <li class="nav-item"><a class="nav-link" href="#{{ anchor }}" data-spy="{{ anchor }}">{{ label }}</a></li>
+          {% endfor %}
+        </ul>
+        <div class="lp-nav-actions">
+          {% if user.is_authenticated %}
+            <a class="lp-btn lp-btn-primary lp-btn-sm" href="{% url 'core:dashboard' %}">Open dashboard {% icon "arrow-right" 16 %}</a>
+          {% else %}
+            <a class="lp-btn lp-btn-ghost lp-btn-sm" href="{% url 'accounts:login' %}">{% icon "log-in" 16 %} Login</a>
+            {# Accounts are issued by the attachment office, so "Get Started" leads to sign-in. #}
+            <a class="lp-btn lp-btn-primary lp-btn-sm" href="{% url 'accounts:login' %}">Get Started</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </nav>
+</header>

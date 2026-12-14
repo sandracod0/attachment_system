@@ -1,0 +1,32 @@
+{% load core_tags %}
+<section class="lp-hero" id="top" aria-labelledby="hero-title">
+  <div class="lp-hero-bg" aria-hidden="true"></div>
+  <div class="container lp-container">
+    <div class="row align-items-center gy-5 gx-lg-5">
+      <div class="col-lg-6 lp-hero-copy">
+        <span class="lp-pill lp-reveal">{% icon "sparkles" 14 %} {{ SITE_FULL_NAME }}</span>
+        <h1 id="hero-title" class="lp-display lp-reveal" style="--d: 1">
+          Smarter Attachment Management. <span class="lp-gradient-text">Better Career Experiences.</span>
+        </h1>
+        <p class="lp-lead lp-reveal" style="--d: 2">
+          Streamline university student attachments with one intelligent platform. Connect students,
+          university supervisors, and host organisations through a seamless digital experience.
+        </p>
+        <div class="lp-hero-ctas lp-reveal" style="--d: 3">
+          {% if user.is_authenticated %}
+            <a class="lp-btn lp-btn-primary" href="{% url 'core:dashboard' %}">Go to your dashboard {% icon "arrow-right" 18 %}</a>
+          {% else %}
+            <a class="lp-btn lp-btn-primary" href="{% url 'accounts:login' %}">Get Started {% icon "arrow-right" 18 %}</a>
+          {% endif %}
+          <a class="lp-btn lp-btn-secondary" href="#features">Explore Features</a>
+        </div>
+        <ul class="lp-checks lp-reveal" style="--d: 4" aria-label="Highlights">
+          {% for point in hero_points %}<li>{% icon "circle-check" 16 %}{{ point }}</li>{% endfor %}
+        </ul>
+      </div>
+      <div class="col-lg-6">
+        {% include "landing/sections/_hero_mockup.html" %}
+      </div>
+    </div>
+  </div>
+</section>

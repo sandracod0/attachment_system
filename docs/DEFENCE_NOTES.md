@@ -1,4 +1,4 @@
-# Defence notes: AttachTrack (Digital Attachment Management System)
+# Defence notes: DAMS (Digital Attachment Management System)
 
 COMP 493 Systems Project. These notes link every requirement in the project brief to the code
 that implements it and the test that proves it. References use the form `file:line`.
@@ -7,7 +7,7 @@ that implements it and the test that proves it. References use the form `file:li
 
 ## 1. The system in one paragraph
 
-AttachTrack is a role-based Django web application that manages a student's industrial
+DAMS is a role-based Django web application that manages a student's industrial
 attachment from start to finish. A student applies to an organisation and uploads letters. The
 attachment coordinator approves the application, which creates a placement, and allocates an
 academic and an industry supervisor. The student then writes a weekly logbook that the
@@ -55,10 +55,10 @@ Run `python manage.py seed_demo` first. Every password is `DemoPass#2026`.
 | Requirement | Where |
 |---|---|
 | Python 3.12, Django LTS (5.2) | `requirements.txt` |
-| MySQL main DB, SQLite fallback | `config/settings.py:109` (`DB_ENGINE` switch) |
+| MySQL main DB, SQLite fallback | `config/settings.py:110` (`DB_ENGINE` switch) |
 | Secrets from environment / `.env` | `config/settings.py` (top), `.env.example`; missing `SECRET_KEY` with `DEBUG=False` stops start-up (`config/settings.py:38`) |
 | Django templates, Bootstrap 5, vanilla JS only | `templates/`, `static/js/main.js`, `static/vendor/` (stored locally, so it works offline) |
-| Django test framework | `*/tests/` (130 tests, see §6) |
+| Django test framework | `*/tests/` (139 tests, see §6) |
 
 ### 4.2 Users and roles
 
@@ -115,16 +115,16 @@ Run `python manage.py seed_demo` first. Every password is `DemoPass#2026`.
 | Assessment submitted (student + coordinators) | `assessments/services.py:67` |
 
 `notify()` is at `notifications/services.py:33`. It saves an in-app notification and sends an
-email after the database commit (console backend by default, `config/settings.py:225`). The
+email after the database commit (console backend by default, `config/settings.py:226`). The
 unread count in the navbar comes from `notifications/context_processors.py:4`.
 
 ### 4.6 Security (mandatory section)
 
 | Requirement | How it is done | Where | Proven by |
 |---|---|---|---|
-| Default password hashing (PBKDF2) + strength rules | Hashers not overridden; validators set | `config/settings.py:155` | `test_create_student_with_profile_and_temporary_password` (stored value ≠ password) |
-| Session timeout after inactivity | 30 min, renewed every request | `config/settings.py:180–181` | `test_idle_timeout_settings` |
-| Limit failed logins | django-axes: 5 failures per username + IP → 15 min lock | `config/settings.py:169–171` | `test_account_is_locked_after_five_failures` |
+| Default password hashing (PBKDF2) + strength rules | Hashers not overridden; validators set | `config/settings.py:156` | `test_create_student_with_profile_and_temporary_password` (stored value ≠ password) |
+| Session timeout after inactivity | 30 min, renewed every request | `config/settings.py:181–182` | `test_idle_timeout_settings` |
+| Limit failed logins | django-axes: 5 failures per username + IP → 15 min lock | `config/settings.py:170–172` | `test_account_is_locked_after_five_failures` |
 | RBAC on every view | `@role_required` / `RoleRequiredMixin` | `core/permissions.py:29`, `:46` | `test_each_role_only_reaches_its_own_pages` (every role × every page) |
 | Object-level checks (guessed URL → 403/404) | Querysets filtered by owner/allocation | `placements/services.py:17`, `documents/services.py:23`, `logbooks/services.py` | `applications/tests/test_object_access.py`, `test_other_student_and_other_supervisor_get_404`, `test_replaced_supervisor_loses_access` |
 | CSRF on all forms | Django middleware on; every form has `{% csrf_token %}`; logout is POST-only | `config/settings.py` MIDDLEWARE | `test_logout_requires_post`, `test_post_only_actions_reject_get` |
@@ -132,8 +132,8 @@ unread count in the navbar comes from `notifications/context_processors.py:4`.
 | Never mark user input safe | Only developer-written help text uses `|safe` | `templates/partials/_field.html` (commented) | n/a |
 | Uploads: PDF/JPG/PNG/DOCX, ≤ 5 MB, extension + content type + **magic bytes** | `validate_document_upload` | `core/validators.py:77`, `:64` | `documents/tests/test_uploads.py` (14 tests incl. `test_rejects_disguised_content`) |
 | Random file names | `uuid4` name | `documents/models.py:34` | `test_valid_upload_is_saved_with_a_random_name` |
-| Files in MEDIA_ROOT, no public URL, permission-checked download | No media URL in `config/urls.py`; download view | `config/settings.py:218`, `documents/views.py:65` | `test_media_files_have_no_public_url`, `test_download_permissions_for_each_role` |
-| Production settings from env | `DEBUG`, `ALLOWED_HOSTS`, secure/HttpOnly cookies, HSTS, SSL redirect | `config/settings.py:192` | `python manage.py check --deploy` |
+| Files in MEDIA_ROOT, no public URL, permission-checked download | No media URL in `config/urls.py`; download view | `config/settings.py:219`, `documents/views.py:65` | `test_media_files_have_no_public_url`, `test_download_permissions_for_each_role` |
+| Production settings from env | `DEBUG`, `ALLOWED_HOSTS`, secure/HttpOnly cookies, HSTS, SSL redirect | `config/settings.py:193` | `python manage.py check --deploy` |
 | Audit log: logins, status changes, assessments | Signals + `log_action()` | `core/audit.py:29`, `:52` | `test_successful_login_is_audited`, `test_failed_login_is_audited` |
 | Passwords are never emailed: welcome and reset emails carry a **one-time link** that expires (24 h) | Django's password-reset tokens | `accounts/services.py:64`, `accounts/views.py:72` | `test_known_email_gets_a_link_not_a_password`, `test_new_account_email_has_a_set_password_link_and_no_password`, `test_expired_link_is_refused` |
 | Reset page and login errors never reveal which accounts exist | Same message and page for known/unknown emails; one login error for every failure | `accounts/forms.py` (`LoginForm`) | `test_unknown_email_looks_the_same_and_sends_nothing`, `test_error_message_does_not_reveal_which_part_was_wrong` |
@@ -152,10 +152,11 @@ unread count in the navbar comes from `notifications/context_processors.py:4`.
 | Bootstrap-styled forms with labels and errors | `core/forms.py` (`BootstrapFormMixin`), `templates/partials/_field.html` |
 | Search and filters on tables | Every list view (`get_queryset` reads `q`, `status`, …) |
 | Accessibility | Skip link, `<label>` on every input, `aria-label` on icon buttons, focus ring, WCAG AA colours, reduced-motion support (`static/css/style.css`) |
-| Colour system with one job per colour: **emerald = actions**, **tangerine = needs attention**, white/neutral = content. Every pair checked for WCAG AA contrast | `static/css/style.css` (header comment) |
+| Colour system with one job per colour: **navy = brand surfaces**, **royal blue = actions**, **cyan = accent**, **green = success**, **amber = needs attention**, off-white/slate = content. Every pair checked for WCAG AA contrast | `static/css/style.css` (header comment) |
+| Public landing page at `/` (hero with a live-looking dashboard preview, features, how it works, why DAMS, CTA, footer); content in `landing/content.py`, one template per section, Lucide icons and Inter font stored locally | `landing/`, `templates/landing/`, `static/css/landing.css`, `static/js/landing.js` |
 | Sign-in page: form on the first screen on phones, show/hide password, Caps Lock warning, no double submit, 48 px touch targets, `autocomplete` hints | `templates/accounts/login.html`, `static/js/main.js` |
 | Subtle animation (anime.js fade-in, count-up), switched off for reduced-motion users | `static/js/main.js` |
-| No university branding | Neutral name "AttachTrack", own SVG icon |
+| No university branding | Neutral name "DAMS", own SVG logo (`templates/partials/_logo.html`) |
 
 ### 4.8 Reports (coordinator and administrator)
 
@@ -196,7 +197,7 @@ comments that explain *why*.
 | …email a link instead of a password? | Email sits unencrypted in inboxes and gets forwarded. A link works once, expires, and the password is never written down anywhere. |
 | …make students see assessment status but not marks? | The brief says "assessment status". Releasing marks is a departmental decision outside the scope. |
 
-## 6. Test summary (130 tests, all passing)
+## 6. Test summary (139 tests, all passing)
 
 | Area | File | Tests |
 |---|---|---|
@@ -214,6 +215,7 @@ comments that explain *why*.
 | Notifications | `notifications/tests/test_notifications.py` | 7 |
 | Organisations | `organisations/tests/test_organisations.py` | 4 |
 | System settings | `core/tests/test_settings.py` | 3 |
+| Landing page (public, links, one h1, icons exist, no external files) | `landing/tests/test_landing.py` | 9 |
 
 Run them with `python manage.py test`.
 
@@ -238,6 +240,11 @@ No. `save_assessment` refuses when `is_submitted` is true, and the page switches
 **"How is a logbook week 'overdue'?"**
 The week's last day plus the grace days (an admin setting, default 3) has passed and there is no
 submitted or approved entry. One function computes this for the dashboards and the report.
+
+**"Why does 'Get Started' go to the sign-in page?"**
+There is no public registration by design: the attachment office creates accounts and users set
+their own password from an emailed link. So the honest "get started" step is signing in, and the
+page says that accounts are issued by the attachment office.
 
 **"Why not React?"**
 The brief requires server-rendered Django templates. The animated effects are written in plain

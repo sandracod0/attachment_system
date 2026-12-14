@@ -1,0 +1,9 @@
+{% comment %}
+Centred section heading: eyebrow label, title and optional subtitle.
+Usage: {% include "landing/components/_section_head.html" with eyebrow="Features" title="..." subtitle="..." title_id="features-title" %}
+{% endcomment %}
+<div class="lp-section-head lp-reveal">
+  <span class="lp-eyebrow">{{ eyebrow }}</span>
+  <h2 class="lp-h2" id="{{ title_id }}">{{ title }}</h2>
+  {% if subtitle %}<p class="lp-sub mx-auto">{{ subtitle }}</p>{% endif %}
+</div>

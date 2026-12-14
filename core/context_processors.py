@@ -1,4 +1,4 @@
-"""Values every template needs (site name, the Role constants)."""
+"""Values every template needs (site name and full name, the Role constants)."""
 
 from django.conf import settings
 
@@ -6,4 +6,4 @@ from accounts.models import Role
 
 
 def site(request):
-    return {"SITE_NAME": settings.SITE_NAME, "Role": Role}
+    return {"SITE_NAME": settings.SITE_NAME, "SITE_FULL_NAME": settings.SITE_FULL_NAME, "Role": Role}

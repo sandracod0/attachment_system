@@ -10,6 +10,7 @@ from django.contrib import admin
 from django.urls import include, path
 
 urlpatterns = [
+    path("", include("landing.urls")),  # public landing page at "/"
     path("", include("core.urls")),
     path("accounts/", include("accounts.urls")),
     path("organisations/", include("organisations.urls")),

@@ -1,4 +1,4 @@
-# AttachTrack: Digital Attachment Management System
+# DAMS: Digital Attachment Management System
 
 A role-based Django web application for managing university students' industrial
 attachment: applications, placements, supervisor allocation, documents, weekly
@@ -17,7 +17,7 @@ logbooks, feedback, assessment, notifications and reports.
 ## Technology
 
 Python 3.12 · Django 5.2 LTS · MySQL (SQLite fallback) · Django templates · Bootstrap 5 ·
-Bootstrap Icons · anime.js (small animations) · vanilla JavaScript.
+Lucide and Bootstrap Icons · Inter font · anime.js (small animations) · vanilla JavaScript.
 Front-end libraries are stored in `static/vendor/`, so the system works **without internet**.
 
 ## Project structure
@@ -37,6 +37,8 @@ attachment_system/
 ├── logbooks/        Weekly LogbookEntry + Feedback, review queue, overdue-week rules
 ├── assessments/     Criteria (admin), one Assessment per assessor, computed totals, locking
 ├── reports/         Five filtered reports with CSV export (no models)
+├── landing/         Public landing page at "/" (no models): view + content.py (all page text)
+├── tools/           build_icon_sprite.py: rebuilds static/img/icons.svg (Lucide icons)
 ├── templates/       base.html, partials/, 403/404/500 pages, one folder per app
 ├── static/          css/style.css, js/main.js, vendor/ (Bootstrap, icons, anime.js)
 └── media/           uploaded files (never served directly, never committed)
@@ -102,7 +104,7 @@ python manage.py seed_demo           # optional: synthetic users and organisatio
 ```powershell
 python manage.py runserver
 ```
-Open http://127.0.0.1:8000. Emails (such as new-account details) are printed in the terminal.
+Open http://127.0.0.1:8000 to see the landing page; click **Login** to sign in. Emails (such as new-account details) are printed in the terminal.
 
 ### Demo accounts (after `seed_demo`)
 Password for all of them: `DemoPass#2026`

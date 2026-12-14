@@ -1,0 +1,15 @@
+{% load core_tags %}
+<section class="lp-section lp-section-cta" aria-labelledby="cta-title">
+  <div class="container lp-container">
+    <div class="lp-cta lp-reveal">
+      <h2 id="cta-title">Transform the Way University Attachments Are Managed.</h2>
+      <p>Bring students, supervisors, and organisations together through a smarter digital attachment experience.</p>
+      {% if user.is_authenticated %}
+        <a class="lp-btn lp-btn-light" href="{% url 'core:dashboard' %}">Go to your dashboard {% icon "arrow-right" 18 %}</a>
+      {% else %}
+        <a class="lp-btn lp-btn-light" href="{% url 'accounts:login' %}">Get Started Today {% icon "arrow-right" 18 %}</a>
+        <p class="lp-cta-note">{% icon "shield-check" 15 %} Accounts are issued by your university's attachment office.</p>
+      {% endif %}
+    </div>
+  </div>
+</section>

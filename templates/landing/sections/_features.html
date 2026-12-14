@@ -1,0 +1,10 @@
+<section class="lp-section" id="features" aria-labelledby="features-title">
+  <div class="container lp-container">
+    {% include "landing/components/_section_head.html" with eyebrow="Features" title="Everything you need to manage attachments" subtitle="From the first application to the final assessment, each step has a clear place, a clear owner and a clear status." title_id="features-title" %}
+    <div class="lp-features">
+      {% for feature in features %}
+        {% include "landing/components/_feature_card.html" with feature=feature number=forloop.counter %}
+      {% endfor %}
+    </div>
+  </div>
+</section>

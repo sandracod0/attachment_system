@@ -1,5 +1,6 @@
 """
-Core views: the home redirect, one dashboard per role, and the audit log.
+Core views: one dashboard per role, system settings and the audit log.
+(The public home page at "/" lives in the landing app.)
 
 `dashboard` looks at the user's role and redirects to the right page, so
 every role has a single "Home" link in the navigation bar.
@@ -34,12 +35,6 @@ DASHBOARD_FOR_ROLE = {
     Role.COORDINATOR: "core:dashboard_coordinator",
     Role.ADMIN: "core:dashboard_admin",
 }
-
-
-def home(request):
-    if request.user.is_authenticated:
-        return redirect("core:dashboard")
-    return redirect("accounts:login")
 
 
 @login_required

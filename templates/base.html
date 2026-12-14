@@ -19,7 +19,7 @@
 <nav class="navbar navbar-expand-lg navbar-dark app-navbar sticky-top" aria-label="Main navigation">
   <div class="container-xl">
     <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'core:dashboard' %}">
-      <span class="brand-mark" aria-hidden="true"><i class="bi bi-briefcase-fill"></i></span>
+      {% include "partials/_logo.html" with size=34 variant="light" %}
       <span class="fw-bold">{{ SITE_NAME }}</span>
     </a>
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
@@ -104,7 +104,7 @@
 {% block footer %}
 <footer class="app-footer py-3 mt-auto">
   <div class="container-xl small d-flex flex-wrap justify-content-between gap-2">
-    <span>&copy; {% now "Y" %} {{ SITE_NAME }} · Digital Attachment Management System</span>
+    <span>&copy; {% now "Y" %} {{ SITE_NAME }} · {{ SITE_FULL_NAME }}</span>
     <span>Academic project prototype · synthetic demo data only</span>
   </div>
 </footer>

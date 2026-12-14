@@ -1,0 +1,16 @@
+{% load core_tags %}
+<section class="lp-section lp-band" id="how-it-works" aria-labelledby="how-title">
+  <div class="container lp-container">
+    {% include "landing/components/_section_head.html" with eyebrow="How it works" title="Four simple steps, start to finish" subtitle="A clear path that students, supervisors and the attachment office follow together." title_id="how-title" %}
+    <ol class="lp-steps lp-reveal">
+      {% for step in steps %}
+      <li class="lp-step">
+        <span class="lp-step-marker{% if forloop.last %} is-final{% endif %}">{% icon step.icon 24 %}</span>
+        <span class="lp-step-num">Step {{ forloop.counter }}</span>
+        <h3>{{ step.title }}</h3>
+        <p>{{ step.text }}</p>
+      </li>
+      {% endfor %}
+    </ol>
+  </div>
+</section>

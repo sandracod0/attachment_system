@@ -13,8 +13,8 @@ Phones/tablets: the explanation panel is hidden so the form is on the FIRST scre
   <section class="col-lg-6 col-xl-5 auth-aside d-none d-lg-flex align-items-center p-5" aria-label="About {{ SITE_NAME }}">
     <div class="auth-aside-content mx-auto" data-reveal>
       <div class="d-flex align-items-center gap-2 mb-5">
-        <span class="brand-mark" aria-hidden="true"><i class="bi bi-briefcase-fill"></i></span>
-        <span class="fs-5 fw-bold">{{ SITE_NAME }}</span>
+        {% include "partials/_logo.html" with size=36 variant="light" %}
+        <span class="lh-sm"><span class="d-block fs-5 fw-bold">{{ SITE_NAME }}</span><span class="d-block small" style="color: var(--brand-100)">{{ SITE_FULL_NAME }}</span></span>
       </div>
       <h2 class="display-6 fw-bold mb-3">Industrial attachment, managed in one place.</h2>
       <p class="lead mb-0">Applications, placements, weekly logbooks and assessments for students, supervisors and the attachment office.</p>
@@ -28,10 +28,11 @@ Phones/tablets: the explanation panel is hidden so the form is on the FIRST scre
   </section>
 
   <section class="col-lg-6 col-xl-7 auth-panel d-flex flex-column px-4 py-4 py-lg-5">
-    <div class="d-flex align-items-center gap-2 d-lg-none auth-mobile-brand mb-4">
-      <span class="brand-mark" aria-hidden="true"><i class="bi bi-briefcase-fill"></i></span>
+    <a href="{% url 'landing:home' %}" class="small fw-semibold d-none d-lg-inline-block align-self-end"><i class="bi bi-arrow-left" aria-hidden="true"></i> Back to home</a>
+    <a href="{% url 'landing:home' %}" class="d-flex align-items-center gap-2 d-lg-none auth-mobile-brand mb-4 text-decoration-none" aria-label="{{ SITE_NAME }} home">
+      {% include "partials/_logo.html" with size=32 %}
       <span class="fw-bold">{{ SITE_NAME }}</span>
-    </div>
+    </a>
     <div class="auth-card mx-auto my-lg-auto reveal-self" data-reveal>
       {% include "partials/_messages.html" %}
       {% block auth_content %}{% endblock %}

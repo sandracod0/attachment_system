@@ -1,0 +1,23 @@
+{% load core_tags %}
+<section class="lp-section lp-band" id="about" aria-labelledby="about-title">
+  <div class="container lp-container">
+    <div class="lp-audience lp-reveal">
+      <span class="lp-audience-label">Designed for everyone involved in industrial attachment</span>
+      <ul class="lp-chips" aria-label="Who DAMS is for">
+        {% for icon_name, label in audiences %}<li class="lp-chip">{% icon icon_name 16 %}{{ label }}</li>{% endfor %}
+      </ul>
+    </div>
+
+    {% include "landing/components/_section_head.html" with eyebrow="About DAMS" title="One platform for the whole attachment journey" subtitle="DAMS replaces paper forms, scattered emails and spreadsheets with a single, secure system that every role can trust." title_id="about-title" %}
+
+    <ul class="lp-values">
+      {% for value in values %}
+      <li class="lp-value lp-reveal" style="--d: {{ forloop.counter0 }}">
+        <span class="lp-icon-tile">{% icon value.icon 22 %}</span>
+        <h3>{{ value.title }}</h3>
+        <p>{{ value.text }}</p>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>

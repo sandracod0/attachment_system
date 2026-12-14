@@ -1,0 +1,36 @@
+{% load core_tags %}
+<section class="lp-section" id="why-dams" aria-labelledby="why-title">
+  <div class="container lp-container">
+    {% include "landing/components/_section_head.html" with eyebrow="Why choose DAMS?" title="Less paperwork. More time for learning." subtitle="Everything that used to live in folders, phone calls and spreadsheets now has one home." title_id="why-title" %}
+    <div class="row gy-5 gx-lg-5 align-items-center">
+      <div class="col-lg-6">
+        <ul class="lp-why-grid">
+          {% for item in why %}
+          <li class="lp-why-item lp-reveal" style="--d: {{ forloop.counter0 }}">
+            <span class="lp-icon-tile lp-icon-tile-sm">{% icon item.icon 20 %}</span>
+            <div><h3>{{ item.title }}</h3><p>{{ item.text }}</p></div>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+      <div class="col-lg-6">
+        <div class="lp-compare-card lp-reveal" style="--d: 2">
+          <h3 class="lp-compare-title">Attachment management, before and after DAMS</h3>
+          <table class="lp-compare">
+            <caption class="visually-hidden">How common attachment tasks change with DAMS</caption>
+            <thead><tr><th scope="col"><span class="visually-hidden">Task</span></th><th scope="col">Before</th><th scope="col" class="lp-compare-dams">With DAMS</th></tr></thead>
+            <tbody>
+              {% for task, before, after in comparison %}
+              <tr>
+                <th scope="row">{{ task }}</th>
+                <td class="lp-compare-before" data-label="Before">{% icon "x" 15 %}<span>{{ before }}</span></td>
+                <td class="lp-compare-dams" data-label="With DAMS">{% icon "check" 15 %}<span>{{ after }}</span></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
