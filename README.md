@@ -135,7 +135,11 @@ python manage.py test
 
 ## Security features (Increment 1)
 - Django password hashing (PBKDF2) and password-strength validators.
-- No self-registration. New accounts get a random temporary password and **must change it at first login**
+- No self-registration (only the office can confirm who is a student or supervisor). New users get an email with
+  their username and a **one-time link to set their own password**: passwords are never emailed. Anyone signing in
+  with a temporary password **must change it straight away**
+- "Forgot your password?" emails a one-time reset link (expires after 24 h, max 5 requests per IP per hour); the page
+  never reveals whether an email has an account
   (`core/middleware.py`).
 - Automatic logout after 30 minutes of inactivity (`SESSION_IDLE_TIMEOUT_MINUTES`).
 - **django-axes**: 5 failed logins for the same username and IP address lock that combination for 15 minutes.

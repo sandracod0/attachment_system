@@ -58,7 +58,7 @@ Run `python manage.py seed_demo` first. Every password is `DemoPass#2026`.
 | MySQL main DB, SQLite fallback | `config/settings.py:109` (`DB_ENGINE` switch) |
 | Secrets from environment / `.env` | `config/settings.py` (top), `.env.example`; missing `SECRET_KEY` with `DEBUG=False` stops start-up (`config/settings.py:38`) |
 | Django templates, Bootstrap 5, vanilla JS only | `templates/`, `static/js/main.js`, `static/vendor/` (stored locally, so it works offline) |
-| Django test framework | `*/tests/` (120 tests, see §6) |
+| Django test framework | `*/tests/` (130 tests, see §6) |
 
 ### 4.2 Users and roles
 
@@ -67,10 +67,10 @@ Run `python manage.py seed_demo` first. Every password is `DemoPass#2026`.
 | Custom user with role + `must_change_password` | `accounts/models.py:37` (`User`), roles at `accounts/models.py:19` | `core/tests/test_permissions.py` |
 | Student profile (unique reg. no.) | `accounts/models.py:88` | `accounts/tests/test_services.py` |
 | Industry supervisor profile | `accounts/models.py:106` | `placements/tests/test_allocation.py` |
-| No self-registration; admin/coordinator create accounts | `accounts/services.py:70` (`create_user`) | `test_coordinator_can_only_create_industry_supervisors` |
-| CSV bulk import | `accounts/services.py:163` (all-or-nothing) | `test_one_bad_row_means_nothing_is_imported` |
-| Temporary password + forced change | `accounts/services.py:30`, `core/middleware.py:15` | `test_user_with_temporary_password_is_redirected`, `test_changing_password_clears_the_flag` |
-| Deactivate instead of delete | `accounts/services.py:119` | `test_admin_cannot_deactivate_self`, `test_inactive_user_cannot_log_in` |
+| No self-registration; admin/coordinator create accounts | `accounts/services.py:100` (`create_user`) | `test_coordinator_can_only_create_industry_supervisors` |
+| CSV bulk import | `accounts/services.py:193` (all-or-nothing) | `test_one_bad_row_means_nothing_is_imported` |
+| Temporary password + forced change | `accounts/services.py:36`, `core/middleware.py:15` | `test_user_with_temporary_password_is_redirected`, `test_changing_password_clears_the_flag` |
+| Deactivate instead of delete | `accounts/services.py:149` | `test_admin_cannot_deactivate_self`, `test_inactive_user_cannot_log_in` |
 | A dashboard per role | `core/views.py` (`dashboard_*`), `templates/core/` | `test_dashboard_redirects_to_role_dashboard` |
 
 ### 4.3 Data model
@@ -114,7 +114,7 @@ Run `python manage.py seed_demo` first. Every password is `DemoPass#2026`.
 | Logbook submitted / approved / returned / commented | `logbooks/services.py` |
 | Assessment submitted (student + coordinators) | `assessments/services.py:67` |
 
-`notify()` is at `notifications/services.py:32`. It saves an in-app notification and sends an
+`notify()` is at `notifications/services.py:33`. It saves an in-app notification and sends an
 email after the database commit (console backend by default, `config/settings.py:225`). The
 unread count in the navbar comes from `notifications/context_processors.py:4`.
 
@@ -135,6 +135,9 @@ unread count in the navbar comes from `notifications/context_processors.py:4`.
 | Files in MEDIA_ROOT, no public URL, permission-checked download | No media URL in `config/urls.py`; download view | `config/settings.py:218`, `documents/views.py:65` | `test_media_files_have_no_public_url`, `test_download_permissions_for_each_role` |
 | Production settings from env | `DEBUG`, `ALLOWED_HOSTS`, secure/HttpOnly cookies, HSTS, SSL redirect | `config/settings.py:192` | `python manage.py check --deploy` |
 | Audit log: logins, status changes, assessments | Signals + `log_action()` | `core/audit.py:29`, `:52` | `test_successful_login_is_audited`, `test_failed_login_is_audited` |
+| Passwords are never emailed: welcome and reset emails carry a **one-time link** that expires (24 h) | Django's password-reset tokens | `accounts/services.py:64`, `accounts/views.py:72` | `test_known_email_gets_a_link_not_a_password`, `test_new_account_email_has_a_set_password_link_and_no_password`, `test_expired_link_is_refused` |
+| Reset page and login errors never reveal which accounts exist | Same message and page for known/unknown emails; one login error for every failure | `accounts/forms.py` (`LoginForm`) | `test_unknown_email_looks_the_same_and_sends_nothing`, `test_error_message_does_not_reveal_which_part_was_wrong` |
+| Reset emails rate-limited (5 per IP per hour) | Cache counter | `accounts/services.py:83` | `test_reset_requests_are_rate_limited_per_ip` |
 | Friendly 403 / 404 / 500 pages | `templates/403.html`, `404.html`, `500.html` (stand-alone) | n/a | n/a |
 | **Extra:** race conditions | Rows locked with `select_for_update()` before status changes | e.g. `applications/services.py:46` | `test_cannot_approve_twice` |
 | **Extra:** open-redirect protection | Notification links must be on this site | `notifications/views.py:33` | `test_external_links_are_not_followed` |
@@ -149,7 +152,9 @@ unread count in the navbar comes from `notifications/context_processors.py:4`.
 | Bootstrap-styled forms with labels and errors | `core/forms.py` (`BootstrapFormMixin`), `templates/partials/_field.html` |
 | Search and filters on tables | Every list view (`get_queryset` reads `q`, `status`, …) |
 | Accessibility | Skip link, `<label>` on every input, `aria-label` on icon buttons, focus ring, WCAG AA colours, reduced-motion support (`static/css/style.css`) |
-| Emerald / white / tangerine theme, ReactBits-style effects in vanilla JS, anime.js | `static/css/style.css`, `static/js/main.js` |
+| Colour system with one job per colour: **emerald = actions**, **tangerine = needs attention**, white/neutral = content. Every pair checked for WCAG AA contrast | `static/css/style.css` (header comment) |
+| Sign-in page: form on the first screen on phones, show/hide password, Caps Lock warning, no double submit, 48 px touch targets, `autocomplete` hints | `templates/accounts/login.html`, `static/js/main.js` |
+| Subtle animation (anime.js fade-in, count-up), switched off for reduced-motion users | `static/js/main.js` |
 | No university branding | Neutral name "AttachTrack", own SVG icon |
 
 ### 4.8 Reports (coordinator and administrator)
@@ -187,14 +192,17 @@ comments that explain *why*.
 | …lock assessments and approved logbooks? | It keeps the record trustworthy for grading and appeals. |
 | …deactivate accounts instead of deleting them? | Deleting would break the history: applications, logbooks and audit entries. `on_delete=PROTECT` enforces this. |
 | …store front-end libraries locally? | The demo works without internet, and no third-party CDN can change the code we serve. |
+| …not allow self-registration? | Anyone could create an account and claim to be a student or, worse, a supervisor who marks students. Only the office can confirm who is enrolled and who works where. It is also a rule in the brief. |
+| …email a link instead of a password? | Email sits unencrypted in inboxes and gets forwarded. A link works once, expires, and the password is never written down anywhere. |
 | …make students see assessment status but not marks? | The brief says "assessment status". Releasing marks is a departmental decision outside the scope. |
 
-## 6. Test summary (120 tests, all passing)
+## 6. Test summary (130 tests, all passing)
 
 | Area | File | Tests |
 |---|---|---|
 | Role permissions (every role × every page) | `core/tests/test_permissions.py` | 6 (150 sub-checks: 25 pages × 5 roles + anonymous) |
 | Login, lockout, forced password change, audit | `accounts/tests/test_auth.py` | 7 |
+| Forgotten password, welcome email, login messages | `accounts/tests/test_password_reset.py` | 10 |
 | Account creation, CSV import | `accounts/tests/test_services.py` | 10 |
 | Application transitions | `applications/tests/test_workflow.py` | 18 |
 | Object-level access between two students | `applications/tests/test_object_access.py` | 4 |
@@ -234,6 +242,11 @@ submitted or approved entry. One function computes this for the dashboards and t
 **"Why not React?"**
 The brief requires server-rendered Django templates. The animated effects are written in plain
 CSS and vanilla JavaScript, with anime.js, which needs no framework.
+
+**"Why can't students register themselves?"**
+Self-registration would let anyone claim a role. A fake "industry supervisor" could approve
+logbooks and give marks. Accounts are created by the office, which can verify identity. Users then
+set their own password through a one-time email link, so nobody has to type or send passwords.
 
 **"Is the data real?"**
 No. All seed data is synthetic, and the footer says so.

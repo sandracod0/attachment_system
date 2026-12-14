@@ -1,0 +1,17 @@
+{% autoescape off %}Hello {{ user.first_name|default:user.username }},
+
+An account has been created for you on {{ site_name }}.
+
+Your username: {{ user.username }}
+
+Set your own password using this link:
+{{ set_password_url }}
+
+The link works once and expires in {{ link_hours }} hours. If it expires, use
+"Forgot your password?" on the sign-in page: {{ login_url }}
+
+The attachment office may also give you a temporary password in person. If you
+sign in with it, you will be asked to choose your own password straight away.
+
+For your security, this email never contains a password.
+{% endautoescape %}

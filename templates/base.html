@@ -97,7 +97,7 @@
 {% endblock %}
 
 <main id="main" class="{% block main_class %}container-xl py-4{% endblock %}" tabindex="-1">
-  {% include "partials/_messages.html" %}
+  {% block messages %}{% include "partials/_messages.html" %}{% endblock %}
   {% block content %}{% endblock %}
 </main>
 

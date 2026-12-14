@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% comment %}
+Shared layout for the sign-in, password-reset and lockout pages.
+Desktop: a forest-green panel explaining the system + a white panel with the form.
+Phones/tablets: the explanation panel is hidden so the form is on the FIRST screen.
+{% endcomment %}
+{% block body_class %}auth-body{% endblock %}
+{% block main_class %}{% endblock %}
+{% block messages %}{% endblock %}
+{% block footer %}{% endblock %}
+{% block content %}
+<div class="row g-0 auth-wrap">
+  <section class="col-lg-6 col-xl-5 auth-aside d-none d-lg-flex align-items-center p-5" aria-label="About {{ SITE_NAME }}">
+    <div class="auth-aside-content mx-auto" data-reveal>
+      <div class="d-flex align-items-center gap-2 mb-5">
+        <span class="brand-mark" aria-hidden="true"><i class="bi bi-briefcase-fill"></i></span>
+        <span class="fs-5 fw-bold">{{ SITE_NAME }}</span>
+      </div>
+      <h2 class="display-6 fw-bold mb-3">Industrial attachment, managed in one place.</h2>
+      <p class="lead mb-0">Applications, placements, weekly logbooks and assessments for students, supervisors and the attachment office.</p>
+      <ol class="auth-steps" aria-label="How it works">
+        <li><span class="num" aria-hidden="true">1</span><span><strong>Apply</strong>Choose an organisation and upload your letters.</span></li>
+        <li><span class="num" aria-hidden="true">2</span><span><strong>Get placed</strong>The coordinator approves and allocates your supervisors.</span></li>
+        <li><span class="num" aria-hidden="true">3</span><span><strong>Log every week</strong>Your supervisors review each entry and give feedback.</span></li>
+        <li><span class="num" aria-hidden="true">4</span><span><strong>Get assessed</strong>Academic and workplace assessments in one record.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="col-lg-6 col-xl-7 auth-panel d-flex flex-column px-4 py-4 py-lg-5">
+    <div class="d-flex align-items-center gap-2 d-lg-none auth-mobile-brand mb-4">
+      <span class="brand-mark" aria-hidden="true"><i class="bi bi-briefcase-fill"></i></span>
+      <span class="fw-bold">{{ SITE_NAME }}</span>
+    </div>
+    <div class="auth-card mx-auto my-lg-auto reveal-self" data-reveal>
+      {% include "partials/_messages.html" %}
+      {% block auth_content %}{% endblock %}
+    </div>
+    <p class="small text-muted text-center mt-4 mb-0">&copy; {% now "Y" %} {{ SITE_NAME }} · Academic project prototype · synthetic demo data</p>
+  </section>
+</div>
+{% endblock %}

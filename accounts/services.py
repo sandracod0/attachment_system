@@ -12,8 +12,14 @@ import string
 from dataclasses import dataclass, field
 
 from django.conf import settings
+from django.contrib.auth.tokens import default_token_generator
+from django.core.cache import cache
 from django.core.mail import send_mail
 from django.db import transaction
+from django.template.loader import render_to_string
+from django.urls import reverse
+from django.utils.encoding import force_bytes
+from django.utils.http import urlsafe_base64_encode
 
 from core.audit import log_action
 
@@ -45,25 +51,49 @@ def username_from_registration_number(reg_no):
     return re.sub(r"[^a-z0-9\-]", "-", reg_no.lower())
 
 
-def send_credentials_email(user, temp_password):
-    """Email the login details if email is configured. A failure is logged
-    but does not stop the account being created: the admin also sees the
-    temporary password on screen."""
+def set_password_url(user):
+    """A one-time link where the user chooses their own password.
+    Built with Django's password-reset token: it expires after
+    PASSWORD_LINK_HOURS and stops working once the password changes."""
+    uid = urlsafe_base64_encode(force_bytes(user.pk))
+    token = default_token_generator.make_token(user)
+    path = reverse("accounts:password_reset_confirm", kwargs={"uidb64": uid, "token": token})
+    return settings.SITE_URL + path
+
+
+def send_welcome_email(user):
+    """
+    Email the username and a set-your-password LINK. We deliberately do not
+    email the password itself: email is stored in plain text in inboxes and
+    can be forwarded, while the link works only once and expires.
+    A failure is logged but does not stop the account being created.
+    """
     try:
-        send_mail(
-            subject=f"Your {settings.SITE_NAME} account",
-            message=(
-                f"Hello {user.first_name},\n\n"
-                f"An account has been created for you.\n"
-                f"Username: {user.username}\n"
-                f"Temporary password: {temp_password}\n\n"
-                "You will be asked to choose a new password when you first log in."
-            ),
-            from_email=None,
-            recipient_list=[user.email],
-        )
+        body = render_to_string("accounts/emails/welcome_email.txt", {
+            "user": user, "site_name": settings.SITE_NAME,
+            "set_password_url": set_password_url(user),
+            "login_url": settings.SITE_URL + reverse("accounts:login"),
+            "link_hours": settings.PASSWORD_LINK_HOURS,
+        })
+        send_mail(f"Your {settings.SITE_NAME} account", body, None, [user.email])
     except Exception:  # noqa: BLE001 - email problems must not break account creation
-        logger.exception("Could not send credentials email to user %s", user.pk)
+        logger.exception("Could not send welcome email to user %s", user.pk)
+
+
+def password_reset_allowed(ip_address):
+    """
+    Simple throttle: at most PASSWORD_RESET_LIMIT_PER_HOUR reset emails per IP
+    per hour, so nobody can flood a user's inbox. Uses Django's cache (in
+    memory by default; use a shared cache such as Redis with several servers).
+    """
+    key = f"pwreset:{ip_address}"
+    cache.add(key, 0, timeout=60 * 60)  # creates the counter only if missing
+    try:
+        count = cache.incr(key)
+    except ValueError:  # the counter expired between add() and incr()
+        cache.set(key, 1, timeout=60 * 60)
+        count = 1
+    return count <= settings.PASSWORD_RESET_LIMIT_PER_HOUR
 
 
 @transaction.atomic
@@ -102,7 +132,7 @@ def create_user(*, created_by, role, first_name, last_name, username, email,
     log_action(created_by, "USER_CREATED", f"Created {user.get_role_display()} account '{user.username}'", request)
     if send_email:
         # on_commit: only send the email once the account is really saved.
-        transaction.on_commit(lambda: send_credentials_email(user, temp_password))
+        transaction.on_commit(lambda: send_welcome_email(user))
     return user, temp_password
 
 

@@ -8,7 +8,7 @@
     {% if app.is_editable %}
       <a href="{% url 'applications:edit' app.pk %}" class="btn btn-outline-primary"><i class="bi bi-pencil" aria-hidden="true"></i> Edit</a>
       <form method="post" action="{% url 'applications:submit' app.pk %}" data-confirm="Submit this application? You cannot edit it while it is being reviewed.">{% csrf_token %}
-        <button type="submit" class="btn btn-accent btn-shine"><i class="bi bi-send-check" aria-hidden="true"></i> {% if app.status == 'returned' %}Resubmit{% else %}Submit{% endif %}</button>
+        <button type="submit" class="btn btn-primary btn-shine"><i class="bi bi-send-check" aria-hidden="true"></i> {% if app.status == 'returned' %}Resubmit{% else %}Submit{% endif %}</button>
       </form>
     {% endif %}
     {% if app.status == 'draft' %}

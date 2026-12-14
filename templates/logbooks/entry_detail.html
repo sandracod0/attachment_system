@@ -9,7 +9,7 @@
     {% if is_owner and entry.is_editable %}
       <a href="{% url 'logbooks:edit' entry.pk %}" class="btn btn-outline-primary"><i class="bi bi-pencil" aria-hidden="true"></i> Edit</a>
       <form method="post" action="{% url 'logbooks:submit' entry.pk %}" data-confirm="Submit week {{ entry.week_number }} for review?">{% csrf_token %}
-        <button class="btn btn-accent btn-shine" type="submit"><i class="bi bi-send-check" aria-hidden="true"></i> {% if entry.status == 'returned' %}Resubmit{% else %}Submit{% endif %}</button>
+        <button class="btn btn-primary btn-shine" type="submit"><i class="bi bi-send-check" aria-hidden="true"></i> {% if entry.status == 'returned' %}Resubmit{% else %}Submit{% endif %}</button>
       </form>
     {% endif %}
   </div>

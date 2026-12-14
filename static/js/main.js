@@ -8,6 +8,9 @@
  *  4. Confirmation prompt for dangerous buttons (data-confirm)
  *  5. Show/hide role-specific fields on the "create user" form
  *  6. Live running total on the assessment form
+ *  7. Show/hide password button
+ *  8. "Caps Lock is on" warning on password fields
+ *  9. Disable a form's submit button after the first click (no double submits)
  */
 (function () {
   "use strict";
@@ -106,4 +109,48 @@
     scoreInputs.forEach(function (input) { input.addEventListener("input", recalc); });
     recalc();
   }
+
+  // ---- 7. Show/hide password -----------------------------------------------
+  document.querySelectorAll("[data-password-toggle]").forEach(function (button) {
+    const input = document.getElementById(button.getAttribute("data-password-toggle"));
+    if (!input) { return; }
+    button.hidden = false;  // only shown when JavaScript can make it work
+    button.addEventListener("click", function () {
+      const show = input.type === "password";
+      input.type = show ? "text" : "password";
+      button.setAttribute("aria-pressed", String(show));
+      button.setAttribute("aria-label", show ? "Hide password" : "Show password");
+      button.querySelector("i").className = show ? "bi bi-eye-slash" : "bi bi-eye";
+      input.focus();
+    });
+  });
+
+  // ---- 8. Caps Lock warning ------------------------------------------------
+  const capsWarning = document.getElementById("caps-warning");
+  if (capsWarning) {
+    document.querySelectorAll('input[type="password"]').forEach(function (input) {
+      const check = function (e) {
+        if (e.getModifierState) { capsWarning.hidden = !e.getModifierState("CapsLock"); }
+      };
+      input.addEventListener("keydown", check);
+      input.addEventListener("keyup", check);
+      input.addEventListener("blur", function () { capsWarning.hidden = true; });
+    });
+  }
+
+  // ---- 9. Submit once ------------------------------------------------------
+  document.querySelectorAll("form[data-submit-once]").forEach(function (form) {
+    form.addEventListener("submit", function () {
+      const button = form.querySelector('button[type="submit"]');
+      if (!button) { return; }
+      // Wait one tick so the browser sends the form before the button is disabled.
+      setTimeout(function () {
+        button.disabled = true;
+        const text = button.getAttribute("data-loading-text");
+        if (text) {
+          button.innerHTML = '<span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>' + text;
+        }
+      }, 0);
+    });
+  });
 })();

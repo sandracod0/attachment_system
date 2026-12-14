@@ -8,7 +8,9 @@ import csv
 import io
 
 from django import forms
-from django.contrib.auth.forms import AuthenticationForm, PasswordChangeForm
+from django.contrib.auth.forms import (
+    AuthenticationForm, PasswordChangeForm, PasswordResetForm, SetPasswordForm,
+)
 
 from core.forms import BootstrapFormMixin
 from core.constants import phone_validator
@@ -26,16 +28,43 @@ STUDENT_CSV_COLUMNS = [
 
 
 class LoginForm(BootstrapFormMixin, AuthenticationForm):
-    """Django's login form, styled with Bootstrap."""
+    """Django's login form, styled with Bootstrap, with a friendlier error.
+
+    The same message is shown for a wrong username, a wrong password or an
+    inactive account, so the page never reveals which usernames exist."""
+
+    error_messages = {
+        **AuthenticationForm.error_messages,
+        "invalid_login": "The username or password is incorrect. Please check both and try again.",
+        "inactive": "The username or password is incorrect. Please check both and try again.",
+    }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["username"].widget.attrs.update({"autocomplete": "username", "autofocus": True})
+        self.fields["username"].widget.attrs.update({
+            "autocomplete": "username", "autofocus": True, "autocapitalize": "none", "spellcheck": "false",
+        })
         self.fields["password"].widget.attrs.update({"autocomplete": "current-password"})
 
 
 class StyledPasswordChangeForm(BootstrapFormMixin, PasswordChangeForm):
     pass
+
+
+class StyledPasswordResetForm(BootstrapFormMixin, PasswordResetForm):
+    """Ask for an email address. Django only emails ACTIVE users whose email
+    matches, and the page looks the same either way (no account discovery)."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["email"].widget.attrs.update({"autocomplete": "email", "autofocus": True})
+
+
+class StyledSetPasswordForm(BootstrapFormMixin, SetPasswordForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for name in ("new_password1", "new_password2"):
+            self.fields[name].widget.attrs["autocomplete"] = "new-password"
 
 
 class UserCreateForm(BootstrapFormMixin, forms.ModelForm):

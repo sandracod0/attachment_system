@@ -30,7 +30,7 @@
         {% include "partials/_field.html" with field=form.comments %}
         <div class="d-flex flex-wrap gap-2">
           <button type="submit" name="save" class="btn btn-outline-primary">Save draft</button>
-          <button type="submit" name="submit" class="btn btn-accent btn-shine" data-confirm-click="Submit and lock this assessment? You will not be able to change it afterwards.">Submit assessment</button>
+          <button type="submit" name="submit" class="btn btn-primary btn-shine" data-confirm-click="Submit and lock this assessment? You will not be able to change it afterwards.">Submit assessment</button>
           <a href="{% url 'placements:detail' placement.pk %}" class="btn btn-link">Back to placement</a>
         </div>
       </form>

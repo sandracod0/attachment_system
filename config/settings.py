@@ -239,6 +239,19 @@ MESSAGE_TAGS = {message_constants.ERROR: "danger"}
 
 SITE_NAME = "AttachTrack"
 
+# Full address of the site, used to build links inside emails
+# (e.g. the "set your password" link). Change it in .env for production.
+SITE_URL = env("SITE_URL", default="http://127.0.0.1:8000").rstrip("/")
+
+# How long "set/reset your password" links stay valid. Links also stop
+# working as soon as they are used, because the token includes the
+# current password hash.
+PASSWORD_LINK_HOURS = env.int("PASSWORD_LINK_HOURS", default=24)
+PASSWORD_RESET_TIMEOUT = PASSWORD_LINK_HOURS * 60 * 60
+
+# At most this many reset emails per IP address per hour (stops email flooding).
+PASSWORD_RESET_LIMIT_PER_HOUR = 5
+
 # ---------------------------------------------------------------------------
 # Logging - errors go to the console (and the server log), never to users
 # ---------------------------------------------------------------------------

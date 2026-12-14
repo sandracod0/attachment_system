@@ -1,44 +1,53 @@
-{% extends "base.html" %}
-{% block title %}Log in{% endblock %}
-{% block body_class %}auth-body{% endblock %}
-{% block main_class %}{% endblock %}
-{% block footer %}{% endblock %}
-{% block content %}
-<div class="row g-0 auth-wrap">
-  <section class="col-lg-6 auth-aside d-flex align-items-center p-4 p-lg-5" aria-label="About this system">
-    <div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
-    <div class="auth-aside-content" data-reveal>
-      <span class="hero-chip mb-3"><i class="bi bi-stars" aria-hidden="true"></i> Industrial attachment, made simple</span>
-      <h1 class="display-5 fw-bold mb-3"><span class="gradient-text">{{ SITE_NAME }}</span></h1>
-      <p class="lead mb-4" style="color: var(--em-50)">One place for attachment applications, placements, weekly logbooks, supervisor feedback and assessment.</p>
-      <div class="feature"><i class="bi bi-journal-check" aria-hidden="true"></i><span>Weekly electronic logbooks reviewed by academic and industry supervisors.</span></div>
-      <div class="feature"><i class="bi bi-diagram-3" aria-hidden="true"></i><span>Track every application from draft to confirmed placement.</span></div>
-      <div class="feature"><i class="bi bi-shield-lock" aria-hidden="true"></i><span>Role-based access: everyone sees only what they need.</span></div>
-    </div>
-  </section>
+{% extends "accounts/auth_base.html" %}
+{% load core_tags %}
+{% block title %}Sign in{% endblock %}
+{% block auth_content %}
+<h1 class="h3 mb-1">Sign in</h1>
+<p class="text-muted mb-4">Use the username and password from your attachment office.</p>
 
-  <section class="col-lg-6 auth-panel d-flex align-items-center justify-content-center p-4 p-lg-5">
-    <div class="auth-card" data-reveal>
-      <div>
-        <h2 class="h3 mb-1">Welcome back</h2>
-        <p class="text-muted mb-4">Log in with the username and password given to you by the attachment office.</p>
-      </div>
-      <div>
-        {% include "partials/_messages.html" %}
-        {% include "partials/_form_errors.html" %}
-        <form method="post" novalidate>
-          {% csrf_token %}
-          {% include "partials/_field.html" with field=form.username %}
-          {% include "partials/_field.html" with field=form.password %}
-          <input type="hidden" name="next" value="{{ next }}">
-          <button type="submit" class="btn btn-primary btn-lg w-100 btn-shine">Log in <i class="bi bi-arrow-right" aria-hidden="true"></i></button>
-        </form>
-        <p class="small text-muted mt-4 mb-0">
-          <i class="bi bi-info-circle" aria-hidden="true"></i>
-          There is no self-registration. Forgot your password? Ask the system administrator to reset it.
-        </p>
-      </div>
+{% if form.non_field_errors %}
+<div class="alert alert-danger d-flex gap-2" role="alert" id="login-error">
+  <i class="bi bi-exclamation-circle-fill flex-shrink-0 mt-1" aria-hidden="true"></i>
+  <div>
+    {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+    <div class="small mt-1">After 5 failed attempts, sign-in is paused for 15 minutes.</div>
+  </div>
+</div>
+{% endif %}
+
+<form method="post" novalidate data-submit-once>
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ next }}">
+
+  <div class="mb-3">
+    <label class="form-label" for="{{ form.username.id_for_label }}">Username</label>
+    {% if form.errors %}{{ form.username|set_attrs:"class=is-invalid;aria-invalid=true;aria-describedby=login-error" }}{% else %}{{ form.username }}{% endif %}
+  </div>
+
+  <div class="mb-2">
+    <label class="form-label" for="{{ form.password.id_for_label }}">Password</label>
+    <div class="password-wrap">
+      {% if form.errors %}{{ form.password|set_attrs:"class=is-invalid;aria-invalid=true;aria-describedby=login-error caps-warning" }}{% else %}{{ form.password|set_attrs:"aria-describedby=caps-warning" }}{% endif %}
+      {# Hidden until JavaScript runs, because it only works with JavaScript. #}
+      <button type="button" class="password-toggle" data-password-toggle="{{ form.password.id_for_label }}"
+              aria-controls="{{ form.password.id_for_label }}" aria-pressed="false" aria-label="Show password" hidden>
+        <i class="bi bi-eye" aria-hidden="true"></i>
+      </button>
     </div>
-  </section>
+    <p class="caps-warning mt-1 mb-0" id="caps-warning" role="status" hidden>
+      <i class="bi bi-capslock-fill" aria-hidden="true"></i> Caps Lock is on
+    </p>
+  </div>
+
+  <div class="text-end mb-4">
+    <a href="{% url 'accounts:password_reset' %}" class="small fw-semibold">Forgot your password?</a>
+  </div>
+
+  <button type="submit" class="btn btn-primary btn-lg w-100" data-loading-text="Signing in…">Sign in</button>
+</form>
+
+<div class="auth-footnote small text-muted mt-4 pt-3">
+  <p class="mb-1"><strong class="text-body">New student or supervisor?</strong></p>
+  <p class="mb-0">Accounts are created by the attachment office. You will get an email with your username and a link to set your password.</p>
 </div>
 {% endblock %}

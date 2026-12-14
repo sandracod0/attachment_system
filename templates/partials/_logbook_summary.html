@@ -9,8 +9,9 @@
       <div class="progress-bar progress-emerald" style="width: {{ logbook.percent }}%"></div>
     </div>
     <div class="d-flex flex-wrap gap-2 small">
-      <span class="badge badge-soft badge-soft-info">{{ logbook.submitted }} awaiting review</span>
-      <span class="badge badge-soft badge-soft-warning">{{ logbook.returned }} returned</span>
+      {% if logbook.submitted %}<span class="badge badge-soft badge-soft-info">{{ logbook.submitted }} awaiting review</span>{% endif %}
+      {% if logbook.returned %}<span class="badge badge-soft badge-soft-warning">{{ logbook.returned }} returned for changes</span>{% endif %}
+      {% if not logbook.submitted and not logbook.returned and not logbook.missing %}<span class="badge badge-soft badge-soft-success">Up to date</span>{% endif %}
       {% if logbook.missing %}<span class="badge badge-soft badge-soft-danger"><i class="bi bi-alarm" aria-hidden="true"></i> Overdue: week{{ logbook.missing|length|pluralize }} {{ logbook.missing|join:", " }}</span>{% endif %}
     </div>
   </div>

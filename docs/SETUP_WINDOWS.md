@@ -114,6 +114,9 @@ laptop: with `DEBUG=False`, the development server does not load the CSS and Jav
 
 **Option B: SQLite (quick start).** In `.env` set `DB_ENGINE=sqlite`. Nothing else is needed.
 
+> **Emails while testing:** "set your password" and "reset your password" emails are printed in the
+> terminal where `runserver` is running. Copy the link from there into your browser.
+
 ### C4. Create the tables and the demo data
 ```powershell
 python manage.py migrate
@@ -142,7 +145,7 @@ Emails (new accounts, notifications) appear **in this terminal**. Stop the serve
 ```powershell
 python manage.py test
 ```
-Expected result: `Ran 120 tests … OK`. Tests take longer on MySQL than on SQLite. That is normal.
+Expected result: `Ran 130 tests … OK`. Tests take longer on MySQL than on SQLite. That is normal.
 
 ### D3. Optional: run and debug from VS Code
 Create `.vscode/launch.json` (Run and Debug → "create a launch.json file" → **Python** →

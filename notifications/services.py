@@ -23,7 +23,8 @@ def _send_email(recipient, message, link):
     try:
         body = f"Hello {recipient.first_name or recipient.username},\n\n{message}\n"
         if link:
-            body += f"\nLog in to {settings.SITE_NAME} to view it ({link}).\n"
+            # Emails need a full address; in-app links stay relative.
+            body += f"\nOpen it here: {settings.SITE_URL}{link}\n"
         send_mail(f"[{settings.SITE_NAME}] {message[:70]}", body, None, [recipient.email])
     except Exception:  # noqa: BLE001 - email problems must not break the workflow
         logger.exception("Could not send notification email to user %s", recipient.pk)

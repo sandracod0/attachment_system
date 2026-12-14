@@ -34,7 +34,7 @@
       <div class="card-body">
         <p class="text-muted">Last login: {{ user.last_login|date:"j M Y, H:i"|default:"—" }}</p>
         <p class="small text-muted">Details such as your name and registration number are managed by the attachment office. Contact them if something is wrong.</p>
-        <a href="{% url 'accounts:password_change' %}" class="btn btn-accent btn-shine"><i class="bi bi-key" aria-hidden="true"></i> Change password</a>
+        <a href="{% url 'accounts:password_change' %}" class="btn btn-primary btn-shine"><i class="bi bi-key" aria-hidden="true"></i> Change password</a>
       </div>
     </div>
   </div>

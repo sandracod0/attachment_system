@@ -44,3 +44,20 @@ def status_badge(obj, field="status"):
     value = getattr(obj, field)
     label = getattr(obj, f"get_{field}_display")()
     return {"css": STATUS_BADGES.get(value, "badge-soft-muted"), "label": label}
+
+
+@register.filter
+def set_attrs(field, spec):
+    """
+    Render a form field with extra HTML attributes.
+    {{ form.password|set_attrs:"aria-invalid=true;aria-describedby=login-error" }}
+    """
+    attrs = {}
+    for pair in spec.split(";"):
+        if "=" in pair:
+            key, value = pair.split("=", 1)
+            attrs[key.strip()] = value.strip()
+    existing = field.field.widget.attrs.get("class", "")
+    if "class" in attrs:
+        attrs["class"] = f"{existing} {attrs['class']}".strip()
+    return field.as_widget(attrs=attrs)

@@ -6,7 +6,7 @@
   {% include "partials/_page_header.html" with title=meta.title subtitle=meta.description icon=meta.icon %}
   <div class="d-flex gap-2 mb-3">
     <a href="{% url 'reports:index' %}" class="btn btn-outline-primary"><i class="bi bi-arrow-left" aria-hidden="true"></i> Reports</a>
-    <a href="{% query_replace export='csv' %}" class="btn btn-accent btn-shine"><i class="bi bi-download" aria-hidden="true"></i> Export CSV</a>
+    <a href="{% query_replace export='csv' %}" class="btn btn-primary btn-shine"><i class="bi bi-download" aria-hidden="true"></i> Export CSV</a>
     <button type="button" class="btn btn-outline-secondary" onclick="window.print()"><i class="bi bi-printer" aria-hidden="true"></i> Print</button>
   </div>
 </div>

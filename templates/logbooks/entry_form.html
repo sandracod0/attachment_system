@@ -18,7 +18,7 @@
         {% include "partials/_field.html" with field=form.challenges %}
         <div class="d-flex flex-wrap gap-2">
           <button type="submit" name="save" class="btn btn-outline-primary">Save draft</button>
-          <button type="submit" name="submit" class="btn btn-accent btn-shine" data-confirm-click="Submit this week to your supervisors? You cannot edit it while it is being reviewed.">Save and submit</button>
+          <button type="submit" name="submit" class="btn btn-primary btn-shine" data-confirm-click="Submit this week to your supervisors? You cannot edit it while it is being reviewed.">Save and submit</button>
           <a href="{% url 'logbooks:placement' placement.pk %}" class="btn btn-link">Cancel</a>
         </div>
       </form>

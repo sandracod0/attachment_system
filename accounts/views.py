@@ -5,6 +5,8 @@ validates a form, and calls a function in services.py to do the work.
 
 import csv
 
+from axes.utils import reset as axes_reset
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import views as auth_views
 from django.contrib.auth.decorators import login_required
@@ -15,7 +17,7 @@ from django.urls import reverse_lazy
 from django.views.decorators.http import require_POST
 from django.views.generic import ListView
 
-from core.audit import log_action
+from core.audit import get_client_ip, log_action
 from core.permissions import RoleRequiredMixin, role_required
 
 from . import services
@@ -27,6 +29,8 @@ from .forms import (
     StudentImportForm,
     StudentProfileAdminForm,
     StyledPasswordChangeForm,
+    StyledPasswordResetForm,
+    StyledSetPasswordForm,
     UserCreateForm,
     UserEditForm,
 )
@@ -57,6 +61,55 @@ class PasswordChangeView(auth_views.PasswordChangeView):
         services.complete_password_change(self.request.user, self.request)
         messages.success(self.request, "Your password has been changed.")
         return response
+
+
+# ---------------------------------------------------------------------------
+# Forgotten password (anyone): email a one-time link, never a password
+# ---------------------------------------------------------------------------
+LINK_CONTEXT = {"link_hours": settings.PASSWORD_LINK_HOURS}
+
+
+class PasswordResetView(auth_views.PasswordResetView):
+    template_name = "accounts/password_reset_form.html"
+    form_class = StyledPasswordResetForm
+    email_template_name = "accounts/emails/password_reset_email.txt"
+    subject_template_name = "accounts/emails/password_reset_subject.txt"
+    success_url = reverse_lazy("accounts:password_reset_done")
+    extra_email_context = {"site_name": settings.SITE_NAME, **LINK_CONTEXT}
+
+    def form_valid(self, form):
+        email = form.cleaned_data["email"]
+        if not services.password_reset_allowed(get_client_ip(self.request)):
+            # Too many requests: send nothing, but show the same page as usual.
+            log_action(None, "PASSWORD_RESET_THROTTLED", f"Reset requested for {email}", self.request)
+            return redirect(self.success_url)
+        log_action(None, "PASSWORD_RESET_REQUESTED", f"Reset requested for {email}", self.request)
+        return super().form_valid(form)
+
+
+class PasswordResetDoneView(auth_views.PasswordResetDoneView):
+    template_name = "accounts/password_reset_done.html"
+    extra_context = LINK_CONTEXT
+
+
+class PasswordResetConfirmView(auth_views.PasswordResetConfirmView):
+    template_name = "accounts/password_reset_confirm.html"
+    form_class = StyledSetPasswordForm
+    success_url = reverse_lazy("accounts:password_reset_complete")
+    extra_context = LINK_CONTEXT
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        user = form.user
+        # The user chose their own password, so it is no longer temporary.
+        services.complete_password_change(user, self.request)
+        # Lift any failed-login lockout for this user: they proved they own the email.
+        axes_reset(username=user.username)
+        return response
+
+
+class PasswordResetCompleteView(auth_views.PasswordResetCompleteView):
+    template_name = "accounts/password_reset_complete.html"
 
 
 # ---------------------------------------------------------------------------

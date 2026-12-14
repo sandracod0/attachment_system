@@ -24,7 +24,7 @@
   <div class="col-lg-5">
     <div class="card h-100">
       <div class="card-header d-flex justify-content-between align-items-center">Accounts by role
-        <a href="{% url 'accounts:user_create' %}" class="btn btn-sm btn-accent"><i class="bi bi-person-plus" aria-hidden="true"></i> New</a></div>
+        <a href="{% url 'accounts:user_create' %}" class="btn btn-sm btn-primary"><i class="bi bi-person-plus" aria-hidden="true"></i> New</a></div>
       <ul class="list-group list-group-flush">
         {% for label, n in role_counts %}
         <li class="list-group-item d-flex justify-content-between"><span>{{ label }}</span><span class="badge badge-soft badge-soft-success">{{ n }}</span></li>

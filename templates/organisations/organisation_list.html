@@ -3,7 +3,7 @@
 {% block content %}
 <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
   {% include "partials/_page_header.html" with title="Organisations" subtitle="Host organisations for industrial attachment" icon="bi-buildings" %}
-  <a href="{% url 'organisations:create' %}" class="btn btn-accent btn-shine mb-3"><i class="bi bi-plus-lg" aria-hidden="true"></i> Add organisation</a>
+  <a href="{% url 'organisations:create' %}" class="btn btn-primary btn-shine mb-3"><i class="bi bi-plus-lg" aria-hidden="true"></i> Add organisation</a>
 </div>
 <form method="get" class="filter-bar row g-2 align-items-end mb-3" role="search">
   <div class="col-md-6">
