@@ -377,3 +377,6 @@ dl dd { color: var(--ink); font-weight: 500; margin-bottom: .55rem; }
 @media (min-width: 992px) and (max-width: 1299.98px) { .app-navbar .nav-link { padding: .5rem .55rem !important; } }
 /* Small laptops: show only the avatar in the account button so every link fits */
 @media (min-width: 992px) and (max-width: 1199.98px) { .btn-user-text { display: none !important; } }
+
+/* Keep screen-reader-only labels inside table scroll areas (stops sideways page scroll on phones) */
+.table-responsive { position: relative; }
