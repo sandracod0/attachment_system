@@ -145,7 +145,7 @@ Emails (new accounts, notifications) appear **in this terminal**. To send real e
 ```powershell
 python manage.py test
 ```
-Expected result: `Ran 148 tests … OK`. Tests take longer on MySQL than on SQLite. That is normal.
+Expected result: `Ran 160 tests … OK`. Tests take longer on MySQL than on SQLite. That is normal.
 
 ### D3. Optional: run and debug from VS Code
 Create `.vscode/launch.json` (Run and Debug → "create a launch.json file" → **Python** →

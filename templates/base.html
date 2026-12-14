@@ -4,11 +4,19 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Dashboard{% endblock %} · {{ SITE_NAME }}</title>
+  <meta name="description" content="{% block meta_description %}{{ SITE_NAME }} ({{ SITE_FULL_NAME }}): one secure place for university industrial attachment applications, placements, weekly logbooks and assessment.{% endblock %}">
+  {# Application pages are private: keep them out of search engines. Public pages override this. #}
+  <meta name="robots" content="{% block meta_robots %}noindex, nofollow{% endblock %}">
+  <meta name="theme-color" content="#102A43">
+  {% block seo %}{% endblock %}
   {# Libraries are stored locally in static/vendor so the system works offline. #}
   <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}">
   <link rel="stylesheet" href="{% static 'vendor/bootstrap-icons/bootstrap-icons.min.css' %}">
   <link rel="stylesheet" href="{% static_v 'css/style.css' %}">
   <link rel="icon" href="{% static_v 'img/favicon.svg' %}" type="image/svg+xml">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="apple-touch-icon" href="{% static_v 'img/apple-touch-icon.png' %}">
+  <link rel="manifest" href="{% url 'landing:manifest' %}">
   {% block extra_head %}{% endblock %}
 </head>
 <body class="{% block body_class %}app-body{% endblock %}">
@@ -71,9 +79,10 @@
       </a>
       <div class="dropdown">
         <button class="btn btn-user dropdown-toggle d-flex align-items-center gap-2" type="button"
-                data-bs-toggle="dropdown" aria-expanded="false">
+                data-bs-toggle="dropdown" aria-expanded="false"
+                aria-label="Account menu: {{ user.get_full_name|default:user.username }}, {{ user.get_role_display }}">
           <span class="avatar" aria-hidden="true">{{ user.first_name|first|upper }}{{ user.last_name|first|upper }}</span>
-          <span class="text-start lh-sm">
+          <span class="text-start lh-sm btn-user-text">
             <span class="d-block small fw-semibold">{{ user.get_full_name|default:user.username }}</span>
             <span class="d-block role-label">{{ user.get_role_display }}</span>
           </span>
@@ -111,7 +120,7 @@
 {% endblock %}
 
 <script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
-<script src="{% static 'vendor/animejs/anime.umd.min.js' %}"></script>
+{% block animation_js %}<script src="{% static 'vendor/animejs/anime.umd.min.js' %}"></script>{% endblock %}
 <script src="{% static_v 'js/main.js' %}"></script>
 {% block extra_js %}{% endblock %}
 </body>

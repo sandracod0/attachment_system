@@ -131,6 +131,9 @@ Password for all of them: `DemoPass#2026`
 ## How the system works (diagrams)
 See [`docs/DAMS_How_The_System_Works.pdf`](docs/DAMS_How_The_System_Works.pdf): 18 pages of flow diagrams with plain-English explanations of every process, from account creation to assessment.
 
+## Before launch
+See [`docs/LAUNCH_CHECKLIST.md`](docs/LAUNCH_CHECKLIST.md): SEO, site files (robots.txt, sitemap.xml, llms.txt, security.txt), security headers and deployment steps.
+
 ## Defending the project
 See [`docs/DEFENCE_NOTES.md`](docs/DEFENCE_NOTES.md): a demo script, every requirement mapped to its code and tests, design decisions and likely panel questions.
 

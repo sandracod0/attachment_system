@@ -76,6 +76,11 @@
     }
   });
 
+  // Print buttons ([data-print]) - no inline onclick, so the CSP can block inline scripts.
+  document.addEventListener("click", function (e) {
+    if (e.target.closest("[data-print]")) { window.print(); }
+  });
+
   // ---- 5. Role-specific fields on the user form ----------------------------
   const roleSelect = document.getElementById("id_role");
   if (roleSelect) {

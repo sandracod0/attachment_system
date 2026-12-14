@@ -59,9 +59,12 @@ class LandingPageTests(TestCase):
         self.assertEqual(used - sprite_ids, set())
 
     def test_no_external_resources(self):
-        """Everything is served locally so the page works offline (e.g. at a panel demo)."""
+        """Everything the page LOADS (scripts, styles, icons, images) is served locally, so it
+        works offline (e.g. at a panel demo). Canonical / Open Graph tags are full addresses
+        by design: they are links for search engines, not files the browser downloads."""
         html = self.get().content.decode()
-        self.assertEqual(re.findall(r'(?:src|href)="https?://', html), [])
+        self.assertEqual(re.findall(r'<(?:script|img)[^>]+src="https?://', html), [])
+        self.assertEqual(re.findall(r'<link rel="(?:stylesheet|icon|apple-touch-icon|manifest)"[^>]+href="https?://', html), [])
 
     def test_placeholder_links_are_marked(self):
         html = self.get().content.decode()

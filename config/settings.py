@@ -51,6 +51,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "django.contrib.humanize",
+    "django.contrib.sitemaps",  # /sitemap.xml
     # Third-party
     "axes",  # login throttling (see AXES_* settings below)
     # Project apps
@@ -75,6 +76,8 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    # Content-Security-Policy and Permissions-Policy headers on every response.
+    "core.middleware.SecurityHeadersMiddleware",
     # Sends users with a temporary password to the change-password page.
     "core.middleware.ForcePasswordChangeMiddleware",
     # django-axes recommends being last so it sees the final response.
@@ -247,6 +250,9 @@ SITE_FULL_NAME = "Digital Attachment Management System"
 # Full address of the site, used to build links inside emails
 # (e.g. the "set your password" link). Change it in .env for production.
 SITE_URL = env("SITE_URL", default="http://127.0.0.1:8000").rstrip("/")
+
+# Published in /.well-known/security.txt for people reporting security problems.
+SECURITY_CONTACT_EMAIL = env("SECURITY_CONTACT_EMAIL", default="attachments@university.example")
 
 # How long "set/reset your password" links stay valid. Links also stop
 # working as soon as they are used, because the token includes the

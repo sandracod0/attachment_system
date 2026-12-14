@@ -1,6 +1,9 @@
 {% extends "accounts/auth_base.html" %}
 {% load core_tags %}
 {% block title %}Sign in{% endblock %}
+{% block meta_description %}Sign in to {{ SITE_NAME }}, the {{ SITE_FULL_NAME }}, with the username and password from your university's attachment office.{% endblock %}
+{% block meta_robots %}index, follow{% endblock %}
+{% block seo %}{% include "partials/_seo.html" with og_title="Sign in · DAMS" og_description="Sign in to DAMS, the Digital Attachment Management System, with the account from your attachment office." %}{% endblock %}
 {% block auth_content %}
 <h1 class="h3 mb-1">Sign in</h1>
 <p class="text-muted mb-4">Use the username and password from your attachment office.</p>

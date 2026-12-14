@@ -58,7 +58,7 @@ Run `python manage.py seed_demo` first. Every password is `DemoPass#2026`.
 | MySQL main DB, SQLite fallback | `config/settings.py:110` (`DB_ENGINE` switch) |
 | Secrets from environment / `.env` | `config/settings.py` (top), `.env.example`; missing `SECRET_KEY` with `DEBUG=False` stops start-up (`config/settings.py:38`) |
 | Django templates, Bootstrap 5, vanilla JS only | `templates/`, `static/js/main.js`, `static/vendor/` (stored locally, so it works offline) |
-| Django test framework | `*/tests/` (148 tests, see §6) |
+| Django test framework | `*/tests/` (160 tests, see §6) |
 
 ### 4.2 Users and roles
 
@@ -141,6 +141,7 @@ unread count in the navbar comes from `notifications/context_processors.py:4`.
 | Friendly 403 / 404 / 500 pages | `templates/403.html`, `404.html`, `500.html` (stand-alone) | n/a | n/a |
 | **Extra:** race conditions | Rows locked with `select_for_update()` before status changes | e.g. `applications/services.py:46` | `test_cannot_approve_twice` |
 | **Extra:** open-redirect protection | Notification links must be on this site | `notifications/views.py:33` | `test_external_links_are_not_followed` |
+| **Extra:** Content-Security-Policy + Permissions-Policy | No inline scripts, so only this site's files can run | `core/middleware.py` (`SecurityHeadersMiddleware`) | `test_headers_on_every_response`, `test_no_inline_scripts_or_event_handlers` |
 | **Extra:** CSV injection | Cells starting with `= + - @` get a leading `'` | `reports/csv_export.py:18` | `test_formula_cells_are_neutralised` |
 
 ### 4.7 Frontend
@@ -197,7 +198,7 @@ comments that explain *why*.
 | …email a link instead of a password? | Email sits unencrypted in inboxes and gets forwarded. A link works once, expires, and the password is never written down anywhere. |
 | …make students see assessment status but not marks? | The brief says "assessment status". Releasing marks is a departmental decision outside the scope. |
 
-## 6. Test summary (148 tests, all passing)
+## 6. Test summary (160 tests, all passing)
 
 | Area | File | Tests |
 |---|---|---|
@@ -217,6 +218,7 @@ comments that explain *why*.
 | Organisations | `organisations/tests/test_organisations.py` | 4 |
 | System settings | `core/tests/test_settings.py` | 3 |
 | Landing page (public, links, one h1, icons exist, no external files, cache-busting) | `landing/tests/test_landing.py` | 10 |
+| Launch checklist: robots, sitemap, llms.txt, security.txt, SEO tags, noindex, CSP, error pages | `landing/tests/test_seo.py` | 12 |
 
 Run them with `python manage.py test`.
 

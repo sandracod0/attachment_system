@@ -6,11 +6,16 @@ Text comes from landing/content.py. Styles: static/css/landing.css.
 {% endcomment %}
 {% load static core_tags %}
 {% block title %}{{ SITE_FULL_NAME }}{% endblock %}
+{% block meta_description %}{{ SITE_NAME }} brings students, university supervisors and host organisations together to manage industrial attachment: applications, placements, logbooks, documents and assessment.{% endblock %}
+{% block meta_robots %}index, follow{% endblock %}
+{% block seo %}
+  {% include "partials/_seo.html" with og_title="DAMS: Smarter Attachment Management. Better Career Experiences." og_description="One platform for university industrial attachment: applications, placements, weekly logbooks, documents and assessment." %}
+  {# Structured data (schema.org JSON-LD) built in landing/views.py from fixed text, not user input. #}
+  <script type="application/ld+json">{{ structured_data }}</script>
+{% endblock %}
 {% block extra_head %}
-  <meta name="description" content="{{ SITE_NAME }} brings students, university supervisors and host organisations together to manage industrial attachment: applications, placements, logbooks, documents and assessment.">
-  <meta name="theme-color" content="#102A43">
   {# Hide reveal-on-scroll content only when JavaScript runs (set before first paint, so nothing flickers). #}
-  <script>document.documentElement.classList.add("js-lp");</script>
+  <script src="{% static_v 'js/js-flag.js' %}"></script>
   <link rel="stylesheet" href="{% static_v 'css/landing.css' %}">
 {% endblock %}
 {% block body_class %}lp-body{% endblock %}
@@ -26,4 +31,5 @@ Text comes from landing/content.py. Styles: static/css/landing.css.
   {% include "landing/sections/_cta.html" %}
 {% endblock %}
 {% block footer %}{% include "landing/sections/_footer.html" %}{% endblock %}
+{% block animation_js %}{# the landing page animates with CSS only, so anime.js is not loaded here #}{% endblock %}
 {% block extra_js %}<script src="{% static_v 'js/landing.js' %}"></script>{% endblock %}

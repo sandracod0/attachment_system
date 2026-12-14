@@ -81,3 +81,15 @@ class Document(models.Model):
     @property
     def extension(self):
         return os.path.splitext(self.original_name)[1].lower().lstrip(".")
+
+    @property
+    def size_label(self):
+        """Human-readable file size such as "248 KB", or "" if the file is missing."""
+        try:
+            size = self.file.size
+        except (OSError, ValueError):
+            return ""
+        for unit in ("bytes", "KB", "MB"):
+            if size < 1024 or unit == "MB":
+                return f"{size:.0f} {unit}" if unit == "bytes" else f"{size:.1f} {unit}".replace(".0 ", " ")
+            size /= 1024

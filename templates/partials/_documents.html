@@ -10,12 +10,17 @@ Usage: {% include "partials/_documents.html" with documents=documents upload_for
   </div>
   <ul class="list-group list-group-flush">
     {% for doc in documents %}
-    <li class="list-group-item d-flex gap-3 align-items-start">
-      <span class="doc-icon" aria-hidden="true"><i class="bi {% if doc.extension == 'pdf' %}bi-filetype-pdf{% elif doc.extension == 'docx' %}bi-filetype-docx{% else %}bi-file-earmark-image{% endif %}"></i></span>
-      <div class="flex-grow-1 min-w-0">
-        <a href="{% url 'documents:download' doc.pk %}" class="fw-semibold text-break">{{ doc.original_name }}</a>
-        <div class="small text-muted">{{ doc.get_document_type_display }} · {{ doc.uploaded_at|date:"j M Y" }} · {% status_badge doc %}</div>
-        {% if doc.reviewer_comment %}<div class="small mt-1"><i class="bi bi-chat-left-text" aria-hidden="true"></i> {{ doc.reviewer_comment }}</div>{% endif %}
+    <li class="list-group-item doc-row">
+      <span class="doc-tile {% if doc.extension == 'pdf' %}is-pdf{% elif doc.extension == 'docx' %}is-docx{% else %}is-img{% endif %}" aria-hidden="true">{{ doc.extension|upper|slice:":4" }}</span>
+      <div class="flex-grow-1" style="min-width:0">
+        <a href="{% url 'documents:download' doc.pk %}" class="doc-name">{{ doc.original_name }}</a>
+        <div class="doc-meta">
+          <span>{{ doc.get_document_type_display }}</span><span class="dot" aria-hidden="true"></span>
+          <span>{{ doc.uploaded_at|date:"j M Y" }}</span>
+          {% if doc.size_label %}<span class="dot" aria-hidden="true"></span><span>{{ doc.size_label }}</span>{% endif %}
+          {% status_badge doc %}
+        </div>
+        {% if doc.reviewer_comment %}<div class="small mt-2"><i class="bi bi-chat-left-text" aria-hidden="true"></i> {{ doc.reviewer_comment }}</div>{% endif %}
       </div>
       {% if can_delete and doc.owner_id == user.pk and doc.status != 'verified' %}
       <form method="post" action="{% url 'documents:delete' doc.pk %}" data-confirm="Delete {{ doc.original_name }}?">{% csrf_token %}
@@ -43,7 +48,12 @@ Usage: {% include "partials/_documents.html" with documents=documents upload_for
     </li>
     {% endif %}
     {% empty %}
-    <li class="list-group-item text-muted small">No documents uploaded yet.</li>
+    <li class="list-group-item">
+      <div class="empty-state py-4">
+        <i class="bi bi-file-earmark-arrow-up" aria-hidden="true"></i>
+        <p class="mt-2 mb-0">No documents yet.{% if upload_form %} Upload your introduction or acceptance letter below.{% endif %}</p>
+      </div>
+    </li>
     {% endfor %}
   </ul>
   {% if upload_form %}
