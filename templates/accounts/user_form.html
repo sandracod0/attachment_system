@@ -35,6 +35,12 @@
           <div class="row" data-role-section="student industry_supervisor">
             <div class="col-md-6">{% include "partials/_field.html" with field=form.phone %}</div>
           </div>
+          {% if form.is_superuser %}
+          <fieldset class="role-section mb-3" data-role-section="admin">
+            <legend class="h6">Administrator access</legend>
+            {% include "partials/_field.html" with field=form.is_superuser %}
+          </fieldset>
+          {% endif %}
           <p class="small text-muted"><i class="bi bi-info-circle" aria-hidden="true"></i> A temporary password is generated automatically. The user must change it at first login.</p>
         {% else %}
           <p class="text-muted">Role: <strong>{{ target.get_role_display }}</strong> · Username: <strong>{{ target.username }}</strong></p>

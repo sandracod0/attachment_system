@@ -62,11 +62,14 @@
             </ul>
           </li>
           <li class="nav-item dropdown">
-            <a title="Directory" class="nav-link dropdown-toggle {% if app_name == 'organisations' or url_name == 'students' or 'industry_supervisor' in url_name %}active{% endif %}" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-people" aria-hidden="true"></i> <span class="nav-text">Directory</span></a>
+            <a title="Directory" class="nav-link dropdown-toggle {% if app_name == 'organisations' or url_name == 'students' or 'industry_supervisor' in url_name or 'account_create' in url_name or 'import' in url_name %}active{% endif %}" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-people" aria-hidden="true"></i> <span class="nav-text">Directory</span></a>
             <ul class="dropdown-menu shadow-sm">
               <li><a class="dropdown-item" href="{% url 'placements:students' %}"><i class="bi bi-mortarboard" aria-hidden="true"></i> Students</a></li>
               <li><a class="dropdown-item" href="{% url 'accounts:industry_supervisor_list' %}"><i class="bi bi-person-badge" aria-hidden="true"></i> Industry supervisors</a></li>
               <li><a class="dropdown-item" href="{% url 'organisations:list' %}"><i class="bi bi-buildings" aria-hidden="true"></i> Host organisation records</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item" href="{% url 'accounts:coordinator_account_create' %}"><i class="bi bi-person-plus" aria-hidden="true"></i> Create account</a></li>
+              <li><a class="dropdown-item" href="{% url 'accounts:student_import' %}"><i class="bi bi-upload" aria-hidden="true"></i> Import students</a></li>
             </ul>
           </li>
           <li class="nav-item"><a title="Reports" class="nav-link {% if app_name == 'reports' %}active{% endif %}" href="{% url 'reports:index' %}"><i class="bi bi-file-earmark-bar-graph" aria-hidden="true"></i> <span class="nav-text">Reports</span></a></li>

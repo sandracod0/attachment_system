@@ -105,9 +105,17 @@ def password_reset_allowed(ip_address):
     return count <= settings.PASSWORD_RESET_LIMIT_PER_HOUR
 
 
+# Who may create which kinds of account. Nobody can create a role above
+# their own: a coordinator cannot make a coordinator or an administrator.
+CREATABLE_ROLES = {
+    Role.ADMIN: list(Role.values),
+    Role.COORDINATOR: [Role.STUDENT, Role.ACADEMIC_SUPERVISOR, Role.INDUSTRY_SUPERVISOR],
+}
+
+
 @transaction.atomic
 def create_user(*, created_by, role, first_name, last_name, username, email,
-                profile_data=None, request=None, send_email=True):
+                profile_data=None, request=None, send_email=True, is_superuser=False):
     """
     Create a user (and their profile, if the role has one) with a temporary
     password. Returns (user, temporary_password).
@@ -117,6 +125,10 @@ def create_user(*, created_by, role, first_name, last_name, username, email,
     """
     if role not in Role.values:
         raise AccountError("Unknown role.")
+    if created_by is not None and role not in CREATABLE_ROLES.get(created_by.role, []):
+        raise AccountError("You are not allowed to create this kind of account.")
+    if is_superuser and (role != Role.ADMIN or created_by is None or created_by.role != Role.ADMIN):
+        raise AccountError("Only a system administrator can create superuser accounts, and only for administrators.")
     temp_password = generate_temporary_password()
     user = User(
         username=username,
@@ -125,6 +137,7 @@ def create_user(*, created_by, role, first_name, last_name, username, email,
         last_name=last_name,
         role=role,
         must_change_password=True,
+        is_superuser=is_superuser,
     )
     user.set_password(temp_password)  # stores a hash, never the plain text
     user.save()
@@ -138,7 +151,8 @@ def create_user(*, created_by, role, first_name, last_name, username, email,
             raise AccountError("Industry supervisor details are required.")
         IndustrySupervisorProfile.objects.create(user=user, **profile_data)
 
-    log_action(created_by, "USER_CREATED", f"Created {user.get_role_display()} account '{user.username}'", request)
+    log_action(created_by, "USER_CREATED", f"Created {user.get_role_display()} account '{user.username}'"
+               + (" (superuser)" if is_superuser else ""), request)
     if send_email:
         # on_commit: only send the email once the account is really saved.
         # Runs once the account is really saved. The result is kept on the user

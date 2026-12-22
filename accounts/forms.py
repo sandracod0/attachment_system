@@ -89,6 +89,10 @@ class UserCreateForm(BootstrapFormMixin, forms.ModelForm):
     position = forms.CharField(required=False, max_length=120)
     # Shared by both profiles
     phone = KenyanPhoneFormField(required=False)
+    # Administrator accounts only, and only offered to a system administrator.
+    is_superuser = forms.BooleanField(
+        required=False, label="Superuser (full access to everything, including the Django admin site)",
+        help_text="Give this only to people who must manage the whole system.")
 
     STUDENT_FIELDS = ("registration_number", "programme", "year_of_study")
     INDUSTRY_FIELDS = ("organisation", "position")
@@ -97,8 +101,10 @@ class UserCreateForm(BootstrapFormMixin, forms.ModelForm):
         model = User
         fields = ["first_name", "last_name", "username", "email", "role"]
 
-    def __init__(self, *args, allowed_roles=None, **kwargs):
+    def __init__(self, *args, allowed_roles=None, allow_superuser=False, **kwargs):
         super().__init__(*args, **kwargs)
+        if not allow_superuser:
+            del self.fields["is_superuser"]
         for name in ("first_name", "last_name", "email"):
             self.fields[name].required = True
         if allowed_roles:
@@ -130,6 +136,8 @@ class UserCreateForm(BootstrapFormMixin, forms.ModelForm):
         for name in required:
             if cleaned.get(name) in (None, ""):
                 self.add_error(name, "This field is required for this role.")
+        if cleaned.get("is_superuser") and role != Role.ADMIN:
+            self.add_error("is_superuser", "Only system administrator accounts can be superusers.")
         return cleaned
 
     def profile_data(self):

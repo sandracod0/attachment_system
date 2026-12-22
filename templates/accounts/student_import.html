@@ -9,7 +9,7 @@
         {% csrf_token %}
         {% include "partials/_field.html" with field=form.csv_file %}
         <button type="submit" class="btn btn-primary btn-shine"><i class="bi bi-upload" aria-hidden="true"></i> Import</button>
-        <a href="{% url 'accounts:user_list' %}" class="btn btn-outline-secondary">Cancel</a>
+        <a href="{{ back_url }}" class="btn btn-outline-secondary">Cancel</a>
       </form>
     </div></div>
     {% if errors %}

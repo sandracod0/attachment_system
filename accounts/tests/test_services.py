@@ -131,3 +131,71 @@ class OwnProfileTests(TestCase):
         a.refresh_from_db()
         self.assertEqual(a.email, "alice2@example.com")
         self.assertEqual(a.student_profile.phone, "0712345678")
+
+
+class CoordinatorAccountTests(TestCase):
+    """The coordinator creates student and supervisor accounts, never coordinators or administrators."""
+
+    def setUp(self):
+        self.coordinator = make_user(Role.COORDINATOR, username="coord")
+        self.client.force_login(self.coordinator)
+
+    def post(self, **data):
+        base = {"first_name": "New", "last_name": "Person", "username": data.get("username", "newbie"),
+                "email": f"{data.get('username', 'newbie')}@example.com"}
+        return self.client.post(reverse("accounts:coordinator_account_create"), {**base, **data})
+
+    def test_coordinator_creates_students_and_academic_supervisors(self):
+        programme = make_programme()
+        self.post(username="stu", role=Role.STUDENT, registration_number="S13/30001/22",
+                  programme=programme.pk, year_of_study=2)
+        self.post(username="lect", role=Role.ACADEMIC_SUPERVISOR)
+        self.assertEqual(User.objects.get(username="stu").student_profile.programme, programme)
+        self.assertEqual(User.objects.get(username="lect").role, Role.ACADEMIC_SUPERVISOR)
+
+    def test_coordinator_cannot_create_coordinators_or_administrators(self):
+        for role in (Role.COORDINATOR, Role.ADMIN):
+            with self.subTest(role=role):
+                response = self.post(username=f"x-{role}", role=role)
+                self.assertIn("role", response.context["form"].errors)
+        self.assertFalse(User.objects.filter(username__startswith="x-").exists())
+        with self.assertRaises(services.AccountError):
+            services.create_user(created_by=self.coordinator, role=Role.ADMIN, first_name="A", last_name="B",
+                                 username="sneaky", email="sneaky@example.com")
+
+    def test_coordinator_is_never_offered_superuser(self):
+        response = self.client.get(reverse("accounts:coordinator_account_create"))
+        self.assertNotIn("is_superuser", response.context["form"].fields)
+
+    def test_coordinator_can_import_students(self):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        make_programme()
+        content = ("registration_number,first_name,last_name,email,programme,year_of_study,phone\n"
+                   "S13/40001/22,Jo,Doe,jo@example.com,CS,3,\n").encode("utf-8-sig")
+        self.client.post(reverse("accounts:student_import"),
+                         {"csv_file": SimpleUploadedFile("s.csv", content, content_type="text/csv")})
+        self.assertTrue(User.objects.filter(email="jo@example.com", role=Role.STUDENT).exists())
+
+
+class SuperuserCreationTests(TestCase):
+    def setUp(self):
+        self.admin = make_user(Role.ADMIN, username="boss")
+        self.client.force_login(self.admin)
+
+    def post(self, **data):
+        return self.client.post(reverse("accounts:user_create"), {
+            "first_name": "A", "last_name": "B", "username": data["username"],
+            "email": f"{data['username']}@example.com", **data})
+
+    def test_admin_can_create_a_superuser_administrator(self):
+        self.post(username="super", role=Role.ADMIN, is_superuser="on")
+        self.post(username="plain", role=Role.ADMIN)
+        superuser, plain = User.objects.get(username="super"), User.objects.get(username="plain")
+        self.assertTrue(superuser.is_superuser and superuser.is_staff)
+        self.assertFalse(plain.is_superuser)
+        self.assertTrue(plain.is_staff)  # every administrator can open the Django admin site
+
+    def test_only_administrator_accounts_can_be_superusers(self):
+        response = self.post(username="lect", role=Role.ACADEMIC_SUPERVISOR, is_superuser="on")
+        self.assertIn("is_superuser", response.context["form"].errors)
+        self.assertFalse(User.objects.filter(username="lect").exists())

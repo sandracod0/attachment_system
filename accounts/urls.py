@@ -30,6 +30,7 @@ urlpatterns = [
     path("academics/programmes/new/", views.programme_form, name="programme_create"),
     path("academics/programmes/<int:pk>/edit/", views.programme_form, name="programme_edit"),
     path("academics/<str:kind>/<int:pk>/delete/", views.academic_delete, name="academic_delete"),
+    path("accounts/new/", views.coordinator_account_create, name="coordinator_account_create"),
     path("industry-supervisors/", views.IndustrySupervisorListView.as_view(), name="industry_supervisor_list"),
     path("industry-supervisors/new/", views.industry_supervisor_create, name="industry_supervisor_create"),
 ]

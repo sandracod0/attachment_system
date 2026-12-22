@@ -166,8 +166,10 @@ python manage.py test
   secure cookies and HSTS.
 
 ## The attachment workflow
-1. **Account:** the administrator creates student accounts (one at a time or by CSV import). There is no
-   public sign-up. Each student belongs to a **programme**, and each programme to a **department**.
+1. **Account:** the administrator or the attachment coordinator creates accounts (one at a time or by CSV
+   import). The coordinator can create students and academic and industry supervisors. Only the
+   administrator can create coordinators and administrators, and can make a new administrator a
+   **superuser** (full access, including the Django admin site). There is no public sign-up. Each student belongs to a **programme**, and each programme to a **department**.
 2. **Introduction letter:** the student generates an official letter as a PDF (`documents/letters.py`). It is
    filled in from the student's record, has a unique reference number (e.g. `DAMS/IL/2026/00042`), an expiry
    date and a signature block. University details and the signatory are set in **System settings**. The

@@ -78,8 +78,10 @@ Run `python manage.py seed_demo` first. Every password is `DemoPass#2026`.
 | Custom user with role + `must_change_password` | `accounts/models.py:39`, roles at `accounts/models.py:21` | `core/tests/test_permissions.py` |
 | Departments and programmes; each student belongs to a programme | `accounts/models.py:84`, `accounts/models.py:97` | `accounts/tests/test_academics.py` |
 | Student profile (unique reg. no., programme link) | `accounts/models.py:120` | `accounts/tests/test_services.py` |
-| No self-registration; admin/coordinator create accounts | `accounts/services.py:109` | `test_coordinator_can_only_create_industry_supervisors`, `test_student_journey_from_account_to_completion` |
-| CSV bulk import (programme by code or name) | `accounts/services.py:206` | `test_one_bad_row_means_nothing_is_imported` |
+| No self-registration; admin and coordinator create accounts | `accounts/services.py:117` | `test_student_journey_from_account_to_completion` |
+| Coordinator creates students and supervisors only; never coordinators or administrators | `accounts/services.py:110` | `test_coordinator_creates_students_and_academic_supervisors`, `test_coordinator_cannot_create_coordinators_or_administrators` |
+| Administrator can make a new administrator a superuser (only administrators can be superusers) | same function | `test_admin_can_create_a_superuser_administrator`, `test_only_administrator_accounts_can_be_superusers` |
+| CSV bulk import (programme by code or name) | `accounts/services.py:220` | `test_one_bad_row_means_nothing_is_imported` |
 | Temporary password + forced change | `core/middleware.py` (`ForcePasswordChangeMiddleware`) | `test_user_with_temporary_password_is_redirected` |
 | A dashboard per role | `core/views.py` (`dashboard_*`) | `test_dashboard_redirects_to_role_dashboard` |
 
@@ -190,6 +192,7 @@ existing SupervisorAllocation rows.
 | …store progress reports as Documents instead of a new table? | One upload table means one set of security checks (type, size, magic bytes, random names, protected downloads). |
 | …return 404 rather than 403 for other people's records? | A 403 confirms the record exists. A 404 reveals nothing. |
 | …put rules in services instead of views or models? | Views stay short. Each rule lives in one place and is used by the website, the seed command and the tests alike. |
+| …stop the coordinator from creating coordinators or administrators? | Nobody should be able to give an account more power than their own. Only the system administrator creates staff with system-wide rights, and only an administrator can be a superuser. |
 | …not allow self-registration? | Anyone could claim to be a student or, worse, a supervisor who marks students. Only the office can confirm who is enrolled and who works where. |
 
 ## 6. Tests
@@ -208,7 +211,7 @@ existing SupervisorAllocation rows.
 | Login, lockout, password reset, CSV import, phone numbers | `accounts/tests/`, `core/tests/test_phone.py` |
 | Supervisor allocation, logbooks, assessments, reports, notifications and announcements, settings, landing page, SEO | the `tests/` folder of each app |
 
-Run them with `python manage.py test`. Total: 206 tests, all passing.
+Run them with `python manage.py test`. Total: 212 tests, all passing.
 
 ## 7. Likely panel questions
 

@@ -178,16 +178,22 @@ class UserListView(RoleRequiredMixin, ListView):
 
 
 def _create_account(request, allowed_roles, title, back_url):
-    """Shared by the admin "new user" page and the coordinator's
-    "register industry supervisor" page."""
-    form = UserCreateForm(request.POST or None, allowed_roles=allowed_roles)
+    """Shared by the admin "new user" page and the coordinator's account pages."""
+    allow_superuser = request.user.role == Role.ADMIN
+    form = UserCreateForm(request.POST or None, allowed_roles=allowed_roles, allow_superuser=allow_superuser)
     if request.method == "POST" and form.is_valid():
         data = form.cleaned_data
-        user, temp_password = services.create_user(
-            created_by=request.user, role=data["role"], username=data["username"],
-            first_name=data["first_name"], last_name=data["last_name"], email=data["email"],
-            profile_data=form.profile_data(), request=request,
-        )
+        try:
+            user, temp_password = services.create_user(
+                created_by=request.user, role=data["role"], username=data["username"],
+                first_name=data["first_name"], last_name=data["last_name"], email=data["email"],
+                profile_data=form.profile_data(), request=request,
+                is_superuser=data.get("is_superuser", False),
+            )
+        except services.AccountError as exc:
+            messages.error(request, str(exc))
+            return render(request, "accounts/user_form.html", {
+                "form": form, "title": title, "back_url": back_url, "is_create": True})
         # The temporary password is shown once, on this response only.
         # It is not put in a flash message, because messages are stored in
         # a cookie or the session.
@@ -255,7 +261,12 @@ def user_reset_password(request, pk):
     })
 
 
-@role_required(Role.ADMIN)
+def _accounts_home(user):
+    """Where a coordinator or administrator goes back to after creating accounts."""
+    return reverse_lazy("accounts:user_list") if user.role == Role.ADMIN else reverse_lazy("placements:students")
+
+
+@role_required(Role.ADMIN, Role.COORDINATOR)
 def student_import(request):
     form = StudentImportForm(request.POST or None, request.FILES or None)
     if request.method == "POST" and form.is_valid():
@@ -263,15 +274,17 @@ def student_import(request):
         if result.ok:
             messages.success(request, f"{len(result.created)} students were imported.")
             return render(request, "accounts/user_credentials.html", {
-                "created": result.created, "back_url": reverse_lazy("accounts:user_list"),
+                "created": result.created, "back_url": _accounts_home(request.user),
                 "emails_printed": services.emails_are_only_printed(),
             })
         messages.error(request, "Nothing was imported. Please fix the rows listed below and try again.")
-        return render(request, "accounts/student_import.html", {"form": StudentImportForm(), "errors": result.errors})
-    return render(request, "accounts/student_import.html", {"form": form, "columns": STUDENT_CSV_COLUMNS})
+        return render(request, "accounts/student_import.html", {
+            "form": StudentImportForm(), "errors": result.errors, "back_url": _accounts_home(request.user)})
+    return render(request, "accounts/student_import.html", {
+        "form": form, "columns": STUDENT_CSV_COLUMNS, "back_url": _accounts_home(request.user)})
 
 
-@role_required(Role.ADMIN)
+@role_required(Role.ADMIN, Role.COORDINATOR)
 def student_import_template(request):
     """Download an empty CSV with the right headers and one synthetic example row."""
     response = HttpResponse(content_type="text/csv")
@@ -301,6 +314,15 @@ class IndustrySupervisorListView(RoleRequiredMixin, ListView):
                 | Q(user__email__icontains=q) | Q(organisation__name__icontains=q)
             )
         return qs
+
+
+@role_required(Role.COORDINATOR)
+def coordinator_account_create(request):
+    """The coordinator creates student and supervisor accounts (not coordinators or administrators)."""
+    return _create_account(
+        request, services.CREATABLE_ROLES[Role.COORDINATOR], "Create account",
+        reverse_lazy("placements:students"),
+    )
 
 
 @role_required(Role.COORDINATOR)
