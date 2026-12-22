@@ -4,6 +4,8 @@ User accounts and role-specific profiles.
 - User: Django's AbstractUser plus a `role` and a `must_change_password` flag.
 - StudentProfile: extra details only students have.
 - IndustrySupervisorProfile: links a workplace supervisor to an organisation.
+- Department / Programme: the university's academic structure. A student
+  belongs to one programme, and its name appears on the introduction letter.
 
 Academic supervisors, coordinators and administrators need no extra fields
 beyond those on User, so they have no profile model.
@@ -79,6 +81,36 @@ class User(AbstractUser):
         return self.role == Role.ADMIN
 
 
+class Department(models.Model):
+    """An academic department, e.g. Computer Science. Managed by the administrator."""
+
+    name = models.CharField(max_length=150, unique=True)
+    code = models.CharField(max_length=20, unique=True, help_text="Short code, e.g. COMP.")
+
+    class Meta:
+        ordering = ["name"]
+
+    def __str__(self):
+        return self.name
+
+
+class Programme(models.Model):
+    """A degree or diploma programme offered by a department.
+    Its name is printed on the student's introduction letter."""
+
+    department = models.ForeignKey(Department, on_delete=models.PROTECT, related_name="programmes")
+    name = models.CharField(max_length=150, unique=True, help_text="E.g. BSc Computer Science.")
+    code = models.CharField(max_length=20, unique=True, help_text="Short code, e.g. BSC-CS.")
+    # Programmes are switched off rather than deleted, so old records stay readable.
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["name"]
+
+    def __str__(self):
+        return self.name
+
+
 registration_number_validator = RegexValidator(
     regex=r"^[A-Z0-9][A-Z0-9/\-]{2,29}$",
     message="Use capital letters, digits, '/' or '-' only, e.g. S13/12345/21.",
@@ -90,7 +122,8 @@ class StudentProfile(models.Model):
     registration_number = models.CharField(
         max_length=30, unique=True, validators=[registration_number_validator]
     )
-    programme = models.CharField(max_length=150)
+    # PROTECT: a programme cannot be deleted while students belong to it.
+    programme = models.ForeignKey(Programme, on_delete=models.PROTECT, related_name="students")
     year_of_study = models.PositiveSmallIntegerField(
         validators=[MinValueValidator(1), MaxValueValidator(6)]
     )

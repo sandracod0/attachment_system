@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Departments and programmes{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+  {% include "partials/_page_header.html" with title="Departments and programmes" subtitle="The programme a student belongs to is printed on their introduction letter" icon="bi-diagram-3" %}
+  <div class="d-flex gap-2 mb-3">
+    <a href="{% url 'accounts:department_create' %}" class="btn btn-outline-primary"><i class="bi bi-plus-lg" aria-hidden="true"></i> Add department</a>
+    <a href="{% url 'accounts:programme_create' %}" class="btn btn-primary btn-shine"><i class="bi bi-plus-lg" aria-hidden="true"></i> Add programme</a>
+  </div>
+</div>
+{% for dept in departments %}
+<div class="card mb-3">
+  <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <h2 class="h6 mb-0">{{ dept.name }} <span class="text-muted fw-normal">· {{ dept.code }}</span></h2>
+    <div class="text-nowrap">
+      <a href="{% url 'accounts:department_edit' dept.pk %}" class="btn btn-sm btn-outline-primary" aria-label="Edit {{ dept.name }}"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+      <form method="post" action="{% url 'accounts:academic_delete' 'department' dept.pk %}" class="d-inline" data-confirm="Delete the department {{ dept.name }}?">
+        {% csrf_token %}<button type="submit" class="btn btn-sm btn-outline-danger" aria-label="Delete {{ dept.name }}"><i class="bi bi-trash" aria-hidden="true"></i></button>
+      </form>
+    </div>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-modern align-middle">
+      <thead><tr><th scope="col">Programme</th><th scope="col">Code</th><th scope="col">Students</th><th scope="col">Status</th><th scope="col" class="text-end">Actions</th></tr></thead>
+      <tbody>
+      {% for prog in dept.programmes.all %}
+        <tr>
+          <td class="fw-semibold">{{ prog.name }}</td>
+          <td>{{ prog.code }}</td>
+          <td>{{ prog.student_count }}</td>
+          <td>{% if prog.is_active %}<span class="badge badge-soft badge-soft-success">Active</span>{% else %}<span class="badge badge-soft badge-soft-muted">Switched off</span>{% endif %}</td>
+          <td class="text-end text-nowrap">
+            <a href="{% url 'accounts:programme_edit' prog.pk %}" class="btn btn-sm btn-outline-primary" aria-label="Edit {{ prog.name }}"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+            <form method="post" action="{% url 'accounts:academic_delete' 'programme' prog.pk %}" class="d-inline" data-confirm="Delete the programme {{ prog.name }}?">
+              {% csrf_token %}<button type="submit" class="btn btn-sm btn-outline-danger" aria-label="Delete {{ prog.name }}"><i class="bi bi-trash" aria-hidden="true"></i></button>
+            </form>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5" class="text-muted small">No programmes in this department yet.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% empty %}
+<div class="card"><div class="card-body"><div class="empty-state"><i class="bi bi-diagram-3" aria-hidden="true"></i><p class="mt-2 mb-0">No departments yet. Add a department, then its programmes.</p></div></div></div>
+{% endfor %}
+{% endblock %}

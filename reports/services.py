@@ -26,9 +26,9 @@ def _placements(status=None, organisation=None):
 def students_without_placement(programme="", year=""):
     has_placement = Exists(Placement.objects.filter(application__student=OuterRef("user")))
     qs = (StudentProfile.objects.filter(user__is_active=True).annotate(has_placement=has_placement)
-          .filter(has_placement=False).select_related("user").order_by("registration_number"))
+          .filter(has_placement=False).select_related("user", "programme").order_by("registration_number"))
     if programme:
-        qs = qs.filter(programme__icontains=programme)
+        qs = qs.filter(Q(programme__name__icontains=programme) | Q(programme__code__icontains=programme))
     if year:
         qs = qs.filter(year_of_study=year)
     header = ["Reg. number", "Name", "Email", "Programme", "Year", "Latest application"]

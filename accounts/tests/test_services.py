@@ -7,7 +7,7 @@ from django.urls import reverse
 from accounts import services
 from accounts.models import Role, StudentProfile, User
 from core.models import AuditLog
-from core.tests.utils import make_org, make_user
+from core.tests.utils import make_org, make_programme, make_user
 
 
 class CreateUserTests(TestCase):
@@ -19,7 +19,7 @@ class CreateUserTests(TestCase):
             user, pwd = services.create_user(
                 created_by=self.admin, role=Role.STUDENT, username="s1", first_name="A",
                 last_name="B", email="S1@Example.com",
-                profile_data={"registration_number": "S13/1/22", "programme": "CS",
+                profile_data={"registration_number": "S13/1/22", "programme": make_programme(),
                               "year_of_study": 2, "phone": ""},
             )
         self.assertTrue(user.must_change_password)
@@ -73,6 +73,7 @@ class CreateUserTests(TestCase):
 class StudentImportTests(TestCase):
     def setUp(self):
         self.admin = make_user(Role.ADMIN, username="boss")
+        make_programme()
 
     def row(self, reg, email, **extra):
         data = {"registration_number": reg, "first_name": "F", "last_name": "L", "email": email,

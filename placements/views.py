@@ -145,7 +145,7 @@ class StudentListView(RoleRequiredMixin, ListView):
         state = self.request.GET.get("state", "")
         if q:
             qs = qs.filter(Q(user__first_name__icontains=q) | Q(user__last_name__icontains=q)
-                           | Q(registration_number__icontains=q) | Q(programme__icontains=q))
+                           | Q(registration_number__icontains=q) | Q(programme__name__icontains=q) | Q(programme__code__icontains=q))
         if state == "placed":
             qs = qs.filter(has_placement=True)
         elif state == "unplaced":

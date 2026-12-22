@@ -1,6 +1,6 @@
 """Helpers shared by the test suites."""
 
-from accounts.models import IndustrySupervisorProfile, Role, StudentProfile, User
+from accounts.models import Department, IndustrySupervisorProfile, Programme, Role, StudentProfile, User
 from organisations.models import Organisation
 
 PASSWORD = "Str0ng-Test-Pass!"
@@ -11,6 +11,13 @@ def make_org(name="Test Org Ltd"):
         name=name, address="1 Test Road", county="Nakuru",
         contact_person="Contact Person", email="org@example.com", phone="0711111111",
     )
+
+
+def make_programme(code="CS", name="BSc Computer Science"):
+    """The programme test students belong to (created once, then reused)."""
+    dept, _ = Department.objects.get_or_create(code="COMP", defaults={"name": "Computer Science"})
+    programme, _ = Programme.objects.get_or_create(code=code, defaults={"name": name, "department": dept})
+    return programme
 
 
 def make_user(role, username=None, must_change_password=False, **profile):
@@ -24,7 +31,7 @@ def make_user(role, username=None, must_change_password=False, **profile):
         StudentProfile.objects.create(
             user=user,
             registration_number=profile.get("registration_number", f"S13/{user.pk:05d}/22"),
-            programme="BSc Computer Science", year_of_study=3,
+            programme=make_programme(), year_of_study=3,
         )
     elif role == Role.INDUSTRY_SUPERVISOR:
         IndustrySupervisorProfile.objects.create(

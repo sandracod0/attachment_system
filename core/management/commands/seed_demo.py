@@ -18,7 +18,7 @@ from django.db import transaction
 from django.test.utils import override_settings
 from django.utils import timezone
 
-from accounts.models import IndustrySupervisorProfile, Role, StudentProfile, User
+from accounts.models import Department, IndustrySupervisorProfile, Programme, Role, StudentProfile, User
 from applications import services as app_services
 from applications.models import Application, ApplicationStatus
 from documents.models import Document, DocumentStatus, DocumentType
@@ -59,6 +59,12 @@ INDUSTRY = [
     ("isup.wanjiru", "Grace", "Wanjiru", 0, "ICT Manager"),
     ("isup.otieno", "Peter", "Otieno", 1, "Systems Lead"),
     ("isup.hassan", "Amina", "Hassan", 2, "Head of Informatics"),
+]
+
+# (department code, department name, [(programme code, programme name), ...])
+ACADEMICS = [
+    ("COMP", "Computer Science", [("BSC-CS", "BSc Computer Science"), ("BSC-SE", "BSc Software Engineering")]),
+    ("IT", "Information Technology", [("BSC-IT", "BSc Information Technology")]),
 ]
 
 # (registration number, first, last, programme, year)
@@ -118,12 +124,19 @@ class Command(BaseCommand):
                 user=user, defaults={"organisation": orgs[org_index], "position": position},
             )
 
+        programmes = {}
+        for dept_code, dept_name, progs in ACADEMICS:
+            dept, _ = Department.objects.get_or_create(code=dept_code, defaults={"name": dept_name})
+            for code, name in progs:
+                prog, _ = Programme.objects.get_or_create(name=name, defaults={"code": code, "department": dept})
+                programmes[name] = prog
+
         for i, (reg, first, last, programme, year) in enumerate(STUDENTS, start=1):
             username = reg.lower().replace("/", "-")
             user = self._user(username, first, last, Role.STUDENT)
             StudentProfile.objects.get_or_create(
                 user=user,
-                defaults={"registration_number": reg, "programme": programme,
+                defaults={"registration_number": reg, "programme": programmes[programme],
                           "year_of_study": year, "phone": f"07220000{i:02d}"},
             )
 

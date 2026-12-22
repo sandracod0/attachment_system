@@ -23,6 +23,13 @@ urlpatterns = [
     path("users/import/", views.student_import, name="student_import"),
     path("users/import/template.csv", views.student_import_template, name="student_import_template"),
     # Attachment coordinator
+    # Departments and programmes (system administrator)
+    path("academics/", views.academics, name="academics"),
+    path("academics/departments/new/", views.department_form, name="department_create"),
+    path("academics/departments/<int:pk>/edit/", views.department_form, name="department_edit"),
+    path("academics/programmes/new/", views.programme_form, name="programme_create"),
+    path("academics/programmes/<int:pk>/edit/", views.programme_form, name="programme_edit"),
+    path("academics/<str:kind>/<int:pk>/delete/", views.academic_delete, name="academic_delete"),
     path("industry-supervisors/", views.IndustrySupervisorListView.as_view(), name="industry_supervisor_list"),
     path("industry-supervisors/new/", views.industry_supervisor_create, name="industry_supervisor_create"),
 ]

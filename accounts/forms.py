@@ -8,6 +8,7 @@ import csv
 import io
 
 from django import forms
+from django.db.models import Q
 from django.contrib.auth.forms import (
     AuthenticationForm, PasswordChangeForm, PasswordResetForm, SetPasswordForm,
 )
@@ -16,7 +17,9 @@ from core.forms import BootstrapFormMixin
 from core.phone import KenyanPhoneFormField
 from organisations.models import Organisation
 
-from .models import IndustrySupervisorProfile, Role, StudentProfile, User, registration_number_validator
+from .models import (
+    Department, IndustrySupervisorProfile, Programme, Role, StudentProfile, User, registration_number_validator,
+)
 
 MAX_CSV_SIZE = 1 * 1024 * 1024  # 1 MB is plenty for a few thousand students
 
@@ -79,7 +82,7 @@ class UserCreateForm(BootstrapFormMixin, forms.ModelForm):
         required=False, max_length=30, validators=[registration_number_validator],
         help_text="E.g. S13/12345/21",
     )
-    programme = forms.CharField(required=False, max_length=150)
+    programme = forms.ModelChoiceField(queryset=Programme.objects.filter(is_active=True), required=False)
     year_of_study = forms.IntegerField(required=False, min_value=1, max_value=6)
     # Industry-supervisor-only fields
     organisation = forms.ModelChoiceField(queryset=Organisation.objects.all(), required=False)
@@ -162,6 +165,13 @@ class StudentProfileAdminForm(BootstrapFormMixin, forms.ModelForm):
         model = StudentProfile
         fields = ["registration_number", "programme", "year_of_study", "phone"]
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Offer active programmes, plus the student's current one even if it was switched off.
+        current = self.instance.programme_id if self.instance.pk else None
+        self.fields["programme"].queryset = Programme.objects.filter(
+            Q(is_active=True) | Q(pk=current))
+
     def clean_registration_number(self):
         return self.cleaned_data["registration_number"].strip().upper()
 
@@ -227,9 +237,17 @@ class StudentImportRowForm(forms.Form):
     first_name = forms.CharField(max_length=150)
     last_name = forms.CharField(max_length=150)
     email = forms.EmailField()
-    programme = forms.CharField(max_length=150)
+    programme = forms.CharField(max_length=150, help_text="Programme code or full name, e.g. BSC-CS.")
     year_of_study = forms.IntegerField(min_value=1, max_value=6)
     phone = KenyanPhoneFormField(required=False)
+
+    def clean_programme(self):
+        value = self.cleaned_data["programme"].strip()
+        programme = Programme.objects.filter(is_active=True).filter(
+            Q(code__iexact=value) | Q(name__iexact=value)).first()
+        if programme is None:
+            raise forms.ValidationError(f"No active programme with code or name '{value}'.")
+        return programme
 
     def __init__(self, data, *args, **kwargs):
         # Normalise before validating: trim spaces, upper-case reg numbers.
@@ -237,3 +255,22 @@ class StudentImportRowForm(forms.Form):
         data["registration_number"] = data.get("registration_number", "").upper()
         data["email"] = data.get("email", "").lower()
         super().__init__(data, *args, **kwargs)
+
+
+class DepartmentForm(BootstrapFormMixin, forms.ModelForm):
+    class Meta:
+        model = Department
+        fields = ["name", "code"]
+
+    def clean_code(self):
+        return self.cleaned_data["code"].strip().upper()
+
+
+class ProgrammeForm(BootstrapFormMixin, forms.ModelForm):
+    class Meta:
+        model = Programme
+        fields = ["name", "code", "department", "is_active"]
+        labels = {"is_active": "Active (students can be added to it)"}
+
+    def clean_code(self):
+        return self.cleaned_data["code"].strip().upper()

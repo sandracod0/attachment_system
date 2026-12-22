@@ -10,8 +10,8 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import views as auth_views
 from django.contrib.auth.decorators import login_required
-from django.db.models import Q
-from django.http import HttpResponse
+from django.db.models import Count, Prefetch, ProtectedError, Q
+from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
 from django.views.decorators.http import require_POST
@@ -23,9 +23,11 @@ from core.permissions import RoleRequiredMixin, role_required
 from . import services
 from .forms import (
     STUDENT_CSV_COLUMNS,
+    DepartmentForm,
     IndustryProfileForm,
     LoginForm,
     OwnContactForm,
+    ProgrammeForm,
     StudentImportForm,
     StudentProfileAdminForm,
     StyledPasswordChangeForm,
@@ -34,7 +36,7 @@ from .forms import (
     UserCreateForm,
     UserEditForm,
 )
-from .models import IndustrySupervisorProfile, Role, User
+from .models import Department, IndustrySupervisorProfile, Programme, Role, User
 
 
 # ---------------------------------------------------------------------------
@@ -276,8 +278,9 @@ def student_import_template(request):
     response["Content-Disposition"] = 'attachment; filename="student_import_template.csv"'
     writer = csv.writer(response)
     writer.writerow(STUDENT_CSV_COLUMNS)
+    example = Programme.objects.filter(is_active=True).first()
     writer.writerow(["S13/00001/22", "Jane", "Example", "jane.example@example.com",
-                     "BSc Computer Science", "3", "0712345678"])
+                     example.code if example else "BSC-CS", "3", "0712345678"])
     return response
 
 
@@ -306,3 +309,57 @@ def industry_supervisor_create(request):
         request, [Role.INDUSTRY_SUPERVISOR], "Register industry supervisor",
         reverse_lazy("accounts:industry_supervisor_list"),
     )
+
+
+# ---------------------------------------------------------------------------
+# Departments and programmes (system administrator)
+# ---------------------------------------------------------------------------
+@role_required(Role.ADMIN)
+def academics(request):
+    """One page listing departments and the programmes in each."""
+    departments = (Department.objects.annotate(programme_count=Count("programmes"))
+                   .prefetch_related(Prefetch("programmes", queryset=Programme.objects.annotate(
+                       student_count=Count("students")))))
+    return render(request, "accounts/academics.html", {"departments": departments})
+
+
+def _academic_form(request, *, model, form_class, pk, label):
+    obj = get_object_or_404(model, pk=pk) if pk else None
+    form = form_class(request.POST or None, instance=obj)
+    if request.method == "POST" and form.is_valid():
+        obj = form.save()
+        log_action(request.user, f"{label.upper()}_SAVED", f"{label.title()} {obj.code}: {obj.name}", request)
+        messages.success(request, f"'{obj.name}' was saved.")
+        return redirect("accounts:academics")
+    return render(request, "accounts/academic_form.html", {"form": form, "obj": obj, "label": label})
+
+
+@role_required(Role.ADMIN)
+def department_form(request, pk=None):
+    return _academic_form(request, model=Department, form_class=DepartmentForm, pk=pk, label="department")
+
+
+@role_required(Role.ADMIN)
+def programme_form(request, pk=None):
+    return _academic_form(request, model=Programme, form_class=ProgrammeForm, pk=pk, label="programme")
+
+
+@require_POST
+@role_required(Role.ADMIN)
+def academic_delete(request, kind, pk):
+    """Delete a department or programme. PROTECT foreign keys stop the delete
+    while programmes or students still belong to it."""
+    model = {"department": Department, "programme": Programme}.get(kind)
+    if model is None:
+        raise Http404
+    obj = get_object_or_404(model, pk=pk)
+    try:
+        obj.delete()
+    except ProtectedError:
+        what = "programmes" if kind == "department" else "students"
+        messages.error(request, f"'{obj.name}' still has {what}, so it cannot be deleted."
+                       + (" Switch it off instead." if kind == "programme" else ""))
+    else:
+        log_action(request.user, f"{kind.upper()}_DELETED", f"{kind.title()} {obj.code}: {obj.name}", request)
+        messages.success(request, f"'{obj.name}' was deleted.")
+    return redirect("accounts:academics")
