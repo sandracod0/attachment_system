@@ -24,24 +24,24 @@ AUDIENCES = [
 
 VALUES = [
     {"icon": "workflow", "title": "Simplified attachment processes",
-     "text": "Applications, approvals and placements follow one clear digital workflow."},
+     "text": "Introduction letters, placement verification and supervision follow one clear digital workflow."},
     {"icon": "folder-open", "title": "Centralised documentation",
      "text": "Letters, logbooks and reports live in one secure place, not in scattered files."},
     {"icon": "activity", "title": "Real-time progress tracking",
-     "text": "See every student's application, placement and logbook status as it changes."},
+     "text": "See every student's letter, placement verification and logbook status as it changes."},
     {"icon": "messages-square", "title": "Improved communication",
      "text": "Feedback and notifications reach the right person at the right moment."},
 ]
 
 FEATURES = [
     {"icon": "graduation-cap", "title": "Student management",
-     "points": ["Student profiles and academic information", "Attachment application tracking"]},
-    {"icon": "building-2", "title": "Attachment placement",
-     "points": ["Manage attachment opportunities", "Connect students with host organisations"]},
+     "points": ["Student profiles, programmes and departments", "A clear seven-step attachment journey"]},
+    {"icon": "building-2", "title": "Placement verification",
+     "points": ["Official introduction letters as PDF", "Acceptance letters verified by the university"]},
     {"icon": "user-check", "title": "Supervisor management",
-     "points": ["Assign university supervisors", "Monitor student progress"]},
+     "points": ["Assign university supervisors", "Record supervision visits and monitor progress"]},
     {"icon": "files", "title": "Document management",
-     "points": ["Upload and organise attachment documents", "Manage logbooks and reports"]},
+     "points": ["Letters, progress reports and final reports in one place", "Digital weekly logbooks"]},
     {"icon": "chart-line", "title": "Progress monitoring",
      "points": ["Track attachment progress", "View assessment and completion status"]},
     {"icon": "messages-square", "title": "Communication",
@@ -50,12 +50,12 @@ FEATURES = [
 ]
 
 STEPS = [
-    {"icon": "user-plus", "title": "Student registration",
-     "text": "The attachment office registers students, who sign in and complete their profile."},
-    {"icon": "send", "title": "Attachment application",
-     "text": "Students choose a host organisation, upload letters and submit for review."},
-    {"icon": "handshake", "title": "Placement and supervision",
-     "text": "Approved students are placed and matched with academic and industry supervisors."},
+    {"icon": "file-text", "title": "Introduction letter",
+     "text": "Students sign in and download an official university introduction letter, filled in from their record."},
+    {"icon": "send", "title": "Independent search and acceptance",
+     "text": "Students approach organisations of their choice, then upload the acceptance letter they receive."},
+    {"icon": "handshake", "title": "Verification and supervision",
+     "text": "The university verifies the placement and assigns academic and industry supervisors."},
     {"icon": "award", "title": "Assessment and completion",
      "text": "Weekly logbooks are reviewed, supervisors submit assessments and the attachment is completed."},
 ]
@@ -64,9 +64,9 @@ WHY = [
     {"icon": "file-minus", "title": "Reduced paperwork",
      "text": "Forms, letters and logbooks move online."},
     {"icon": "network", "title": "Better coordination",
-     "text": "Coordinators see every application and placement at a glance."},
+     "text": "Coordinators see every placement waiting for verification at a glance."},
     {"icon": "eye", "title": "Improved transparency",
-     "text": "Students always know where their application stands."},
+     "text": "Students always know which step of their attachment they are on."},
     {"icon": "folder-search", "title": "Easier document access",
      "text": "Authorised users find any document in seconds."},
     {"icon": "gauge", "title": "Efficient monitoring",

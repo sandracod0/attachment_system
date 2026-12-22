@@ -11,8 +11,9 @@
     <label for="state" class="form-label small">Progress</label>
     <select id="state" name="state" class="form-select">
       <option value="">All students</option>
+      <option value="no_letter" {% if request.GET.state == "no_letter" %}selected{% endif %}>No introduction letter yet</option>
       <option value="unplaced" {% if request.GET.state == "unplaced" %}selected{% endif %}>Without a placement</option>
-      <option value="pending" {% if request.GET.state == "pending" %}selected{% endif %}>Application awaiting review</option>
+      <option value="pending" {% if request.GET.state == "pending" %}selected{% endif %}>Placement awaiting verification</option>
       <option value="placed" {% if request.GET.state == "placed" %}selected{% endif %}>Placed</option>
     </select>
   </div>
@@ -29,8 +30,9 @@
         <td class="small">{{ s.programme }}, year {{ s.year_of_study }}</td>
         <td>
           {% if s.has_placement %}<span class="badge badge-soft badge-soft-success">Placed</span>
-          {% elif s.has_pending %}<span class="badge badge-soft badge-soft-info">Awaiting review</span>
-          {% else %}<span class="badge badge-soft badge-soft-warning">No placement</span>{% endif %}
+          {% elif s.has_pending %}<span class="badge badge-soft badge-soft-info">Awaiting verification</span>
+          {% elif s.has_letter %}<span class="badge badge-soft badge-soft-warning">Awaiting placement</span>
+          {% else %}<span class="badge badge-soft badge-soft-muted">No letter yet</span>{% endif %}
         </td>
       </tr>
     {% empty %}

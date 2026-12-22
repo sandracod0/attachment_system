@@ -31,8 +31,8 @@
     <tbody>
     {% for p in object_list %}
       <tr>
-        <td><div class="fw-semibold">{{ p.application.student.get_full_name }}</div><div class="small text-muted">{{ p.application.student.student_profile.registration_number }}</div></td>
-        <td>{{ p.application.organisation.name }}</td>
+        <td><div class="fw-semibold">{{ p.submission.student.get_full_name }}</div><div class="small text-muted">{{ p.submission.student.student_profile.registration_number }}</div></td>
+        <td>{{ p.submission.organisation_name }}</td>
         <td class="small">{{ p.start_date|date:"j M Y" }} – {{ p.end_date|date:"j M Y" }}</td>
         <td>{% status_badge p %}</td>
         <td>{% if p.is_allocated %}<span class="badge badge-soft badge-soft-success"><i class="bi bi-check-lg" aria-hidden="true"></i> Allocated</span>{% else %}<span class="badge badge-soft badge-soft-warning">Not allocated</span>{% endif %}</td>

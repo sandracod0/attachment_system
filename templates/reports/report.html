@@ -16,6 +16,14 @@
   <div class="col-md-5"><label for="programme" class="form-label small">Programme contains</label>
     <input id="programme" name="programme" value="{{ request.GET.programme }}" class="form-control" placeholder="e.g. Computer Science"></div>
   {% endif %}
+  {% if "supervisor_role" in meta.filters %}
+  <div class="col-md-4"><label for="supervisor_role" class="form-label small">Supervisors</label>
+    <select id="supervisor_role" name="supervisor_role" class="form-select">
+      <option value="">Academic and industry</option>
+      <option value="academic_supervisor" {% if request.GET.supervisor_role == "academic_supervisor" %}selected{% endif %}>Academic only</option>
+      <option value="industry_supervisor" {% if request.GET.supervisor_role == "industry_supervisor" %}selected{% endif %}>Industry only</option>
+    </select></div>
+  {% endif %}
   {% if "year" in meta.filters %}
   <div class="col-md-3"><label for="year" class="form-label small">Year of study</label>
     <select id="year" name="year" class="form-select"><option value="">Any</option>

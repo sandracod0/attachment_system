@@ -3,7 +3,7 @@
 {% block content %}
 <div class="row justify-content-center">
   <div class="col-lg-9 col-xl-8">
-    {% include "partials/_page_header.html" with title=assessment.get_assessor_type_display|add:" assessment" subtitle=placement.student.get_full_name|add:" · "|add:placement.organisation.name icon="bi-clipboard-data" %}
+    {% include "partials/_page_header.html" with title=assessment.get_assessor_type_display|add:" assessment" subtitle=placement.student.get_full_name|add:" · "|add:placement.organisation_name icon="bi-clipboard-data" %}
     <div class="alert alert-info small d-flex gap-2"><i class="bi bi-info-circle" aria-hidden="true"></i>
       <div>You can save a draft and come back later. Once you <strong>submit</strong>, the assessment is locked and cannot be changed.</div></div>
     <div class="card"><div class="card-body p-4">

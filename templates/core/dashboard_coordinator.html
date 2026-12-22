@@ -2,12 +2,18 @@
 {% load core_tags %}
 {% block title %}Coordinator dashboard{% endblock %}
 {% block content %}
-{% include "partials/_hero.html" with hero_text="Oversee applications, placements, supervisors and reports." %}
+{% include "partials/_hero.html" with hero_text="Verify placements first, then manage supervisors, logbooks, assessments and reports." %}
+<div class="d-flex flex-wrap gap-2 mb-4" data-reveal>
+  <a href="{% url 'submissions:review_list' %}" class="btn btn-primary btn-shine"><i class="bi bi-patch-check" aria-hidden="true"></i> Verify placements</a>
+  <a href="{% url 'documents:letter_list' %}" class="btn btn-outline-primary"><i class="bi bi-envelope-paper" aria-hidden="true"></i> Introduction letters</a>
+  <a href="{% url 'notifications:announce' %}" class="btn btn-outline-primary"><i class="bi bi-megaphone" aria-hidden="true"></i> Send announcement</a>
+  <a href="{% url 'reports:report' 'supervisor-activity' %}" class="btn btn-outline-primary"><i class="bi bi-clipboard2-pulse" aria-hidden="true"></i> Supervisor activity</a>
+</div>
 <div class="row g-3 mb-4" data-reveal>
-  {% include "partials/_stat_card.html" with value=stats.pending_applications label="Applications to review" icon="bi-inboxes" tone="tangerine" %}
+  {% include "partials/_stat_card.html" with value=stats.awaiting_verification label="Placements to verify" icon="bi-patch-check" tone="tangerine" %}
   {% include "partials/_stat_card.html" with value=stats.unallocated label="Placements without supervisors" icon="bi-person-exclamation" tone="ink" %}
-  {% include "partials/_stat_card.html" with value=stats.students_without_placement label="Students without placement" icon="bi-mortarboard" tone="mint" %}
-  {% include "partials/_stat_card.html" with value=stats.pending_documents label="Documents to verify" icon="bi-file-earmark-check" tone="emerald" %}
+  {% include "partials/_stat_card.html" with value=stats.students_without_placement label="Students without a placement" icon="bi-mortarboard" tone="mint" %}
+  {% include "partials/_stat_card.html" with value=stats.active_placements label="Active attachments" icon="bi-briefcase" tone="emerald" %}
 </div>
 {% if stats.overdue_logbooks %}
 <div class="alert alert-warning d-flex flex-wrap gap-2 align-items-center" role="alert" data-reveal>
@@ -16,26 +22,27 @@
   <a href="{% url 'reports:report' 'logbook-status' %}?overdue_only=1" class="btn btn-sm btn-accent">See who</a>
 </div>
 {% endif %}
-<div class="row g-4" data-reveal>
+<div class="row g-4 mb-4" data-reveal>
   <div class="col-lg-8">
     <div class="card h-100">
       <div class="card-header d-flex justify-content-between align-items-center">
-        <span><i class="bi bi-hourglass-split" aria-hidden="true"></i> Waiting longest for review</span>
-        <a href="{% url 'applications:review_list' %}?status=submitted" class="small">All submitted</a>
+        <span><i class="bi bi-hourglass-split" aria-hidden="true"></i> Placement verification queue</span>
+        <a href="{% url 'submissions:review_list' %}" class="small">Open verification dashboard</a>
       </div>
       <div class="table-responsive">
         <table class="table table-modern align-middle">
-          <thead><tr><th scope="col">Student</th><th scope="col">Organisation</th><th scope="col">Submitted</th><th scope="col"><span class="visually-hidden">Review</span></th></tr></thead>
+          <thead><tr><th scope="col">Student</th><th scope="col">Organisation</th><th scope="col">Status</th><th scope="col">Waiting</th><th scope="col"><span class="visually-hidden">Verify</span></th></tr></thead>
           <tbody>
-          {% for app in recent %}
+          {% for sub in recent %}
             <tr>
-              <td><div class="fw-semibold">{{ app.student.get_full_name }}</div><div class="small text-muted">{{ app.student.student_profile.registration_number }}</div></td>
-              <td>{{ app.organisation.name }}</td>
-              <td class="small">{{ app.submitted_at|timesince }} ago</td>
-              <td class="text-end"><a href="{% url 'applications:review' app.pk %}" class="btn btn-sm btn-accent">Review</a></td>
+              <td><div class="fw-semibold">{{ sub.student.get_full_name }}</div><div class="small text-muted">{{ sub.student.student_profile.registration_number }}</div></td>
+              <td>{{ sub.organisation_name }}<div class="small text-muted">{{ sub.department }}</div></td>
+              <td>{% status_badge sub %}</td>
+              <td class="small">{{ sub.submitted_at|timesince }}</td>
+              <td class="text-end"><a href="{% url 'submissions:review' sub.pk %}" class="btn btn-sm btn-accent">Verify</a></td>
             </tr>
           {% empty %}
-            <tr><td colspan="4"><div class="empty-state"><i class="bi bi-check2-circle" aria-hidden="true"></i><p class="mt-2 mb-0">No applications are waiting. Well done!</p></div></td></tr>
+            <tr><td colspan="5"><div class="empty-state"><i class="bi bi-check2-circle" aria-hidden="true"></i><p class="mt-2 mb-0">No placements are waiting for verification.</p></div></td></tr>
           {% endfor %}
           </tbody>
         </table>
@@ -44,17 +51,45 @@
   </div>
   <div class="col-lg-4">
     <div class="card h-100">
-      <div class="card-header"><i class="bi bi-bar-chart" aria-hidden="true"></i> Applications by status</div>
+      <div class="card-header"><i class="bi bi-bar-chart" aria-hidden="true"></i> Placement submissions</div>
       <ul class="list-group list-group-flush">
         {% for label, value, n in status_counts %}
           <li class="list-group-item d-flex justify-content-between align-items-center">
-            <a href="{% url 'applications:review_list' %}?status={{ value }}" class="text-body">{{ label }}</a>
+            <a href="{% url 'submissions:review_list' %}?status={{ value }}" class="text-body">{{ label }}</a>
             <span class="badge badge-soft badge-soft-success">{{ n }}</span>
           </li>
         {% endfor %}
-        <li class="list-group-item d-flex justify-content-between"><span>Active placements</span><span class="badge badge-soft badge-soft-info">{{ stats.active_placements }}</span></li>
-        <li class="list-group-item d-flex justify-content-between"><span>Organisations</span><span class="badge badge-soft badge-soft-muted">{{ stats.organisations }}</span></li>
-        <li class="list-group-item d-flex justify-content-between"><a href="{% url 'reports:report' 'logbook-status' %}?overdue_only=1" class="text-body">Placements with overdue logbooks</a><span class="badge badge-soft badge-soft-danger">{{ stats.overdue_logbooks }}</span></li>
+      </ul>
+    </div>
+  </div>
+</div>
+<div class="row g-4" data-reveal>
+  <div class="col-md-6 col-lg-4">
+    <div class="card h-100">
+      <div class="card-header"><i class="bi bi-envelope-paper" aria-hidden="true"></i> Introduction letters</div>
+      <ul class="list-group list-group-flush">
+        <li class="list-group-item d-flex justify-content-between"><a href="{% url 'documents:letter_list' %}" class="text-body">Letters issued</a><span class="badge badge-soft badge-soft-info">{{ stats.letters_issued }}</span></li>
+        <li class="list-group-item d-flex justify-content-between"><a href="{% url 'placements:students' %}?state=no_letter" class="text-body">Students without a letter</a><span class="badge badge-soft badge-soft-warning">{{ stats.students_without_letter }}</span></li>
+      </ul>
+    </div>
+  </div>
+  <div class="col-md-6 col-lg-4">
+    <div class="card h-100">
+      <div class="card-header"><i class="bi bi-briefcase" aria-hidden="true"></i> Attachments</div>
+      <ul class="list-group list-group-flush">
+        <li class="list-group-item d-flex justify-content-between"><a href="{% url 'placements:list' %}?status=active" class="text-body">Active</a><span class="badge badge-soft badge-soft-success">{{ stats.active_placements }}</span></li>
+        <li class="list-group-item d-flex justify-content-between"><a href="{% url 'placements:list' %}?status=completed" class="text-body">Completed</a><span class="badge badge-soft badge-soft-info">{{ stats.completed_placements }}</span></li>
+        <li class="list-group-item d-flex justify-content-between"><a href="{% url 'placements:list' %}?allocation=no" class="text-body">Without supervisors</a><span class="badge badge-soft badge-soft-danger">{{ stats.unallocated }}</span></li>
+      </ul>
+    </div>
+  </div>
+  <div class="col-md-12 col-lg-4">
+    <div class="card h-100">
+      <div class="card-header"><i class="bi bi-file-earmark-check" aria-hidden="true"></i> Student submissions</div>
+      <ul class="list-group list-group-flush">
+        <li class="list-group-item d-flex justify-content-between"><a href="{% url 'documents:review_list' %}" class="text-body">Reports and documents to verify</a><span class="badge badge-soft badge-soft-warning">{{ stats.pending_documents }}</span></li>
+        <li class="list-group-item d-flex justify-content-between"><a href="{% url 'submissions:review_list' %}?status=resubmission_required" class="text-body">Waiting for student corrections</a><span class="badge badge-soft badge-soft-muted">{{ stats.resubmission_required }}</span></li>
+        <li class="list-group-item d-flex justify-content-between"><a href="{% url 'reports:report' 'logbook-status' %}?overdue_only=1" class="text-body">Overdue logbooks</a><span class="badge badge-soft badge-soft-danger">{{ stats.overdue_logbooks }}</span></li>
       </ul>
     </div>
   </div>

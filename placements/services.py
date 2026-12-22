@@ -23,9 +23,9 @@ def placements_visible_to(user):
     - coordinator: all
     - administrator: none
     """
-    qs = Placement.objects.select_related("application__student__student_profile", "application__organisation")
+    qs = Placement.objects.select_related("submission__student__student_profile", "submission__organisation")
     if user.role == Role.STUDENT:
-        return qs.filter(application__student=user)
+        return qs.filter(submission__student=user)
     if user.role == Role.ACADEMIC_SUPERVISOR:
         return qs.filter(allocations__academic_supervisor=user, allocations__is_active=True).distinct()
     if user.role == Role.INDUSTRY_SUPERVISOR:
@@ -50,7 +50,7 @@ def allocate_supervisors(placement, *, academic_supervisor, industry_supervisor=
         if industry_supervisor.role != Role.INDUSTRY_SUPERVISOR or not industry_supervisor.is_active:
             raise PlacementError("Choose an active industry supervisor.")
         profile = getattr(industry_supervisor, "industry_profile", None)
-        if profile is None or profile.organisation_id != placement.application.organisation_id:
+        if profile is None or profile.organisation_id != placement.submission.organisation_id:
             raise PlacementError("The industry supervisor must work at the placement's organisation.")
 
     current = placement.allocations.filter(is_active=True).first()
@@ -90,3 +90,24 @@ def update_placement(form, *, by, request=None):
         notify(placement.student, "Your attachment placement has been marked as completed.",
                reverse("placements:detail", args=[placement.pk]))
     return placement
+
+
+@transaction.atomic
+def record_supervision(placement, *, supervisor, form, request=None):
+    """Save a supervision activity. Only the placement's CURRENT supervisors may record one."""
+    if not is_active_supervisor(supervisor, placement):
+        raise PlacementError("Only this placement's current supervisors can record supervision activities.")
+    activity = form.save(commit=False)
+    activity.placement = placement
+    activity.supervisor = supervisor
+    activity.save()
+    log_action(supervisor, "SUPERVISION_RECORDED",
+               f"{activity.get_kind_display()} on {activity.activity_date} for placement #{placement.pk}", request)
+    notify(placement.student, f"{supervisor} recorded a {activity.get_kind_display().lower()} on "
+                              f"{activity.activity_date:%d %b %Y}.", reverse("placements:detail", args=[placement.pk]))
+    return activity
+
+
+def is_active_supervisor(user, placement):
+    field = {Role.ACADEMIC_SUPERVISOR: "academic_supervisor", Role.INDUSTRY_SUPERVISOR: "industry_supervisor"}.get(user.role)
+    return bool(field) and placement.allocations.filter(is_active=True, **{field: user}).exists()

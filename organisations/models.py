@@ -1,4 +1,11 @@
-"""Organisations (companies, NGOs, government bodies) that host students."""
+"""
+The university's internal records of host organisations.
+
+Students do NOT choose from this list: they find placements themselves and
+type the organisation's details on their placement submission. When the
+coordinator approves a submission, it is linked to the matching record here
+(one is created if needed). Industry supervisors and reports use these records.
+"""
 
 from django.db import models
 
@@ -10,10 +17,11 @@ from core.models import TimeStampedModel
 class Organisation(TimeStampedModel):
     name = models.CharField(max_length=200, unique=True)
     address = models.CharField(max_length=255)
-    county = models.CharField(max_length=40, choices=COUNTY_CHOICES)
-    contact_person = models.CharField(max_length=120)
-    email = models.EmailField()
-    phone = KenyanPhoneField()
+    # Filled in later by the coordinator if the student's submission did not include them.
+    county = models.CharField(max_length=40, choices=COUNTY_CHOICES, blank=True)
+    contact_person = models.CharField(max_length=120, blank=True)
+    email = models.EmailField(blank=True)
+    phone = KenyanPhoneField(blank=True)
 
     class Meta:
         ordering = ["name"]

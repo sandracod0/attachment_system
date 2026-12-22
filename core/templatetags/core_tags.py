@@ -30,6 +30,8 @@ STATUS_BADGES = {
     "submitted": "badge-soft-info",
     "pending": "badge-soft-warning",
     "returned": "badge-soft-warning",
+    "under_verification": "badge-soft-info",
+    "resubmission_required": "badge-soft-warning",
     "approved": "badge-soft-success",
     "verified": "badge-soft-success",
     "active": "badge-soft-success",
@@ -40,7 +42,7 @@ STATUS_BADGES = {
 
 @register.inclusion_tag("partials/_status_badge.html")
 def status_badge(obj, field="status"):
-    """{% status_badge application %} -> a coloured pill showing the status label."""
+    """{% status_badge submission %} -> a coloured pill showing the status label."""
     value = getattr(obj, field)
     label = getattr(obj, f"get_{field}_display")()
     return {"css": STATUS_BADGES.get(value, "badge-soft-muted"), "label": label}

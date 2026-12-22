@@ -6,7 +6,7 @@ For screen readers the whole preview is one image with a description; the
 detailed labels inside are hidden from them (aria-hidden) to avoid noise.
 {% endcomment %}
 <div class="lp-mock-wrap lp-reveal" style="--d: 2" role="img"
-     aria-label="Preview of the DAMS student dashboard: application approved, placement in week 6 of 12, feedback from the academic supervisor, verified documents and upcoming attachment activities.">
+     aria-label="Preview of the DAMS student dashboard: placement verified, attachment in week 6 of 12, feedback from the academic supervisor, verified documents and upcoming attachment activities.">
   <div aria-hidden="true">
     <div class="lp-mock">
       <div class="lp-mock-bar">
@@ -40,9 +40,9 @@ detailed labels inside are hidden from them (aria-hidden) to avoid noise.
           </div>
 
           <div class="lp-mock-grid">
-            {# Application status #}
+            {# Placement verification status #}
             <div class="lp-mcard">
-              <div class="lp-mcard-h"><span>Application status</span><span class="lp-tag lp-tag-success">Approved</span></div>
+              <div class="lp-mcard-h"><span>Placement verification</span><span class="lp-tag lp-tag-success">Approved</span></div>
               <ol class="lp-mini-steps">
                 <li class="is-done"><span>{% icon "check" 10 %}</span>Submitted</li>
                 <li class="is-done"><span>{% icon "check" 10 %}</span>Reviewed</li>

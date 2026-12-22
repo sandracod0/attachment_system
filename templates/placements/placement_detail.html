@@ -2,7 +2,7 @@
 {% load core_tags %}
 {% block title %}Placement{% endblock %}
 {% block content %}
-{% include "partials/_page_header.html" with title=placement.student.get_full_name subtitle=placement.organisation.name icon="bi-geo-alt" %}
+{% include "partials/_page_header.html" with title=placement.student.get_full_name subtitle=placement.organisation_name icon="bi-geo-alt" %}
 <div class="row g-4" data-reveal>
   <div class="col-lg-5">
     <div class="card spotlight-card mb-4">
@@ -10,8 +10,12 @@
       <div class="card-body">
         <dl class="row small mb-0">
           <dt class="col-5">Student</dt><dd class="col-7">{{ placement.student.get_full_name }}<br><span class="text-muted">{{ placement.student.student_profile.registration_number }}</span></dd>
-          <dt class="col-5">Organisation</dt><dd class="col-7">{{ placement.organisation.name }}<br><span class="text-muted">{{ placement.organisation.address }}, {{ placement.organisation.county }}</span></dd>
-          <dt class="col-5">Contact</dt><dd class="col-7">{{ placement.organisation.contact_person }} · {{ placement.organisation.phone }}</dd>
+          {% with sub=placement.submission %}
+          <dt class="col-5">Organisation</dt><dd class="col-7">{{ sub.organisation_name }}<br><span class="text-muted">{{ sub.organisation_address }}</span></dd>
+          {% if sub.organisation_email or sub.organisation_phone %}<dt class="col-5">Contact</dt><dd class="col-7 text-break">{{ sub.organisation_email }}{% if sub.organisation_email and sub.organisation_phone %} · {% endif %}{{ sub.organisation_phone }}</dd>{% endif %}
+          <dt class="col-5">Department</dt><dd class="col-7">{{ sub.department }}</dd>
+          {% if sub.position %}<dt class="col-5">Position</dt><dd class="col-7">{{ sub.position }}</dd>{% endif %}
+          {% endwith %}
           <dt class="col-5">Dates</dt><dd class="col-7">{{ placement.start_date|date:"j M Y" }} – {{ placement.end_date|date:"j M Y" }} ({{ placement.duration_weeks }} weeks)</dd>
           <dt class="col-5">Confirmed</dt><dd class="col-7">{{ placement.confirmed_at|date:"j M Y" }}{% if placement.confirmed_by %} by {{ placement.confirmed_by }}{% endif %}</dd>
         </dl>
@@ -85,8 +89,40 @@
       {% url 'documents:upload_placement' placement.pk as upload_url %}
       {% include "partials/_documents.html" with documents=documents upload_form=upload_form upload_url=upload_url can_delete=True %}
     {% else %}
-      {% include "partials/_documents.html" with documents=documents review=user.is_coordinator %}
+      {% include "partials/_documents.html" with documents=documents review=can_review_documents %}
     {% endif %}
+
+    <div class="card mt-4">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-clipboard2-pulse" aria-hidden="true"></i> Supervision activities</span>
+        <span class="badge badge-soft badge-soft-muted">{{ activities|length }}</span>
+      </div>
+      <ul class="list-group list-group-flush">
+        {% for a in activities %}
+        <li class="list-group-item">
+          <div class="d-flex flex-wrap justify-content-between gap-2">
+            <span class="fw-semibold">{{ a.get_kind_display }}</span>
+            <span class="small text-muted">{{ a.activity_date|date:"j M Y" }} · {{ a.supervisor.get_full_name }}</span>
+          </div>
+          <div class="small mt-1">{{ a.notes|linebreaksbr }}</div>
+        </li>
+        {% empty %}
+        <li class="list-group-item small text-muted">No supervision activities recorded yet.</li>
+        {% endfor %}
+      </ul>
+      {% if supervision_form %}
+      <div class="card-body border-top">
+        <form method="post" action="{% url 'placements:supervision_add' placement.pk %}" novalidate>{% csrf_token %}
+          <div class="row g-2">
+            <div class="col-md-6">{% include "partials/_field.html" with field=supervision_form.activity_date %}</div>
+            <div class="col-md-6">{% include "partials/_field.html" with field=supervision_form.kind %}</div>
+          </div>
+          {% include "partials/_field.html" with field=supervision_form.notes %}
+          <button class="btn btn-primary btn-sm btn-shine" type="submit"><i class="bi bi-plus-lg" aria-hidden="true"></i> Record activity</button>
+        </form>
+      </div>
+      {% endif %}
+    </div>
 
     {% if history %}
     <div class="card mt-4">

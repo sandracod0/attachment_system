@@ -6,10 +6,10 @@ Text comes from landing/content.py. Styles: static/css/landing.css.
 {% endcomment %}
 {% load static core_tags %}
 {% block title %}{{ SITE_FULL_NAME }}{% endblock %}
-{% block meta_description %}{{ SITE_NAME }} brings students, university supervisors and host organisations together to manage industrial attachment: applications, placements, logbooks, documents and assessment.{% endblock %}
+{% block meta_description %}{{ SITE_NAME }} brings students, university supervisors and host organisations together to manage industrial attachment: introduction letters, placement verification, logbooks, documents and assessment.{% endblock %}
 {% block meta_robots %}index, follow{% endblock %}
 {% block seo %}
-  {% include "partials/_seo.html" with og_title="DAMS: Smarter Attachment Management. Better Career Experiences." og_description="One platform for university industrial attachment: applications, placements, weekly logbooks, documents and assessment." %}
+  {% include "partials/_seo.html" with og_title="DAMS: Smarter Attachment Management. Better Career Experiences." og_description="One platform for university industrial attachment: introduction letters, placement verification, weekly logbooks, documents and assessment." %}
   {# Structured data (schema.org JSON-LD) built in landing/views.py from fixed text, not user input. #}
   <script type="application/ld+json">{{ structured_data }}</script>
 {% endblock %}

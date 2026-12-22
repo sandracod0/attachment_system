@@ -1,8 +1,12 @@
 # DAMS: Digital Attachment Management System
 
 A role-based Django web application for managing university students' industrial
-attachment: applications, placements, supervisor allocation, documents, weekly
-logbooks, feedback, assessment, notifications and reports.
+attachment: official introduction letters, verification of placement acceptance
+letters, supervisor allocation, documents, weekly logbooks, supervision records,
+feedback, assessment, notifications and reports.
+
+Students find their own placements. DAMS does **not** list organisations, take
+applications to organisations or match students with them.
 
 > COMP 493 Systems Project. All demo data is **synthetic**: there are no real student records.
 
@@ -13,6 +17,7 @@ logbooks, feedback, assessment, notifications and reports.
 | 1 | Project setup, accounts and roles, security, organisations, user management, CSV import, audit log, UI theme | ✅ Done |
 | 2 | Applications, documents, placements, supervisor allocation, notifications | ✅ Done |
 | 3 | Logbooks, feedback, assessments, reports, system settings, final seed data | ✅ Done |
+| Revised workflow | Departments and programmes, introduction letter PDF, placement submissions and verification, 7-step student journey, supervision log, announcements, supervisor activity report | ✅ Done |
 
 ## Technology
 
@@ -29,14 +34,14 @@ attachment_system/
 │                    dashboards, seed_demo command, template tags
 ├── accounts/        custom User + profiles, login, password change,
 │                    user management, CSV import (services.py holds the rules)
-├── organisations/   host organisations (coordinator)
-├── applications/    Application model + workflow (draft → submitted → approved/returned/rejected)
+├── organisations/   internal host organisation records (created when a placement is approved)
+├── applications/    PlacementSubmission + verification workflow (the app keeps its old folder name)
 ├── placements/      Placement, SupervisorAllocation (with history), coordinator's student list
-├── documents/       Document uploads, protected downloads, coordinator verification
+├── documents/       IntroductionLetter + PDF (letters.py), Document uploads, protected downloads
 ├── notifications/   Notification model, notify() (in-app + email), navbar unread count
 ├── logbooks/        Weekly LogbookEntry + Feedback, review queue, overdue-week rules
 ├── assessments/     Criteria (admin), one Assessment per assessor, computed totals, locking
-├── reports/         Five filtered reports with CSV export (no models)
+├── reports/         Six filtered reports with CSV export (no models)
 ├── landing/         Public landing page at "/" (no models): view + content.py (all page text)
 ├── tools/           build_icon_sprite.py: rebuilds static/img/icons.svg (Lucide icons)
 ├── templates/       base.html, partials/, 403/404/500 pages, one folder per app
@@ -97,7 +102,7 @@ Then set `DB_ENGINE=mysql`, `DB_PASSWORD=...` and `DB_HOST=localhost` in `.env`.
 ```powershell
 python manage.py migrate
 python manage.py createsuperuser     # becomes a "System administrator"
-python manage.py seed_demo           # optional: synthetic users and organisations
+python manage.py seed_demo           # optional: synthetic users, programmes, letters and placements
 ```
 
 ### 6. Run the server
@@ -116,17 +121,19 @@ Password for all of them: `DemoPass#2026`
 | Attachment coordinator | `coordinator` |
 | Academic supervisor | `dr.kamau`, `dr.achieng` |
 | Industry supervisor | `isup.wanjiru`, `isup.otieno`, `isup.hassan` |
-| Student | `s13-10001-22` … `s13-10006-21` |
+| Student | `s13-10001-22` … `s13-10008-22` (Lucy and Samuel start with `s11-`) |
 
 ### What the demo data contains
 | Student | Situation |
 |---|---|
-| Brian Kiptoo (`s13-10001-22`) | Placement running with both supervisors. Logbook: week 1 approved, week 2 submitted, week 3 **returned** (overdue), week 4 draft. Industry assessment submitted, academic one in progress |
-| Faith Njeri (`s13-10002-22`) | Approved, **no supervisors yet** (try allocating as coordinator) |
-| Kevin Omondi (`s13-10003-22`) | Submitted, **waiting for review** (try approving as coordinator) |
-| Lucy Chebet (`s11-10004-22`) | Returned for changes (try editing and resubmitting) |
-| Samuel Mwangi (`s11-10005-22`) | Draft |
-| Diana Wairimu (`s13-10006-21`) | Rejected, so she has no placement |
+| Brian Kiptoo (`s13-10001-22`) | **Approved**, attachment running with both supervisors. Logbook: week 1 approved, week 2 submitted, week 3 **returned** (overdue), week 4 draft. A progress report waiting for review, one supervision visit. Industry assessment submitted, academic one in progress |
+| Faith Njeri (`s13-10002-22`) | **Approved**, no supervisors yet (try assigning them as coordinator) |
+| Kevin Omondi (`s13-10003-22`) | **Placement letter submitted**, waiting for verification (try approving as coordinator) |
+| Lucy Chebet (`s11-10004-22`) | **Under verification** |
+| Samuel Mwangi (`s11-10005-22`) | **Resubmission required** (try correcting and resubmitting) |
+| Diana Wairimu (`s13-10006-21`) | **Rejected**, so she can submit another placement |
+| Esther Atieno (`s13-10007-22`) | **Not yet applied for placement**: no introduction letter yet (try generating one) |
+| Moses Kibet (`s13-10008-22`) | **Awaiting placement**: has a letter, still looking for an organisation |
 
 ## How the system works (diagrams)
 See [`docs/DAMS_How_The_System_Works.pdf`](docs/DAMS_How_The_System_Works.pdf): 18 pages of flow diagrams with plain-English explanations of every process, from account creation to assessment.
@@ -158,12 +165,30 @@ python manage.py test
 - Production settings from `.env`: `DEBUG=False`, `ALLOWED_HOSTS`, and `SECURE_SSL=True` for HTTPS-only,
   secure cookies and HSTS.
 
-## Workflow and file-upload rules (Increment 2)
-- **Applications:** draft → submitted → approved / returned / rejected. A student may have several applications
-  under review (or approved) at the same time. A returned application can be edited
-  and resubmitted; approved and rejected are final. The allowed moves are listed once, in
-  `applications/services.py` (`ALLOWED_TRANSITIONS`). Approving creates the placement in the **same
-  database transaction**.
+## The attachment workflow
+1. **Account:** the administrator creates student accounts (one at a time or by CSV import). There is no
+   public sign-up. Each student belongs to a **programme**, and each programme to a **department**.
+2. **Introduction letter:** the student generates an official letter as a PDF (`documents/letters.py`). It is
+   filled in from the student's record, has a unique reference number (e.g. `DAMS/IL/2026/00042`), an expiry
+   date and a signature block. University details and the signatory are set in **System settings**. The
+   coordinator can issue a letter for a student and revoke one with a reason.
+3. **Independent search:** the student approaches organisations of their choice. DAMS has no organisation list.
+4. **Placement submission:** the student types the organisation's details and uploads the acceptance letter.
+   An introduction letter is required first, and a student has one open submission at a time.
+5. **Verification:** submitted → under verification → approved / rejected / resubmission required. After
+   "resubmission required" the student corrects the details or uploads a corrected letter. Rejected and
+   approved are final. The allowed moves are listed once, in `applications/services.py`
+   (`ALLOWED_TRANSITIONS`). Approving creates the placement and the internal organisation record in the
+   **same database transaction**.
+6. **Attachment:** the coordinator assigns supervisors. Students write logbooks and upload progress reports
+   and the final report. Supervisors review them, record supervision activities and submit assessments.
+7. **Completion:** the coordinator marks the placement completed.
+
+The student's dashboard shows these as a 7-step journey (`core/journey.py`). It is worked out from the
+records, so it never disagrees with them. The same records give the seven placement statuses, from
+"Not yet applied for placement" to "Resubmission required" (`applications.services.attachment_status`).
+
+## File-upload and access rules
 - **Documents:** only PDF, JPG, PNG and DOCX, up to 5 MB. The extension, the browser's content type and the
   file's first bytes (its "magic number") must all agree (`core/validators.py`). Files are saved with random
   names in `media/`, which has **no public URL**. Downloads go through a view that checks permissions.
@@ -171,7 +196,7 @@ python manage.py test
   access. Students see their own records, supervisors see only placements they are *currently* allocated to,
   and coordinators see everything. Anything else returns 404.
 - **Notifications:** `notify()` stores an in-app message and sends an email (printed in the terminal by
-  default) on application status changes, document verification and supervisor allocation.
+  default) on letters, every placement decision, document verification, supervisor allocation and announcements.
 
 ## Logbooks, assessments and reports (Increment 3)
 - **Logbook:** draft → submitted → approved / returned. Returned entries can be fixed and resubmitted;
@@ -188,10 +213,12 @@ python manage.py test
   replace them with the department's official criteria. A criterion that has been used cannot change its
   maximum or assessor type (old totals would become wrong); deactivate it instead.
 - **Reports** (coordinator and administrator): students without a placement, placements without a supervisor,
-  logbook status, assessments completed or missing, and application status counts. Each has filters and
+  logbook status, assessments completed or missing, supervisor activity, and placement verification status by
+  programme. Each has filters and
   **Export CSV**. Exported cells starting with `= + - @` are prefixed with `'` so Excel cannot run them as
   formulas (CSV injection).
-- **System settings** (administrator): academic year, logbook grace days, and whether applications are open.
+- **System settings** (administrator): academic year, logbook grace days, whether placement submissions are open,
+  and the university details and signatory printed on introduction letters.
 
 ## Deploying (summary)
 Set `DEBUG=False`, a strong `SECRET_KEY`, `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`

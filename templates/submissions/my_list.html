@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% load core_tags %}
+{% block title %}My placement submissions{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+  {% include "partials/_page_header.html" with title="My placement" subtitle="Upload the acceptance letter from the organisation that accepted you, and track its verification" icon="bi-patch-check" %}
+  {% if not open_submission %}
+    {% if letter %}<a href="{% url 'submissions:create' %}" class="btn btn-primary btn-shine mb-3"><i class="bi bi-cloud-upload" aria-hidden="true"></i> Upload acceptance letter</a>
+    {% else %}<a href="{% url 'documents:my_letter' %}" class="btn btn-primary btn-shine mb-3"><i class="bi bi-envelope-paper" aria-hidden="true"></i> Generate introduction letter first</a>{% endif %}
+  {% endif %}
+</div>
+<div class="alert alert-info small d-flex gap-2" role="note" data-reveal>
+  <i class="bi bi-info-circle" aria-hidden="true"></i>
+  <span>You look for an attachment yourself, at any organisation you choose. When one accepts you, upload its acceptance letter here. The attachment office verifies it before your attachment records open.</span>
+</div>
+<div class="row g-3" data-reveal>
+  {% for sub in object_list %}
+  <div class="col-md-6 col-xl-4">
+    <a href="{% url 'submissions:detail' sub.pk %}" class="card spotlight-card h-100 text-decoration-none text-body">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+          <h2 class="h6 mb-0">{{ sub.organisation_name }}</h2>{% status_badge sub %}
+        </div>
+        <p class="small text-muted mb-1"><i class="bi bi-diagram-2" aria-hidden="true"></i> {{ sub.department }}</p>
+        <p class="small text-muted mb-2"><i class="bi bi-calendar-range" aria-hidden="true"></i> {{ sub.start_date|date:"j M Y" }} – {{ sub.end_date|date:"j M Y" }} ({{ sub.duration_weeks }} weeks)</p>
+        <p class="small text-muted mb-0">Last updated {{ sub.updated_at|timesince }} ago</p>
+      </div>
+    </a>
+  </div>
+  {% empty %}
+  <div class="col-12">
+    <div class="card"><div class="empty-state">
+      <i class="bi bi-patch-check" aria-hidden="true"></i>
+      <h2 class="h5 mt-2">No placement submitted yet</h2>
+      {% if letter %}
+        <p>Once an organisation accepts you, upload its letter and the placement details.</p>
+        <a href="{% url 'submissions:create' %}" class="btn btn-primary">Upload acceptance letter</a>
+      {% else %}
+        <p>Start by generating your official introduction letter, then approach organisations of your choice.</p>
+        <a href="{% url 'documents:my_letter' %}" class="btn btn-primary">Generate introduction letter</a>
+      {% endif %}
+    </div></div>
+  </div>
+  {% endfor %}
+</div>
+{% include "partials/_pagination.html" %}
+{% endblock %}

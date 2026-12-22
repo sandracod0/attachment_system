@@ -3,7 +3,7 @@
 {% block title %}Logbook{% endblock %}
 {% block content %}
 <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
-  {% include "partials/_page_header.html" with title="Weekly logbook" subtitle=placement.student.get_full_name|add:" · "|add:placement.organisation.name icon="bi-journal-text" %}
+  {% include "partials/_page_header.html" with title="Weekly logbook" subtitle=placement.student.get_full_name|add:" · "|add:placement.organisation_name icon="bi-journal-text" %}
   <div class="d-flex gap-2 mb-3">
     <a href="{% url 'placements:detail' placement.pk %}" class="btn btn-outline-primary"><i class="bi bi-geo-alt" aria-hidden="true"></i> Placement</a>
     {% if can_write %}<a href="{% url 'logbooks:create' placement.pk %}" class="btn btn-primary btn-shine"><i class="bi bi-plus-lg" aria-hidden="true"></i> New entry</a>{% endif %}

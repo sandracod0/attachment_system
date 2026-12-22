@@ -19,15 +19,19 @@ from django.test.utils import override_settings
 from django.utils import timezone
 
 from accounts.models import Department, IndustrySupervisorProfile, Programme, Role, StudentProfile, User
+from django.core.files.uploadedfile import SimpleUploadedFile
+
 from applications import services as app_services
-from applications.models import Application, ApplicationStatus
+from applications.forms import SubmissionForm
+from applications.models import PlacementSubmission, SubmissionStatus
+from documents import letters
 from documents.models import Document, DocumentStatus, DocumentType
 from organisations.models import Organisation
 from assessments import services as assessment_services
 from logbooks import services as logbook_services
 from logbooks.models import LogbookEntry
 from placements import services as placement_services
-from placements.models import Placement
+from placements.models import Placement, SupervisionActivity
 
 # A tiny but valid PDF, so demo documents can be downloaded and opened.
 DEMO_PDF = (b"%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n"
@@ -75,6 +79,8 @@ STUDENTS = [
     ("S11/10004/22", "Lucy", "Chebet", "BSc Information Technology", 3),
     ("S11/10005/22", "Samuel", "Mwangi", "BSc Information Technology", 3),
     ("S13/10006/21", "Diana", "Wairimu", "BSc Computer Science", 4),
+    ("S13/10007/22", "Esther", "Atieno", "BSc Software Engineering", 3),
+    ("S13/10008/22", "Moses", "Kibet", "BSc Software Engineering", 3),
 ]
 
 
@@ -145,7 +151,7 @@ class Command(BaseCommand):
         self.stdout.write(self.style.SUCCESS("Demo data ready (synthetic records only)."))
         self.stdout.write(f"Password for every demo account: {DEMO_PASSWORD}")
         self.stdout.write("Usernames: admin, coordinator, dr.kamau, dr.achieng, isup.wanjiru, "
-                          "isup.otieno, isup.hassan, s13-10001-22 ... s13-10006-21")
+                          "isup.otieno, isup.hassan, s13-10001-22 ... s13-10008-22")
 
     # ------------------------------------------------------------------
     # Applications, placements, allocations and documents (Increment 2).
@@ -159,69 +165,78 @@ class Command(BaseCommand):
             doc.status, doc.verified_by, doc.verified_at = status, coordinator, timezone.now()
         doc.save()
 
+    def _submit(self, student, org_index, start_offset_days, weeks=12, department="ICT Department",
+                position="ICT attachment student"):
+        """Submit a placement through the same form and service the website uses."""
+        name, address, _county, _contact, phone = ORGANISATIONS[org_index]
+        start = timezone.localdate() + timedelta(days=start_offset_days)
+        form = SubmissionForm(
+            data={"organisation_name": name, "organisation_address": address, "organisation_phone": phone,
+                  "organisation_email": f"info@{name.split()[0].lower()}.example.com",
+                  "department": department, "position": position,
+                  "start_date": start.isoformat(), "end_date": (start + timedelta(weeks=weeks)).isoformat()},
+            files={"acceptance_letter": SimpleUploadedFile(
+                f"acceptance_letter_{student.username}.pdf", DEMO_PDF, content_type="application/pdf")},
+        )
+        if not form.is_valid():
+            raise ValueError(form.errors.as_text())
+        return app_services.create_submission(form, student=student)
+
     def _seed_workflow(self, orgs):
         # Keep the same order as the STUDENTS list above.
         students = [User.objects.get(username=reg.lower().replace("/", "-")) for reg, *_ in STUDENTS]
-        if Application.objects.filter(student__in=students).exists():
-            self.stdout.write("Demo applications already exist - skipped.")
+        if PlacementSubmission.objects.filter(student__in=students).exists():
+            self.stdout.write("Demo placement submissions already exist - skipped.")
             return
         coordinator = User.objects.get(username="coordinator")
         kamau = User.objects.get(username="dr.kamau")
-        today = timezone.localdate()
+        brian, faith, kevin, lucy, samuel, diana, esther, moses = students[:8]
 
-        def new_app(student, org, start_offset_days, weeks=12):
-            start = today + timedelta(days=start_offset_days)
-            return Application.objects.create(
-                student=student, organisation=org, proposed_start_date=start,
-                proposed_end_date=start + timedelta(weeks=weeks))
+        # Every student except Esther has generated an introduction letter.
+        for student in (brian, faith, kevin, lucy, samuel, diana, moses):
+            letters.issue_letter(student, by=student)
+        # Esther: no letter yet ("Not yet applied for placement").
+        # Moses: letter only, still looking ("Awaiting placement").
 
-        brian, faith, kevin, lucy, samuel, diana = students[:6]
-
-        # 1. Brian: approved, placement running for 4 weeks, both supervisors allocated.
-        app = new_app(brian, orgs[0], -28)
-        self._doc(brian, DocumentType.INTRODUCTION_LETTER, "introduction_letter.pdf",
-                  DocumentStatus.VERIFIED, coordinator, application=app)
-        app_services.submit_application(app, student=brian)
-        placement = app_services.decide_application(app, coordinator=coordinator, decision=ApplicationStatus.APPROVED)
+        # 1. Brian: approved four weeks ago, both supervisors allocated, attachment running.
+        sub = self._submit(brian, 0, -28, department="Software Development", position="Junior developer intern")
+        placement = app_services.decide_submission(sub, coordinator=coordinator, decision=SubmissionStatus.APPROVED)
         placement_services.allocate_supervisors(
             placement, academic_supervisor=kamau,
             industry_supervisor=User.objects.get(username="isup.wanjiru"), by=coordinator)
-        self._doc(brian, DocumentType.ACCEPTANCE_LETTER, "acceptance_letter.pdf", placement=placement)
+        self._doc(brian, DocumentType.PROGRESS_REPORT, "progress_report_month1.pdf", placement=placement)
 
-        # 2. Faith: approved, placement starts soon, supervisors NOT yet allocated.
-        app = new_app(faith, orgs[1], 7, weeks=10)
-        app_services.submit_application(app, student=faith)
-        app_services.decide_application(app, coordinator=coordinator, decision=ApplicationStatus.APPROVED)
+        # 2. Faith: approved, starts soon, supervisors NOT yet allocated.
+        sub = self._submit(faith, 1, 7, weeks=10, department="Farm Records and ICT")
+        app_services.decide_submission(sub, coordinator=coordinator, decision=SubmissionStatus.APPROVED)
 
-        # 3. Kevin: submitted, waiting for the coordinator.
-        app = new_app(kevin, orgs[2], 21)
-        self._doc(kevin, DocumentType.INTRODUCTION_LETTER, "kevin_intro_letter.pdf", application=app)
-        app_services.submit_application(app, student=kevin)
+        # 3. Kevin: acceptance letter submitted, waiting for the coordinator.
+        self._submit(kevin, 2, 21, department="Health Informatics")
 
-        # 4. Lucy: returned for changes.
-        app = new_app(lucy, orgs[0], 30, weeks=8)
-        app_services.submit_application(app, student=lucy)
-        app_services.decide_application(
-            app, coordinator=coordinator, decision=ApplicationStatus.RETURNED,
-            comment="Please upload your introduction letter and confirm a 12-week duration.")
+        # 4. Lucy: the coordinator is verifying it.
+        sub = self._submit(lucy, 0, 30, weeks=8, department="Networking")
+        app_services.start_verification(sub, coordinator=coordinator)
 
-        # 5. Samuel: still a draft.
-        new_app(samuel, orgs[3], 45)
+        # 5. Samuel: asked to correct and resubmit.
+        sub = self._submit(samuel, 3, 45, department="Revenue Systems")
+        app_services.decide_submission(
+            sub, coordinator=coordinator, decision=SubmissionStatus.RESUBMISSION_REQUIRED,
+            comment="The dates you entered do not match the letter. The letter says 12 weeks from 3 March.")
 
         # 6. Diana: rejected.
-        app = new_app(diana, orgs[2], 14)
-        app_services.submit_application(app, student=diana)
-        app_services.decide_application(
-            app, coordinator=coordinator, decision=ApplicationStatus.REJECTED,
-            comment="The organisation has no vacancies this term. Please apply elsewhere.")
-        self.stdout.write("Created demo applications, placements, allocations and documents.")
+        sub = self._submit(diana, 2, 14, department="Records")
+        app_services.decide_submission(
+            sub, coordinator=coordinator, decision=SubmissionStatus.REJECTED,
+            comment="The letter is not signed or stamped by the organisation. Please find another placement "
+                    "or ask the organisation for a signed letter.")
+        self.stdout.write("Created demo letters, placement submissions, placements and allocations.")
 
     # ------------------------------------------------------------------
     # Logbook entries, feedback and assessments (Increment 3) for Brian,
     # whose placement started four weeks ago.
     # ------------------------------------------------------------------
     def _seed_logbooks_and_assessments(self):
-        placement = Placement.objects.filter(application__student__username="s13-10001-22").first()
+        placement = Placement.objects.filter(submission__student__username="s13-10001-22").first()
         if placement is None or placement.logbook_entries.exists():
             return
         brian = placement.student
@@ -254,6 +269,10 @@ class Command(BaseCommand):
         assessment_services.save_assessment(
             industry, assessor=wanjiru, submit=True, comments="Reliable and eager to learn.",
             scores={c.pk: round(c.max_marks * 0.8) for c in criteria})
+        SupervisionActivity.objects.create(
+            placement=placement, supervisor=kamau, activity_date=timezone.localdate() - timedelta(days=6),
+            kind="physical_visit", notes="Visited the workplace and met the ICT manager. Brian is settling in well; "
+                                         "agreed he will describe his tasks in more detail in the logbook.")
         academic = assessment_services.get_or_start(placement, kamau)
         first = assessment_services.active_criteria(academic.assessor_type).first()
         assessment_services.save_assessment(academic, assessor=kamau, scores={first.pk: 24})

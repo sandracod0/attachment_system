@@ -45,7 +45,7 @@ def check_transition(entry, new_status):
 def entries_visible_to(user):
     """Entries of the placements the user may see (same rules as placements)."""
     return LogbookEntry.objects.filter(placement__in=placements_visible_to(user)).select_related(
-        "placement__application__student", "placement__application__organisation")
+        "placement__submission__student", "placement__submission__organisation")
 
 
 def active_supervisors(placement):
@@ -142,7 +142,7 @@ def save_entry(form, *, placement, student, request=None):
 
 @transaction.atomic
 def submit_entry(entry, *, student, request=None):
-    entry = LogbookEntry.objects.select_for_update().select_related("placement__application").get(pk=entry.pk)
+    entry = LogbookEntry.objects.select_for_update().select_related("placement__submission").get(pk=entry.pk)
     if entry.placement.student != student:
         raise LogbookError("You can only submit your own entries.")
     check_transition(entry, E.SUBMITTED)
@@ -158,7 +158,7 @@ def submit_entry(entry, *, student, request=None):
 @transaction.atomic
 def review_entry(entry, *, reviewer, decision, comment="", request=None):
     """A current supervisor approves (locks) or returns a submitted entry."""
-    entry = LogbookEntry.objects.select_for_update().select_related("placement__application").get(pk=entry.pk)
+    entry = LogbookEntry.objects.select_for_update().select_related("placement__submission").get(pk=entry.pk)
     if not can_review(reviewer, entry.placement):
         raise LogbookError("Only the student's current supervisors can review this entry.")
     if decision not in (E.APPROVED, E.RETURNED):

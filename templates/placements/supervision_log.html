@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Supervision log{% endblock %}
+{% block content %}
+{% include "partials/_page_header.html" with title="Supervision log" subtitle="Record workplace visits, online meetings and calls with your students" icon="bi-clipboard2-pulse" %}
+<div class="row g-4" data-reveal>
+  <div class="col-lg-5">
+    <div class="card spotlight-card">
+      <div class="card-header"><i class="bi bi-plus-circle" aria-hidden="true"></i> Record an activity</div>
+      <div class="card-body">
+        {% if has_students %}
+        {% include "partials/_form_errors.html" %}
+        <form method="post" novalidate>{% csrf_token %}
+          {% for field in form %}{% include "partials/_field.html" with field=field %}{% endfor %}
+          <button class="btn btn-primary btn-shine" type="submit">Save activity</button>
+        </form>
+        {% else %}
+        <p class="text-muted small mb-0">You have no students allocated to you yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <div class="card">
+      <div class="card-header"><i class="bi bi-clock-history" aria-hidden="true"></i> My recorded activities</div>
+      <ul class="list-group list-group-flush">
+        {% for a in activities %}
+        <li class="list-group-item">
+          <div class="d-flex flex-wrap justify-content-between gap-2">
+            <a href="{% url 'placements:detail' a.placement_id %}" class="fw-semibold">{{ a.placement.student.get_full_name }}</a>
+            <span class="small text-muted">{{ a.get_kind_display }} · {{ a.activity_date|date:"j M Y" }}</span>
+          </div>
+          <div class="small mt-1">{{ a.notes|linebreaksbr }}</div>
+        </li>
+        {% empty %}
+        <li class="list-group-item"><div class="empty-state py-3"><i class="bi bi-clipboard2" aria-hidden="true"></i><p class="mt-2 mb-0">Nothing recorded yet.</p></div></li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

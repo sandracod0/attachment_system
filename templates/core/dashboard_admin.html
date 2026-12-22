@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Administrator dashboard{% endblock %}
 {% block content %}
-{% include "partials/_hero.html" with hero_text="Manage accounts, roles and system security." %}
+{% include "partials/_hero.html" with hero_text="Manage accounts, departments and programmes, settings and system security." %}
 <div class="row g-3 mb-4" data-reveal>
   {% include "partials/_stat_card.html" with value=counts.total label="Total accounts" icon="bi-people" tone="emerald" %}
   {% include "partials/_stat_card.html" with value=counts.active label="Active accounts" icon="bi-person-check" tone="mint" %}
@@ -16,8 +16,11 @@
 </div>
 {% endif %}
 <div class="row g-3 mb-4" data-reveal>
+  <div class="col-md-4"><a href="{% url 'accounts:academics' %}" class="card spotlight-card report-card h-100 text-decoration-none text-body"><div class="card-body"><i class="bi bi-diagram-3" aria-hidden="true"></i><h2 class="h6 mt-2 mb-1">Departments and programmes</h2><p class="small text-muted mb-0">{{ programme_count }} programme{{ programme_count|pluralize }} in {{ department_count }} department{{ department_count|pluralize }}.</p></div></a></div>
+  <div class="col-md-4"><a href="{% url 'notifications:announce' %}" class="card spotlight-card report-card h-100 text-decoration-none text-body"><div class="card-body"><i class="bi bi-megaphone" aria-hidden="true"></i><h2 class="h6 mt-2 mb-1">Announcements</h2><p class="small text-muted mb-0">Notify students and supervisors by notification and email.</p></div></a></div>
+  <div class="col-md-4"><a href="{% url 'accounts:student_import' %}" class="card spotlight-card report-card h-100 text-decoration-none text-body"><div class="card-body"><i class="bi bi-upload" aria-hidden="true"></i><h2 class="h6 mt-2 mb-1">Import students</h2><p class="small text-muted mb-0">Create many student accounts from one CSV file.</p></div></a></div>
   <div class="col-md-4"><a href="{% url 'assessments:criteria' %}" class="card spotlight-card report-card h-100 text-decoration-none text-body"><div class="card-body"><i class="bi bi-list-check" aria-hidden="true"></i><h2 class="h6 mt-2 mb-1">Assessment criteria</h2><p class="small text-muted mb-0">What supervisors mark, and out of how much.</p></div></a></div>
-  <div class="col-md-4"><a href="{% url 'core:settings' %}" class="card spotlight-card report-card h-100 text-decoration-none text-body"><div class="card-body"><i class="bi bi-sliders" aria-hidden="true"></i><h2 class="h6 mt-2 mb-1">System settings</h2><p class="small text-muted mb-0">Academic year {{ settings.academic_year }} · applications {% if settings.applications_open %}open{% else %}closed{% endif %}.</p></div></a></div>
+  <div class="col-md-4"><a href="{% url 'core:settings' %}" class="card spotlight-card report-card h-100 text-decoration-none text-body"><div class="card-body"><i class="bi bi-sliders" aria-hidden="true"></i><h2 class="h6 mt-2 mb-1">System settings</h2><p class="small text-muted mb-0">Academic year {{ settings.academic_year }} · placement submissions {% if settings.submissions_open %}open{% else %}closed{% endif %} · letters signed by {{ settings.letter_signatory_name }}.</p></div></a></div>
   <div class="col-md-4"><a href="{% url 'reports:index' %}" class="card spotlight-card report-card h-100 text-decoration-none text-body"><div class="card-body"><i class="bi bi-file-earmark-bar-graph" aria-hidden="true"></i><h2 class="h6 mt-2 mb-1">Reports</h2><p class="small text-muted mb-0">Filtered lists with CSV export.</p></div></a></div>
 </div>
 <div class="row g-4" data-reveal>

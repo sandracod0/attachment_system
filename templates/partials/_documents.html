@@ -27,7 +27,7 @@ Usage: {% include "partials/_documents.html" with documents=documents upload_for
         <button class="btn btn-sm btn-outline-danger" type="submit" aria-label="Delete {{ doc.original_name }}"><i class="bi bi-trash" aria-hidden="true"></i></button>
       </form>
       {% endif %}
-      {% if review and doc.status == 'pending' %}
+      {% if review and doc.status == 'pending' and doc.placement_id %}
       <div class="d-flex gap-1">
         <form method="post" action="{% url 'documents:review' doc.pk %}">{% csrf_token %}
           <input type="hidden" name="decision" value="verified"><input type="hidden" name="next" value="{{ request.path }}">
@@ -37,7 +37,7 @@ Usage: {% include "partials/_documents.html" with documents=documents upload_for
       </div>
       {% endif %}
     </li>
-    {% if review and doc.status == 'pending' %}
+    {% if review and doc.status == 'pending' and doc.placement_id %}
     <li class="list-group-item collapse" id="reject-{{ doc.pk }}">
       <form method="post" action="{% url 'documents:review' doc.pk %}" class="d-flex gap-2">{% csrf_token %}
         <input type="hidden" name="decision" value="rejected"><input type="hidden" name="next" value="{{ request.path }}">
@@ -51,7 +51,7 @@ Usage: {% include "partials/_documents.html" with documents=documents upload_for
     <li class="list-group-item">
       <div class="empty-state py-4">
         <i class="bi bi-file-earmark-arrow-up" aria-hidden="true"></i>
-        <p class="mt-2 mb-0">No documents yet.{% if upload_form %} Upload your introduction or acceptance letter below.{% endif %}</p>
+        <p class="mt-2 mb-0">No documents yet.{% if upload_form %} Upload your progress reports or final report below.{% endif %}</p>
       </div>
     </li>
     {% endfor %}

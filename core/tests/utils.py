@@ -56,22 +56,33 @@ from django.utils import timezone  # noqa: E402
 _org_numbers = itertools.count(1)
 
 
-def make_application(student, organisation=None, status="draft", start_in_days=14, weeks=12):
-    """Create an application directly in the given status (bypassing the workflow)."""
-    from applications.models import Application
+def make_letter(student):
+    """Issue an introduction letter through the real service."""
+    from documents.letters import issue_letter
+    letter, _ = issue_letter(student, by=student)
+    return letter
+
+
+def make_submission(student, organisation=None, status="submitted", start_in_days=14, weeks=12, name=None):
+    """Create a placement submission directly in the given status (bypassing the workflow).
+    Approved submissions are linked to an organisation record."""
+    from applications.models import PlacementSubmission
     start = timezone.localdate() + timedelta(days=start_in_days)
-    return Application.objects.create(
-        student=student, organisation=organisation or make_org(f"Org {next(_org_numbers)}"),
-        proposed_start_date=start, proposed_end_date=start + timedelta(weeks=weeks), status=status,
+    org = organisation or (make_org(name or f"Org {next(_org_numbers)}") if status == "approved" else None)
+    return PlacementSubmission.objects.create(
+        student=student, organisation=org if status == "approved" else None,
+        organisation_name=org.name if org else (name or f"Org {next(_org_numbers)}"),
+        organisation_address="1 Test Street, Nakuru", department="ICT",
+        start_date=start, end_date=start + timedelta(weeks=weeks), status=status,
+        submitted_at=timezone.now(),
     )
 
 
 def make_placement(student, organisation=None):
-    """An approved application plus its placement."""
+    """An approved submission plus its placement."""
     from placements.models import Placement
-    app = make_application(student, organisation, status="approved")
-    return Placement.objects.create(application=app, start_date=app.proposed_start_date,
-                                    end_date=app.proposed_end_date)
+    sub = make_submission(student, organisation, status="approved")
+    return Placement.objects.create(submission=sub, start_date=sub.start_date, end_date=sub.end_date)
 
 
 # Smallest byte sequences that pass each magic-number check.
@@ -100,9 +111,8 @@ def make_supervised_placement(student_username="stud", start_days_ago=28, weeks=
     from accounts.models import Role
     org = make_org(f"Org {next(_org_numbers)}")
     student = make_user(Role.STUDENT, username=student_username)
-    app = make_application(student, org, status="approved", start_in_days=-start_days_ago, weeks=weeks)
-    placement = Placement.objects.create(application=app, start_date=app.proposed_start_date,
-                                         end_date=app.proposed_end_date)
+    sub = make_submission(student, org, status="approved", start_in_days=-start_days_ago, weeks=weeks)
+    placement = Placement.objects.create(submission=sub, start_date=sub.start_date, end_date=sub.end_date)
     academic = make_user(Role.ACADEMIC_SUPERVISOR, username=f"acad-{student_username}")
     industry = make_user(Role.INDUSTRY_SUPERVISOR, username=f"ind-{student_username}", organisation=org)
     SupervisorAllocation.objects.create(placement=placement, academic_supervisor=academic, industry_supervisor=industry)

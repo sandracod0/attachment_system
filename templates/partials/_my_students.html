@@ -9,8 +9,8 @@
       <tbody>
       {% for p in placements %}
         <tr>
-          <td><div class="fw-semibold">{{ p.application.student.get_full_name }}</div><div class="small text-muted">{{ p.application.student.student_profile.registration_number }}</div></td>
-          <td>{{ p.application.organisation.name }}</td>
+          <td><div class="fw-semibold">{{ p.submission.student.get_full_name }}</div><div class="small text-muted">{{ p.submission.student.student_profile.registration_number }}</div></td>
+          <td>{{ p.submission.organisation_name }}</td>
           <td class="small">
             {% if p.pending_reviews %}<a href="{% url 'logbooks:review_queue' %}" class="badge badge-soft badge-soft-info text-decoration-none">{{ p.pending_reviews }} to review</a>{% endif %}
             {% if p.overdue_weeks %}<span class="badge badge-soft badge-soft-danger">{{ p.overdue_weeks }} overdue</span>{% endif %}

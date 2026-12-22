@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Introduction letter{% endblock %}
+{% block content %}
+{% include "partials/_page_header.html" with title="Introduction letter" subtitle="The official university letter you take to organisations when you look for an attachment" icon="bi-envelope-paper" %}
+<div class="row g-4" data-reveal>
+  <div class="col-lg-7">
+    <div class="card spotlight-card">
+      <div class="card-body p-4">
+        {% if letter %}
+          <div class="d-flex align-items-start gap-3 mb-3">
+            <span class="doc-tile is-pdf" aria-hidden="true">PDF</span>
+            <div>
+              <h2 class="h5 mb-1">Your letter is ready</h2>
+              <p class="small text-muted mb-0">Reference <strong>{{ letter.reference_number }}</strong> · issued {{ letter.issued_at|date:"j M Y" }} · valid until {{ letter.valid_until|date:"j M Y" }}</p>
+            </div>
+          </div>
+          <dl class="row small mb-4">
+            <dt class="col-sm-4">Name</dt><dd class="col-sm-8">{{ letter.student_name }}</dd>
+            <dt class="col-sm-4">Reg. number</dt><dd class="col-sm-8">{{ letter.registration_number }}</dd>
+            <dt class="col-sm-4">Programme</dt><dd class="col-sm-8">{{ letter.programme_name }}, year {{ letter.year_of_study }}</dd>
+            <dt class="col-sm-4">Department</dt><dd class="col-sm-8">{{ letter.department_name }}</dd>
+          </dl>
+          <a href="{% url 'documents:letter_download' letter.pk %}" class="btn btn-primary btn-shine"><i class="bi bi-download" aria-hidden="true"></i> Download PDF</a>
+          <a href="{% url 'submissions:mine' %}" class="btn btn-outline-primary">I have been accepted: upload the acceptance letter</a>
+        {% elif has_placement %}
+          <div class="empty-state py-3">
+            <i class="bi bi-check2-circle" aria-hidden="true"></i>
+            <p class="mt-2 mb-0">Your placement is confirmed, so you do not need a new introduction letter.</p>
+          </div>
+        {% else %}
+          <h2 class="h5">Generate your letter</h2>
+          <p class="text-muted">DAMS fills in the letter from your student record: your name, registration number, programme, department and year of study. Check them on the right before you generate it.</p>
+          <form method="post">{% csrf_token %}
+            <button type="submit" class="btn btn-primary btn-shine"><i class="bi bi-file-earmark-plus" aria-hidden="true"></i> Generate introduction letter</button>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card mb-4">
+      <div class="card-header"><i class="bi bi-list-ol" aria-hidden="true"></i> What to do with it</div>
+      <ol class="list-group list-group-flush list-group-numbered small">
+        <li class="list-group-item">Download the PDF and print it, or email it to organisations.</li>
+        <li class="list-group-item">Apply to any organisation you choose. DAMS does not choose for you.</li>
+        <li class="list-group-item">When one accepts you, ask for an acceptance letter with the department and dates.</li>
+        <li class="list-group-item">Upload that letter under <a href="{% url 'submissions:mine' %}">My placement</a> for verification.</li>
+      </ol>
+    </div>
+    {% if not letter and not has_placement %}
+    <div class="card">
+      <div class="card-header"><i class="bi bi-person-vcard" aria-hidden="true"></i> Details that will be printed</div>
+      <div class="card-body small">
+        {% with p=user.student_profile %}
+        <dl class="row mb-0">
+          <dt class="col-5">Name</dt><dd class="col-7">{{ user.get_full_name }}</dd>
+          <dt class="col-5">Reg. number</dt><dd class="col-7">{{ p.registration_number }}</dd>
+          <dt class="col-5">Programme</dt><dd class="col-7">{{ p.programme }}</dd>
+          <dt class="col-5">Department</dt><dd class="col-7">{{ p.programme.department }}</dd>
+          <dt class="col-5">Year</dt><dd class="col-7">{{ p.year_of_study }}</dd>
+        </dl>
+        {% endwith %}
+        <p class="text-muted mt-2 mb-0">Something wrong? Ask the attachment office to correct your record first.</p>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% if history|length > 1 or history.0.is_revoked %}
+<div class="card mt-4" data-reveal>
+  <div class="card-header"><i class="bi bi-clock-history" aria-hidden="true"></i> Letter history</div>
+  <div class="table-responsive">
+    <table class="table table-modern align-middle mb-0">
+      <thead><tr><th scope="col">Reference</th><th scope="col">Issued</th><th scope="col">Status</th></tr></thead>
+      <tbody>
+      {% for l in history %}
+        <tr><td>{{ l.reference_number }}</td><td>{{ l.issued_at|date:"j M Y" }}</td>
+          <td>{% if l.is_revoked %}<span class="badge badge-soft badge-soft-danger">Revoked</span> <span class="small text-muted">{{ l.revoked_reason }}</span>{% elif l.is_expired %}<span class="badge badge-soft badge-soft-muted">Expired</span>{% else %}<span class="badge badge-soft badge-soft-success">Valid</span>{% endif %}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,8 +1,8 @@
 """
-Application views.
+Placement submission views.
 
-Object-level security: student views always look the application up with
-`student=request.user`. If a student types another student's application
+Object-level security: student views always look the submission up with
+`student=request.user`. If a student types another student's submission
 number into the address bar, the lookup finds nothing and returns 404.
 """
 
@@ -14,138 +14,155 @@ from django.views.generic import ListView
 
 from accounts.models import Role
 from core.permissions import RoleRequiredMixin, role_required
-from documents.forms import DocumentUploadForm
-from placements.models import Placement
 
 from . import services
-from .forms import ApplicationForm, DecisionForm
-from .models import Application, ApplicationStatus
+from .forms import DecisionForm, SubmissionForm
+from .models import PlacementSubmission, SubmissionStatus
 
 
 # ---------------------------------------------------------------------------
 # Student
 # ---------------------------------------------------------------------------
-class MyApplicationListView(RoleRequiredMixin, ListView):
+class MySubmissionListView(RoleRequiredMixin, ListView):
     allowed_roles = (Role.STUDENT,)
-    template_name = "applications/my_list.html"
+    template_name = "submissions/my_list.html"
     paginate_by = 10
 
     def get_queryset(self):
-        return Application.objects.filter(student=self.request.user).select_related("organisation")
+        return PlacementSubmission.objects.filter(student=self.request.user)
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        ctx["open_submission"] = services.open_submission(self.request.user)
+        ctx["letter"] = services.latest_letter(self.request.user)
+        return ctx
 
 
 @role_required(Role.STUDENT)
-def application_form(request, pk=None):
-    """Create a new draft (no pk) or edit an existing draft/returned application."""
-    app = get_object_or_404(Application, pk=pk, student=request.user) if pk else None
-    if app and not app.is_editable:
-        messages.error(request, "This application can no longer be edited.")
-        return redirect("applications:detail", pk=app.pk)
-    form = ApplicationForm(request.POST or None, instance=app)
+def submission_create(request):
+    """Upload the acceptance letter and the organisation's details."""
+    existing = services.open_submission(request.user)
+    if existing:
+        messages.info(request, f"You already have a placement submission that is '{existing.get_status_display()}'.")
+        return redirect("submissions:detail", pk=existing.pk)
+    if services.latest_letter(request.user) is None:
+        messages.info(request, "Generate your introduction letter first. You need it to approach organisations.")
+        return redirect("documents:my_letter")
+    form = SubmissionForm(request.POST or None, request.FILES or None)
     if request.method == "POST" and form.is_valid():
         try:
-            app = services.save_application(form, student=request.user, request=request)
+            sub = services.create_submission(form, student=request.user, request=request)
         except services.WorkflowError as exc:
             messages.error(request, str(exc))
         else:
-            messages.success(request, "Application saved. Upload your documents, then submit it when ready.")
-            return redirect("applications:detail", pk=app.pk)
-    return render(request, "applications/application_form.html", {"form": form, "app": app})
+            messages.success(request, "Your placement was submitted. The attachment office will verify it.")
+            return redirect("submissions:detail", pk=sub.pk)
+    return render(request, "submissions/submission_form.html", {"form": form, "sub": None})
 
 
 @role_required(Role.STUDENT)
-def application_detail(request, pk):
-    app = get_object_or_404(Application.objects.select_related("organisation"), pk=pk, student=request.user)
-    return render(request, "applications/application_detail.html", {
-        "app": app,
-        "documents": app.documents.all(),
-        "upload_form": DocumentUploadForm(for_placement=False) if app.status != ApplicationStatus.REJECTED else None,
-        "placement": getattr(app, "placement", None),
+def submission_edit(request, pk):
+    """Correct a submission after the coordinator asked for a resubmission."""
+    sub = get_object_or_404(PlacementSubmission, pk=pk, student=request.user)
+    if not sub.is_editable:
+        messages.error(request, "This submission can only be changed when the attachment office asks for corrections.")
+        return redirect("submissions:detail", pk=sub.pk)
+    form = SubmissionForm(request.POST or None, request.FILES or None, instance=sub)
+    if request.method == "POST" and form.is_valid():
+        try:
+            services.resubmit(form, student=request.user, request=request)
+        except services.WorkflowError as exc:
+            messages.error(request, str(exc))
+        else:
+            messages.success(request, "Your corrected submission was sent for verification.")
+            return redirect("submissions:detail", pk=sub.pk)
+    return render(request, "submissions/submission_form.html", {"form": form, "sub": sub})
+
+
+@role_required(Role.STUDENT)
+def submission_detail(request, pk):
+    sub = get_object_or_404(PlacementSubmission.objects.select_related("introduction_letter"),
+                            pk=pk, student=request.user)
+    return render(request, "submissions/submission_detail.html", {
+        "sub": sub,
+        "documents": sub.documents.all(),
+        "placement": getattr(sub, "placement", None),
     })
 
 
-@require_POST
-@role_required(Role.STUDENT)
-def application_submit(request, pk):
-    app = get_object_or_404(Application, pk=pk, student=request.user)
-    try:
-        services.submit_application(app, student=request.user, request=request)
-    except services.WorkflowError as exc:
-        messages.error(request, str(exc))
-    else:
-        messages.success(request, "Your application was submitted to the attachment coordinator.")
-    return redirect("applications:detail", pk=pk)
-
-
-@require_POST
-@role_required(Role.STUDENT)
-def application_delete(request, pk):
-    app = get_object_or_404(Application, pk=pk, student=request.user)
-    try:
-        services.delete_draft(app, student=request.user, request=request)
-    except services.WorkflowError as exc:
-        messages.error(request, str(exc))
-        return redirect("applications:detail", pk=pk)
-    messages.success(request, "The draft was deleted.")
-    return redirect("applications:mine")
-
-
 # ---------------------------------------------------------------------------
-# Attachment coordinator
+# Attachment coordinator: the placement verification dashboard
 # ---------------------------------------------------------------------------
-class ApplicationReviewListView(RoleRequiredMixin, ListView):
+class VerificationListView(RoleRequiredMixin, ListView):
     allowed_roles = (Role.COORDINATOR,)
-    template_name = "applications/review_list.html"
+    template_name = "submissions/review_list.html"
     paginate_by = 15
 
     def get_queryset(self):
-        # Coordinators never see other students' unsent drafts.
-        qs = (Application.objects.exclude(status=ApplicationStatus.DRAFT)
-              .select_related("student__student_profile", "organisation"))
+        qs = PlacementSubmission.objects.select_related("student__student_profile__programme")
         q = self.request.GET.get("q", "").strip()
-        status = self.request.GET.get("status", "")
+        status = self.request.GET.get("status", "waiting")
         if q:
             qs = qs.filter(
                 Q(student__first_name__icontains=q) | Q(student__last_name__icontains=q)
                 | Q(student__student_profile__registration_number__icontains=q)
-                | Q(organisation__name__icontains=q)
+                | Q(organisation_name__icontains=q)
             )
-        if status in ApplicationStatus.values:
+        if status == "waiting":
+            qs = qs.filter(status__in=[SubmissionStatus.SUBMITTED, SubmissionStatus.UNDER_VERIFICATION])
+        elif status in SubmissionStatus.values:
             qs = qs.filter(status=status)
-        return qs.order_by("-submitted_at")
+        # Oldest first, so nobody waits too long.
+        return qs.order_by("submitted_at")
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
-        ctx["statuses"] = [c for c in ApplicationStatus.choices if c[0] != ApplicationStatus.DRAFT]
+        ctx["statuses"] = SubmissionStatus.choices
+        ctx["current_status"] = self.request.GET.get("status", "waiting")
+        counts = {}
+        for value in PlacementSubmission.objects.values_list("status", flat=True):
+            counts[value] = counts.get(value, 0) + 1
+        ctx["counts"] = counts
+        ctx["waiting_count"] = counts.get(SubmissionStatus.SUBMITTED, 0) + counts.get(SubmissionStatus.UNDER_VERIFICATION, 0)
         return ctx
 
 
 @role_required(Role.COORDINATOR)
-def application_review(request, pk):
-    app = get_object_or_404(
-        Application.objects.exclude(status=ApplicationStatus.DRAFT)
-        .select_related("student__student_profile", "organisation"), pk=pk,
+def submission_review(request, pk):
+    sub = get_object_or_404(
+        PlacementSubmission.objects.select_related("student__student_profile__programme__department",
+                                                   "introduction_letter", "decided_by"), pk=pk,
     )
     form = DecisionForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         try:
-            placement = services.decide_application(
-                app, coordinator=request.user, decision=form.cleaned_data["decision"],
+            placement = services.decide_submission(
+                sub, coordinator=request.user, decision=form.cleaned_data["decision"],
                 comment=form.cleaned_data["comment"], request=request,
             )
         except services.WorkflowError as exc:
             messages.error(request, str(exc))
         else:
             if placement:
-                messages.success(request, "Application approved and placement created. Now allocate supervisors.")
+                messages.success(request, "Placement approved. Now assign the student's supervisors.")
                 return redirect("placements:detail", pk=placement.pk)
             messages.success(request, "Your decision was saved and the student was notified.")
-            return redirect("applications:review_list")
-    return render(request, "applications/review_detail.html", {
-        "app": app, "form": form, "documents": app.documents.all(),
-        "other_applications": Application.objects.filter(student=app.student).exclude(pk=app.pk)
-        .exclude(status=ApplicationStatus.DRAFT).select_related("organisation"),
-        # Shown as a warning only: approving another application is still allowed.
-        "existing_placements": Placement.objects.filter(application__student=app.student)
-        .exclude(application=app).select_related("application__organisation"),
+            return redirect("submissions:review_list")
+    return render(request, "submissions/review_detail.html", {
+        "sub": sub, "form": form, "documents": sub.documents.all(),
+        "history": PlacementSubmission.objects.filter(student=sub.student).exclude(pk=sub.pk),
+        "can_decide": sub.awaiting_decision,
     })
+
+
+@require_POST
+@role_required(Role.COORDINATOR)
+def submission_start(request, pk):
+    sub = get_object_or_404(PlacementSubmission, pk=pk)
+    try:
+        services.start_verification(sub, coordinator=request.user, request=request)
+    except services.WorkflowError as exc:
+        messages.error(request, str(exc))
+    else:
+        messages.success(request, "Marked as under verification. The student can see this.")
+    return redirect("submissions:review", pk=pk)

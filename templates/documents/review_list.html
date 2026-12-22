@@ -2,7 +2,7 @@
 {% load core_tags %}
 {% block title %}Documents{% endblock %}
 {% block content %}
-{% include "partials/_page_header.html" with title="Documents" subtitle="Verify letters and reports uploaded by students" icon="bi-file-earmark-check" %}
+{% include "partials/_page_header.html" with title="Documents" subtitle="Verify progress reports, final reports and other documents uploaded during attachments" icon="bi-file-earmark-check" %}
 <ul class="nav nav-pills mb-3">
   {% for value, label in statuses %}
   <li class="nav-item"><a class="nav-link {% if current_status == value %}active{% endif %}" href="?status={{ value }}">{{ label }}</a></li>
@@ -25,7 +25,7 @@
       <tr>
         <td><a href="{% url 'documents:download' doc.pk %}" class="fw-semibold text-break">{{ doc.original_name }}</a><div class="small text-muted">{{ doc.get_document_type_display }} · {{ doc.uploaded_at|date:"j M Y" }}</div></td>
         <td>{{ doc.owner.get_full_name }}<div class="small text-muted">{{ doc.owner.student_profile.registration_number }}</div></td>
-        <td class="small">{% if doc.application_id %}<a href="{% url 'applications:review' doc.application_id %}">Application: {{ doc.application.organisation.name }}</a>{% else %}<a href="{% url 'placements:detail' doc.placement_id %}">Placement: {{ doc.placement.application.organisation.name }}</a>{% endif %}</td>
+        <td class="small"><a href="{% url 'placements:detail' doc.placement_id %}">Placement: {{ doc.placement.submission.organisation_name }}</a></td>
         <td>{% status_badge doc %}{% if doc.reviewer_comment %}<div class="small text-muted">{{ doc.reviewer_comment }}</div>{% endif %}</td>
         <td class="text-end text-nowrap">
           {% if doc.status == 'pending' %}

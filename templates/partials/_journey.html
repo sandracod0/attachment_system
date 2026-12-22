@@ -1,0 +1,23 @@
+{% comment %}
+The student's 7-step attachment journey (built in core/journey.py).
+Usage: {% include "partials/_journey.html" with journey=journey %}
+{% endcomment %}
+<ol class="journey" aria-label="Attachment journey: {{ journey.done }} of 7 steps done">
+  {% for step in journey.steps %}
+  <li class="journey-step is-{{ step.state }}">
+    <span class="journey-dot" aria-hidden="true">
+      {% if step.state == "done" %}<i class="bi bi-check-lg"></i>{% elif step.state == "failed" %}<i class="bi bi-exclamation-lg"></i>{% else %}{{ step.number }}{% endif %}
+    </span>
+    <div class="journey-body">
+      <div class="journey-title">
+        {{ step.title }}
+        <span class="visually-hidden">({% if step.state == "done" %}done{% elif step.state == "current" %}current step{% elif step.state == "failed" %}needs attention{% else %}not started{% endif %})</span>
+      </div>
+      <p class="journey-text">{{ step.text }}</p>
+      {% if step.url and step.state != "todo" %}
+        <a href="{{ step.url }}" class="btn btn-sm {% if step.state == 'current' or step.state == 'failed' %}btn-primary{% else %}btn-outline-secondary{% endif %}">{{ step.label }}</a>
+      {% endif %}
+    </div>
+  </li>
+  {% endfor %}
+</ol>

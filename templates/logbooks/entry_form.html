@@ -3,8 +3,8 @@
 {% block content %}
 <div class="row justify-content-center">
   <div class="col-lg-9 col-xl-8">
-    {% if entry %}{% include "partials/_page_header.html" with title="Edit logbook entry" subtitle=placement.organisation.name icon="bi-pencil-square" %}
-    {% else %}{% include "partials/_page_header.html" with title="New logbook entry" subtitle=placement.organisation.name icon="bi-journal-plus" %}{% endif %}
+    {% if entry %}{% include "partials/_page_header.html" with title="Edit logbook entry" subtitle=placement.organisation_name icon="bi-pencil-square" %}
+    {% else %}{% include "partials/_page_header.html" with title="New logbook entry" subtitle=placement.organisation_name icon="bi-journal-plus" %}{% endif %}
     {% if entry and entry.status == 'returned' %}
       {% for fb in entry.feedback.all %}<div class="comment-box mb-2 small"><strong>{{ fb.author }}:</strong> {{ fb.comment|linebreaksbr }}</div>{% endfor %}
     {% endif %}

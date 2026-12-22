@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% load core_tags %}
+{% block title %}Placement submission{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+  {% include "partials/_page_header.html" with title=sub.organisation_name subtitle="Placement submission" icon="bi-patch-check" %}
+  <div class="d-flex flex-wrap gap-2 mb-3">
+    {% if sub.is_editable %}<a href="{% url 'submissions:edit' sub.pk %}" class="btn btn-primary btn-shine"><i class="bi bi-pencil-square" aria-hidden="true"></i> Correct and resubmit</a>{% endif %}
+    {% if sub.status == 'rejected' %}<a href="{% url 'submissions:create' %}" class="btn btn-primary btn-shine"><i class="bi bi-cloud-upload" aria-hidden="true"></i> Submit another placement</a>{% endif %}
+    {% if placement %}<a href="{% url 'placements:detail' placement.pk %}" class="btn btn-primary"><i class="bi bi-briefcase" aria-hidden="true"></i> Open my attachment</a>{% endif %}
+  </div>
+</div>
+
+<div class="card mb-4" data-reveal><div class="card-body py-4">{% include "partials/_submission_stepper.html" %}</div></div>
+
+{% if sub.coordinator_comment and sub.status != 'approved' %}
+<div class="comment-box mb-4" data-reveal><strong>{% if sub.status == 'rejected' %}Reason for rejection{% else %}Corrections requested{% endif %}:</strong><br>{{ sub.coordinator_comment|linebreaksbr }}</div>
+{% endif %}
+
+<div class="row g-4" data-reveal>
+  <div class="col-lg-5">
+    <div class="card spotlight-card mb-4">
+      <div class="card-header d-flex justify-content-between align-items-center">Placement details {% status_badge sub %}</div>
+      <div class="card-body">
+        <dl class="row small mb-0">
+          <dt class="col-5">Organisation</dt><dd class="col-7">{{ sub.organisation_name }}</dd>
+          <dt class="col-5">Address</dt><dd class="col-7">{{ sub.organisation_address }}</dd>
+          {% if sub.organisation_email %}<dt class="col-5">Email</dt><dd class="col-7 text-break">{{ sub.organisation_email }}</dd>{% endif %}
+          {% if sub.organisation_phone %}<dt class="col-5">Phone</dt><dd class="col-7">{{ sub.organisation_phone }}</dd>{% endif %}
+          <dt class="col-5">Department</dt><dd class="col-7">{{ sub.department }}</dd>
+          {% if sub.position %}<dt class="col-5">Position</dt><dd class="col-7">{{ sub.position }}</dd>{% endif %}
+          <dt class="col-5">Dates</dt><dd class="col-7">{{ sub.start_date|date:"j M Y" }} – {{ sub.end_date|date:"j M Y" }} ({{ sub.duration_weeks }} weeks)</dd>
+          <dt class="col-5">Submitted</dt><dd class="col-7">{{ sub.submitted_at|date:"j M Y, H:i" }}</dd>
+          {% if sub.decided_at %}<dt class="col-5">Decided</dt><dd class="col-7">{{ sub.decided_at|date:"j M Y, H:i" }}</dd>{% endif %}
+          {% if sub.introduction_letter %}<dt class="col-5">Introduction letter</dt><dd class="col-7">{{ sub.introduction_letter.reference_number }}</dd>{% endif %}
+        </dl>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-7">
+    {% include "partials/_documents.html" with documents=documents %}
+  </div>
+</div>
+{% endblock %}

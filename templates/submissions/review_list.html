@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% load core_tags %}
+{% block title %}Placement verification{% endblock %}
+{% block content %}
+{% include "partials/_page_header.html" with title="Placement verification" subtitle="Check each student's acceptance letter and approve, reject or ask for corrections" icon="bi-patch-check" %}
+<ul class="nav nav-pills flex-wrap gap-1 mb-3">
+  <li class="nav-item"><a class="nav-link {% if current_status == 'waiting' %}active{% endif %}" href="?status=waiting">Waiting for verification <span class="badge text-bg-light ms-1">{{ waiting_count }}</span></a></li>
+  {% for value, label in statuses %}
+    <li class="nav-item"><a class="nav-link {% if current_status == value %}active{% endif %}" href="?status={{ value }}">{{ label }}</a></li>
+  {% endfor %}
+  <li class="nav-item"><a class="nav-link {% if current_status == 'all' %}active{% endif %}" href="?status=all">All</a></li>
+</ul>
+<form method="get" class="filter-bar row g-2 align-items-end mb-3" role="search">
+  <input type="hidden" name="status" value="{{ current_status }}">
+  <div class="col-md-10">
+    <label for="q" class="form-label small">Search</label>
+    <input type="search" id="q" name="q" value="{{ request.GET.q }}" class="form-control" placeholder="Student name, reg. no. or organisation">
+  </div>
+  <div class="col-md-2 d-grid"><button class="btn btn-primary" type="submit"><i class="bi bi-search" aria-hidden="true"></i> Search</button></div>
+</form>
+<div class="card"><div class="table-responsive">
+  <table class="table table-modern align-middle">
+    <thead><tr><th scope="col">Student</th><th scope="col">Organisation</th><th scope="col">Dates</th><th scope="col">Submitted</th><th scope="col">Status</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+    <tbody>
+    {% for sub in object_list %}
+      <tr>
+        <td><div class="fw-semibold">{{ sub.student.get_full_name }}</div><div class="small text-muted">{{ sub.student.student_profile.registration_number }} · {{ sub.student.student_profile.programme.code }}</div></td>
+        <td>{{ sub.organisation_name }}<div class="small text-muted">{{ sub.department }}</div></td>
+        <td class="small">{{ sub.start_date|date:"j M Y" }} – {{ sub.end_date|date:"j M Y" }}</td>
+        <td class="small">{{ sub.submitted_at|date:"j M Y" }}</td>
+        <td>{% status_badge sub %}</td>
+        <td class="text-end"><a href="{% url 'submissions:review' sub.pk %}" class="btn btn-sm {% if sub.awaiting_decision %}btn-accent{% else %}btn-outline-primary{% endif %}">{% if sub.awaiting_decision %}Verify{% else %}View{% endif %}</a></td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="6"><div class="empty-state"><i class="bi bi-inbox" aria-hidden="true"></i><p class="mt-2 mb-0">No placement submissions here.</p></div></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div></div>
+{% include "partials/_pagination.html" %}
+{% endblock %}

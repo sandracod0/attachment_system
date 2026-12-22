@@ -48,7 +48,7 @@ def my_logbook(request):
                  or placements_visible_to(request.user).order_by("-start_date").first())
     if placement is None:
         messages.info(request, "Your logbook opens once you have an approved placement.")
-        return redirect("applications:mine")
+        return redirect("submissions:mine")
     return redirect("logbooks:placement", placement_pk=placement.pk)
 
 
@@ -56,7 +56,7 @@ def my_logbook(request):
 def entry_form(request, placement_pk=None, pk=None):
     """New entry (placement_pk) or edit an existing draft/returned entry (pk)."""
     if pk:
-        entry = get_object_or_404(LogbookEntry, pk=pk, placement__application__student=request.user)
+        entry = get_object_or_404(LogbookEntry, pk=pk, placement__submission__student=request.user)
         placement = entry.placement
         if not entry.is_editable:
             messages.error(request, "This entry can no longer be edited.")
@@ -99,7 +99,7 @@ def entry_detail(request, pk):
     return render(request, "logbooks/entry_detail.html", {
         "entry": entry,
         "title": f"Week {entry.week_number}",
-        "subtitle": f"{entry.placement.student.get_full_name()} · {entry.placement.organisation.name}",
+        "subtitle": f"{entry.placement.student.get_full_name()} · {entry.placement.organisation_name}",
         "feedback": entry.feedback.select_related("author"),
         "is_owner": request.user == entry.placement.student,
         "review_form": ReviewForm() if is_reviewer and entry.status == EntryStatus.SUBMITTED else None,
@@ -110,7 +110,7 @@ def entry_detail(request, pk):
 @require_POST
 @role_required(Role.STUDENT)
 def entry_submit(request, pk):
-    entry = get_object_or_404(LogbookEntry, pk=pk, placement__application__student=request.user)
+    entry = get_object_or_404(LogbookEntry, pk=pk, placement__submission__student=request.user)
     try:
         services.submit_entry(entry, student=request.user, request=request)
     except services.LogbookError as exc:
@@ -160,5 +160,5 @@ def entry_comment(request, pk):
 def review_queue(request):
     """Submitted entries waiting for this supervisor's review, oldest first."""
     entries = (services.entries_visible_to(request.user).filter(status=EntryStatus.SUBMITTED)
-               .select_related("placement__application__student__student_profile").order_by("submitted_at"))
+               .select_related("placement__submission__student__student_profile").order_by("submitted_at"))
     return render(request, "logbooks/review_queue.html", {"entries": entries})

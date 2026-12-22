@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Introduction letters{% endblock %}
+{% block content %}
+{% include "partials/_page_header.html" with title="Introduction letters" subtitle="Every official letter issued through DAMS" icon="bi-envelope-paper" %}
+<div class="row g-4 mb-3" data-reveal>
+  <div class="col-lg-8">
+    <form method="get" class="filter-bar row g-2 align-items-end" role="search">
+      <div class="col-md-6">
+        <label for="q" class="form-label small">Search</label>
+        <input type="search" id="q" name="q" value="{{ request.GET.q }}" class="form-control" placeholder="Name, reg. no. or reference">
+      </div>
+      <div class="col-md-3">
+        <label for="state" class="form-label small">Show</label>
+        <select id="state" name="state" class="form-select">
+          <option value="">All letters</option>
+          <option value="valid" {% if request.GET.state == "valid" %}selected{% endif %}>Valid</option>
+          <option value="revoked" {% if request.GET.state == "revoked" %}selected{% endif %}>Revoked</option>
+        </select>
+      </div>
+      <div class="col-md-3 d-grid"><button class="btn btn-primary" type="submit"><i class="bi bi-funnel" aria-hidden="true"></i> Filter</button></div>
+    </form>
+  </div>
+  <div class="col-lg-4">
+    <form method="post" action="{% url 'documents:letter_issue' %}" class="filter-bar">{% csrf_token %}
+      <label for="id_registration_number" class="form-label small">Issue a letter for a student</label>
+      <div class="input-group">
+        <input id="id_registration_number" name="registration_number" class="form-control" placeholder="Reg. no., e.g. S13/10001/22" required maxlength="30">
+        <button class="btn btn-outline-primary" type="submit">Issue</button>
+      </div>
+    </form>
+  </div>
+</div>
+<div class="card"><div class="table-responsive">
+  <table class="table table-modern align-middle">
+    <thead><tr><th scope="col">Reference</th><th scope="col">Student</th><th scope="col">Programme</th><th scope="col">Issued</th><th scope="col">Status</th><th scope="col" class="text-end">Actions</th></tr></thead>
+    <tbody>
+    {% for l in object_list %}
+      <tr>
+        <td class="fw-semibold text-nowrap">{{ l.reference_number }}</td>
+        <td>{{ l.student_name }}<div class="small text-muted">{{ l.registration_number }}</div></td>
+        <td class="small">{{ l.programme_name }}, year {{ l.year_of_study }}</td>
+        <td class="small">{{ l.issued_at|date:"j M Y" }}<div class="text-muted">{% if l.issued_by_id == l.student_id %}by the student{% else %}by {{ l.issued_by|default:"—" }}{% endif %} · {{ l.download_count }} download{{ l.download_count|pluralize }}</div></td>
+        <td>{% if l.is_revoked %}<span class="badge badge-soft badge-soft-danger">Revoked</span><div class="small text-muted">{{ l.revoked_reason }}</div>{% elif l.is_expired %}<span class="badge badge-soft badge-soft-muted">Expired</span>{% else %}<span class="badge badge-soft badge-soft-success">Valid until {{ l.valid_until|date:"j M Y" }}</span>{% endif %}</td>
+        <td class="text-end text-nowrap">
+          <a href="{% url 'documents:letter_download' l.pk %}" class="btn btn-sm btn-outline-primary" aria-label="Download letter {{ l.reference_number }}"><i class="bi bi-download" aria-hidden="true"></i></a>
+          {% if not l.is_revoked %}
+          <button class="btn btn-sm btn-outline-danger" type="button" data-bs-toggle="collapse" data-bs-target="#revoke-{{ l.pk }}" aria-expanded="false" aria-controls="revoke-{{ l.pk }}">Revoke</button>
+          <form method="post" action="{% url 'documents:letter_revoke' l.pk %}" class="collapse mt-2" id="revoke-{{ l.pk }}">{% csrf_token %}
+            <div class="input-group input-group-sm">
+              <label class="visually-hidden" for="reason-{{ l.pk }}">Reason for revoking</label>
+              <input id="reason-{{ l.pk }}" name="reason" class="form-control" placeholder="Reason (required)" required maxlength="255">
+              <button class="btn btn-danger" type="submit">Revoke</button>
+            </div>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="6"><div class="empty-state"><i class="bi bi-envelope-paper" aria-hidden="true"></i><p class="mt-2 mb-0">No letters issued yet.</p></div></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div></div>
+{% include "partials/_pagination.html" %}
+{% endblock %}

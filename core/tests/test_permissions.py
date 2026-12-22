@@ -29,9 +29,15 @@ PROTECTED_PAGES = {
     "organisations:list": {Role.COORDINATOR},
     "organisations:create": {Role.COORDINATOR},
     # Increment 2
-    "applications:mine": {Role.STUDENT},
-    "applications:create": {Role.STUDENT},
-    "applications:review_list": {Role.COORDINATOR},
+    "submissions:mine": {Role.STUDENT},
+    "submissions:create": {Role.STUDENT},
+    "submissions:review_list": {Role.COORDINATOR},
+    "documents:my_letter": {Role.STUDENT},
+    "documents:letter_list": {Role.COORDINATOR},
+    "accounts:academics": {Role.ADMIN},
+    "accounts:programme_create": {Role.ADMIN},
+    "notifications:announce": {Role.COORDINATOR, Role.ADMIN},
+    "placements:supervision_log": {Role.ACADEMIC_SUPERVISOR, Role.INDUSTRY_SUPERVISOR},
     "placements:list": {Role.COORDINATOR},
     "placements:students": {Role.COORDINATOR},
     "documents:review_list": {Role.COORDINATOR},
@@ -48,6 +54,9 @@ class RoleAccessTests(TestCase):
     @classmethod
     def setUpTestData(cls):
         cls.users = {role: make_user(role, username=f"user-{role}") for role in Role.values}
+        # With a letter, the student's "upload acceptance letter" page opens instead of redirecting.
+        from documents.letters import issue_letter
+        issue_letter(cls.users[Role.STUDENT], by=cls.users[Role.STUDENT])
 
     def test_anonymous_users_are_redirected_to_login(self):
         for name in PROTECTED_PAGES:

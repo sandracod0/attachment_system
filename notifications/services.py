@@ -53,3 +53,28 @@ def mark_read(notification):
 
 def mark_all_read(user):
     return Notification.objects.filter(recipient=user, is_read=False).update(is_read=True)
+
+
+def announcement_recipients(audience, programme=None):
+    """The active users an announcement goes to."""
+    from accounts.models import Role, User  # imported here: accounts imports this module
+    students = User.objects.filter(role=Role.STUDENT, is_active=True)
+    if programme is not None:
+        students = students.filter(student_profile__programme=programme)
+    supervisors = User.objects.filter(role__in=[Role.ACADEMIC_SUPERVISOR, Role.INDUSTRY_SUPERVISOR], is_active=True)
+    if audience == "students":
+        return students
+    if audience == "placed":
+        return students.filter(placement_submissions__placement__isnull=False).distinct()
+    if audience == "supervisors":
+        return supervisors
+    return (students | supervisors).distinct()
+
+
+def send_announcement(*, sender, audience, message, programme=None, request=None):
+    from core.audit import log_action
+    recipients = list(announcement_recipients(audience, programme))
+    notify_many(recipients, f"Announcement: {message.strip()}", "")
+    log_action(sender, "ANNOUNCEMENT_SENT", f"To {len(recipients)} users ({audience}"
+               f"{', ' + programme.code if programme else ''}): {message.strip()[:120]}", request)
+    return len(recipients)

@@ -8,8 +8,8 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from accounts.models import Role
-from core.tests.utils import (JPG_BYTES, PDF_BYTES, PNG_BYTES, docx_bytes, make_application,
-                              make_placement, make_user, upload)
+from core.tests.utils import (JPG_BYTES, PDF_BYTES, PNG_BYTES, docx_bytes, make_placement, make_submission,
+                              make_user, upload)
 from core.validators import MAX_UPLOAD_SIZE, validate_document_upload
 from documents import services
 from documents.models import Document, DocumentStatus
@@ -65,11 +65,11 @@ class UploadAndDownloadTests(TestCase):
     def setUp(self):
         self.student = make_user(Role.STUDENT, username="stud")
         self.coordinator = make_user(Role.COORDINATOR, username="coord")
-        self.app = make_application(self.student)
+        self.placement = make_placement(self.student)
         self.client.force_login(self.student)
 
-    def post_upload(self, f, doc_type="introduction_letter"):
-        return self.client.post(reverse("documents:upload_application", args=[self.app.pk]),
+    def post_upload(self, f, doc_type="progress_report"):
+        return self.client.post(reverse("documents:upload_placement", args=[self.placement.pk]),
                                 {"document_type": doc_type, "file": f})
 
     def test_valid_upload_is_saved_with_a_random_name(self):
@@ -83,7 +83,7 @@ class UploadAndDownloadTests(TestCase):
     def test_invalid_upload_is_not_saved(self):
         response = self.post_upload(upload("evil.exe", b"MZ", "application/octet-stream"))
         self.assertEqual(Document.objects.count(), 0)
-        self.assertRedirects(response, reverse("applications:detail", args=[self.app.pk]))
+        self.assertRedirects(response, reverse("placements:detail", args=[self.placement.pk]))
 
     def test_media_files_have_no_public_url(self):
         self.post_upload(upload("a.pdf", PDF_BYTES, "application/pdf"))
@@ -106,7 +106,7 @@ class UploadAndDownloadTests(TestCase):
                 self.assertEqual(self.client.get(url).status_code, expected)
 
     def test_allocated_supervisor_can_download_placement_documents(self):
-        placement = make_placement(self.student)
+        placement = self.placement
         acad = make_user(Role.ACADEMIC_SUPERVISOR, username="acad")
         doc = services.upload_document(owner=self.student, uploaded_file=upload("r.pdf", PDF_BYTES, "application/pdf"),
                                        document_type="final_report", placement=placement)
@@ -139,3 +139,32 @@ class UploadAndDownloadTests(TestCase):
         doc = Document.objects.get()
         response = self.client.post(reverse("documents:review", args=[doc.pk]), {"decision": "verified"})
         self.assertEqual(response.status_code, 403)
+
+    def test_introduction_and_acceptance_letters_cannot_be_uploaded_here(self):
+        for doc_type in ("introduction_letter", "acceptance_letter"):
+            with self.subTest(doc_type=doc_type):
+                self.post_upload(upload("a.pdf", PDF_BYTES, "application/pdf"), doc_type=doc_type)
+        self.assertEqual(Document.objects.count(), 0)
+
+    def test_allocated_supervisor_reviews_progress_reports_but_others_cannot(self):
+        self.post_upload(upload("r.pdf", PDF_BYTES, "application/pdf"))
+        doc = Document.objects.get()
+        stranger = make_user(Role.ACADEMIC_SUPERVISOR, username="stranger")
+        self.client.force_login(stranger)
+        self.assertEqual(self.client.post(reverse("documents:review", args=[doc.pk]), {"decision": "verified"}).status_code, 404)
+        acad = make_user(Role.ACADEMIC_SUPERVISOR, username="acad")
+        SupervisorAllocation.objects.create(placement=self.placement, academic_supervisor=acad)
+        self.client.force_login(acad)
+        self.client.post(reverse("documents:review", args=[doc.pk]), {"decision": "verified"})
+        doc.refresh_from_db()
+        self.assertEqual(doc.status, DocumentStatus.VERIFIED)
+        self.assertEqual(doc.verified_by, acad)
+
+    def test_acceptance_letters_are_not_verified_or_deleted_on_their_own(self):
+        sub = make_submission(self.student, status="submitted", name="Other Ltd")
+        doc = Document.objects.create(owner=self.student, submission=sub, document_type="acceptance_letter",
+                                      file=upload("a.pdf", PDF_BYTES, "application/pdf"), original_name="a.pdf")
+        with self.assertRaises(services.DocumentError):
+            services.review_document(doc, coordinator=self.coordinator, decision="verified")
+        with self.assertRaises(services.DocumentError):
+            services.delete_document(doc, owner=self.student)

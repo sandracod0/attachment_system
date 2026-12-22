@@ -33,9 +33,9 @@ class NotificationTests(TestCase):
         self.assertEqual(response.context["unread_notification_count"], 2)
 
     def test_open_marks_read_and_redirects(self):
-        n = notify(self.user, "Go", "/applications/mine/")
+        n = notify(self.user, "Go", "/placement-submissions/mine/")
         response = self.client.post(reverse("notifications:open", args=[n.pk]))
-        self.assertRedirects(response, "/applications/mine/")
+        self.assertRedirects(response, "/placement-submissions/mine/")
         n.refresh_from_db()
         self.assertTrue(n.is_read)
 
@@ -56,3 +56,30 @@ class NotificationTests(TestCase):
         self.client.post(reverse("notifications:mark_all_read"))
         self.assertFalse(Notification.objects.filter(recipient=self.user, is_read=False).exists())
         self.assertTrue(Notification.objects.filter(recipient=self.other, is_read=False).exists())
+
+
+class AnnouncementTests(TestCase):
+    def setUp(self):
+        from core.tests.utils import make_placement
+        self.coordinator = make_user(Role.COORDINATOR, username="coord")
+        self.student = make_user(Role.STUDENT, username="s1")
+        self.placed = make_user(Role.STUDENT, username="s2")
+        make_placement(self.placed)
+        self.supervisor = make_user(Role.ACADEMIC_SUPERVISOR, username="acad")
+        self.client.force_login(self.coordinator)
+
+    def send(self, audience):
+        return self.client.post(reverse("notifications:announce"), {"audience": audience, "message": "Logbooks due Friday."})
+
+    def test_audiences(self):
+        from notifications.models import Notification
+        self.send("placed")
+        self.assertEqual(list(Notification.objects.values_list("recipient__username", flat=True)), ["s2"])
+        Notification.objects.all().delete()
+        self.send("everyone")
+        self.assertEqual(set(Notification.objects.values_list("recipient__username", flat=True)), {"s1", "s2", "acad"})
+        self.assertTrue(Notification.objects.filter(message="Announcement: Logbooks due Friday.").exists())
+
+    def test_students_cannot_send_announcements(self):
+        self.client.force_login(self.student)
+        self.assertEqual(self.send("everyone").status_code, 403)

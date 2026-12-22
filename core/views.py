@@ -12,10 +12,11 @@ from django.db.models import Count, Q
 from django.shortcuts import redirect, render
 from django.views.generic import ListView
 
-from accounts.models import Role, StudentProfile, User
-from applications.models import Application, ApplicationStatus
-from documents.models import Document, DocumentStatus
-from organisations.models import Organisation
+from accounts.models import Department, Programme, Role, StudentProfile, User
+from applications.models import PlacementSubmission, SubmissionStatus
+from applications.services import attachment_status
+from documents.letters import current_letter
+from documents.models import Document, DocumentStatus, IntroductionLetter
 from placements.models import Placement, PlacementStatus
 from assessments.models import AssessmentCriterion
 from assessments.services import status_for as assessment_status_for
@@ -24,6 +25,7 @@ from logbooks.models import EntryStatus
 from placements.services import placements_visible_to
 
 from .audit import log_action
+from .journey import student_journey
 from .forms import SystemSettingsForm
 from .models import AuditLog, SystemSettings
 from .permissions import RoleRequiredMixin, role_required
@@ -45,13 +47,15 @@ def dashboard(request):
 @role_required(Role.STUDENT)
 def dashboard_student(request):
     user = request.user
-    profile = getattr(user, "student_profile", None)
-    application = Application.objects.filter(student=user).select_related("organisation").first()
+    profile = StudentProfile.objects.select_related("programme__department").filter(user=user).first()
+    submission = PlacementSubmission.objects.filter(student=user).order_by("-created_at").first()
     placement = placements_visible_to(user).order_by("-start_date").first()
     return render(request, "core/dashboard_student.html", {
         "profile": profile,
-        "application": application,
-        "application_count": Application.objects.filter(student=user).count(),
+        "journey": student_journey(user),
+        "status_label": attachment_status(user, latest_submission=submission),
+        "letter": current_letter(user),
+        "submission": submission,
         "placement": placement,
         "allocation": placement.active_allocation if placement else None,
         "documents": Document.objects.filter(owner=user)[:5],
@@ -89,28 +93,32 @@ def dashboard_industry(request):
 
 @role_required(Role.COORDINATOR)
 def dashboard_coordinator(request):
+    """Placement verification comes first, then attachment management."""
     active_placements = Placement.objects.filter(status=PlacementStatus.ACTIVE)
+    waiting = [SubmissionStatus.SUBMITTED, SubmissionStatus.UNDER_VERIFICATION]
+    students = StudentProfile.objects.filter(user__is_active=True)
     stats = {
-        "pending_applications": Application.objects.filter(status=ApplicationStatus.SUBMITTED).count(),
+        "awaiting_verification": PlacementSubmission.objects.filter(status__in=waiting).count(),
+        "resubmission_required": PlacementSubmission.objects.filter(status=SubmissionStatus.RESUBMISSION_REQUIRED).count(),
         # Active placements that have no active supervisor allocation yet.
         "unallocated": active_placements.exclude(allocations__is_active=True).count(),
-        "students_without_placement": StudentProfile.objects.filter(user__is_active=True)
-        .exclude(user__applications__placement__isnull=False).count(),
-        "pending_documents": Document.objects.filter(status=DocumentStatus.PENDING).count(),
+        "students_without_placement": students.exclude(user__placement_submissions__placement__isnull=False).count(),
+        "students_without_letter": students.exclude(user__introduction_letters__is_revoked=False)
+        .exclude(user__placement_submissions__placement__isnull=False).count(),
+        "letters_issued": IntroductionLetter.objects.filter(is_revoked=False).count(),
+        "pending_documents": Document.objects.filter(status=DocumentStatus.PENDING, placement__isnull=False).count(),
         "active_placements": active_placements.count(),
-        "organisations": Organisation.objects.count(),
+        "completed_placements": Placement.objects.filter(status=PlacementStatus.COMPLETED).count(),
         # Computed in Python per placement - fine for a department-sized
         # number of placements, and it reuses the exact same overdue rule.
         "overdue_logbooks": sum(1 for p in active_placements if logbook_services.missing_weeks(p)),
     }
-    by_status = dict(Application.objects.exclude(status=ApplicationStatus.DRAFT)
-                     .values_list("status").annotate(n=Count("id")))
-    status_counts = [(label, value, by_status.get(value, 0))
-                     for value, label in ApplicationStatus.choices if value != ApplicationStatus.DRAFT]
-    recent = (Application.objects.filter(status=ApplicationStatus.SUBMITTED)
-              .select_related("student__student_profile", "organisation").order_by("submitted_at")[:6])
+    by_status = dict(PlacementSubmission.objects.values_list("status").annotate(n=Count("id")))
+    status_counts = [(label, value, by_status.get(value, 0)) for value, label in SubmissionStatus.choices]
+    queue = (PlacementSubmission.objects.filter(status__in=waiting)
+             .select_related("student__student_profile").order_by("submitted_at")[:6])
     return render(request, "core/dashboard_coordinator.html", {
-        "stats": stats, "status_counts": status_counts, "recent": recent,
+        "stats": stats, "status_counts": status_counts, "recent": queue,
     })
 
 
@@ -130,6 +138,7 @@ def dashboard_admin(request):
         "counts": counts, "role_counts": role_counts,
         "failed_logins": failed_logins, "recent": recent,
         "placeholder_criteria": placeholder_criteria, "settings": SystemSettings.load(),
+        "programme_count": Programme.objects.count(), "department_count": Department.objects.count(),
     })
 
 

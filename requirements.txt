@@ -6,3 +6,5 @@ django-environ>=0.11,<1.0
 django-axes>=7.0,<10.0
 # MySQL driver recommended by Django (Windows wheels exist for Python 3.12)
 mysqlclient>=2.2,<3.0
+# Builds the official introduction letter as a PDF (pure Python, installs on Windows with pip)
+reportlab>=4.2,<6

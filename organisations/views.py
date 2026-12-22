@@ -21,7 +21,7 @@ class OrganisationListView(RoleRequiredMixin, ListView):
     paginate_by = 10
 
     def get_queryset(self):
-        qs = Organisation.objects.annotate(supervisor_count=Count("supervisors"))
+        qs = Organisation.objects.annotate(supervisor_count=Count("supervisors")).order_by("name")
         q = self.request.GET.get("q", "").strip()
         county = self.request.GET.get("county", "")
         if q:

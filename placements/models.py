@@ -1,9 +1,10 @@
 """
 Placements and supervisor allocations.
 
-- Placement: created automatically when an application is approved
-  (one-to-one with that application). The coordinator may adjust the
-  confirmed dates and later mark it completed.
+- Placement: created automatically when the coordinator approves a student's
+  placement submission (one-to-one with that submission). From then on the
+  attachment is managed here: supervisors, logbooks, documents, assessment.
+  The coordinator may adjust the confirmed dates and later mark it completed.
 - SupervisorAllocation: who supervises a placement. Re-allocating does not
   overwrite the old row; it sets is_active=False on it and adds a new row,
   so the full allocation history is kept.
@@ -22,8 +23,8 @@ class PlacementStatus(models.TextChoices):
 
 
 class Placement(TimeStampedModel):
-    application = models.OneToOneField(
-        "applications.Application", on_delete=models.PROTECT, related_name="placement"
+    submission = models.OneToOneField(
+        "applications.PlacementSubmission", on_delete=models.PROTECT, related_name="placement"
     )
     start_date = models.DateField()
     end_date = models.DateField()
@@ -50,11 +51,16 @@ class Placement(TimeStampedModel):
     # Shortcuts so templates can write placement.student / placement.organisation
     @property
     def student(self):
-        return self.application.student
+        return self.submission.student
 
     @property
     def organisation(self):
-        return self.application.organisation
+        return self.submission.organisation
+
+    @property
+    def organisation_name(self):
+        """The name exactly as the student entered it from the acceptance letter."""
+        return self.submission.organisation_name
 
     @property
     def active_allocation(self):
@@ -94,3 +100,32 @@ class SupervisorAllocation(models.Model):
     def __str__(self):
         state = "active" if self.is_active else "ended"
         return f"{self.placement}: {self.academic_supervisor} / {self.industry_supervisor or '—'} ({state})"
+
+
+class SupervisionActivity(models.Model):
+    """
+    A supervision activity recorded by one of the placement's supervisors:
+    a workplace visit, an online meeting or a phone call, with notes.
+    The coordinator uses these records to monitor supervisors.
+    """
+
+    class Kind(models.TextChoices):
+        PHYSICAL_VISIT = "physical_visit", "Workplace visit"
+        VIRTUAL_MEETING = "virtual_meeting", "Online meeting"
+        PHONE_CALL = "phone_call", "Phone call"
+        OTHER = "other", "Other"
+
+    placement = models.ForeignKey(Placement, on_delete=models.CASCADE, related_name="supervision_activities")
+    supervisor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT,
+                                   related_name="supervision_activities")
+    activity_date = models.DateField()
+    kind = models.CharField("type of activity", max_length=20, choices=Kind.choices)
+    notes = models.TextField(help_text="What was discussed or observed, and any follow-up needed.")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-activity_date", "-created_at"]
+        verbose_name_plural = "supervision activities"
+
+    def __str__(self):
+        return f"{self.get_kind_display()} on {self.activity_date:%d %b %Y} - {self.placement.student}"

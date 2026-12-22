@@ -2,52 +2,70 @@
 {% load core_tags %}
 {% block title %}Student dashboard{% endblock %}
 {% block content %}
-{% include "partials/_hero.html" with hero_text="Track your attachment application, placement and weekly logbook here." %}
+{% include "partials/_hero.html" with hero_text="Follow your attachment from the introduction letter to your final assessment." %}
 
 <div class="row g-4 mb-4" data-reveal>
   <div class="col-lg-8">
     <div class="card spotlight-card h-100">
-      <div class="card-header d-flex justify-content-between align-items-center">
-        <span><i class="bi bi-send" aria-hidden="true"></i> My application</span>
-        {% if application %}{% status_badge application %}{% endif %}
+      <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <span><i class="bi bi-signpost-split" aria-hidden="true"></i> My attachment journey</span>
+        <span class="small text-muted">{{ journey.done }} of 7 steps done</span>
       </div>
       <div class="card-body">
-        {% if application %}
-          <h2 class="h5">{{ application.organisation.name }}</h2>
-          <p class="small text-muted">{{ application.proposed_start_date|date:"j M Y" }} – {{ application.proposed_end_date|date:"j M Y" }}</p>
-          <div class="my-4">{% include "partials/_app_stepper.html" with app=application %}</div>
-          {% if application.status == 'returned' %}<div class="comment-box small mb-3"><strong>Action needed:</strong> {{ application.coordinator_comment }}</div>{% endif %}
-          <a href="{% url 'applications:detail' application.pk %}" class="btn btn-primary btn-sm">Open application</a>
-          {% if application_count > 1 %}<a href="{% url 'applications:mine' %}" class="btn btn-link btn-sm">All {{ application_count }} applications</a>{% endif %}
-        {% else %}
-          <div class="empty-state py-3">
-            <i class="bi bi-send-plus" aria-hidden="true"></i>
-            <p class="mt-2">You have not applied for an attachment yet.</p>
-            <a href="{% url 'applications:create' %}" class="btn btn-primary btn-shine">Start an application</a>
-          </div>
-        {% endif %}
+        <div class="progress journey-progress mb-4" role="progressbar" aria-label="Journey progress" aria-valuenow="{{ journey.percent }}" aria-valuemin="0" aria-valuemax="100">
+          <div class="progress-bar" style="width: {{ journey.percent }}%"></div>
+        </div>
+        {% include "partials/_journey.html" %}
       </div>
     </div>
   </div>
-  <div class="col-lg-4">
-    <div class="card spotlight-card h-100">
-      <div class="card-header"><i class="bi bi-geo-alt" aria-hidden="true"></i> My placement</div>
+  <div class="col-lg-4 d-flex flex-column gap-4">
+    <div class="card spotlight-card">
+      <div class="card-header"><i class="bi bi-flag" aria-hidden="true"></i> Attachment status</div>
       <div class="card-body">
-        {% if placement %}
-          <p class="fw-semibold mb-1">{{ placement.organisation.name }}</p>
-          <p class="small text-muted">{{ placement.start_date|date:"j M Y" }} – {{ placement.end_date|date:"j M Y" }} · {% status_badge placement %}</p>
-          <p class="small mb-1"><strong>Academic:</strong> {{ allocation.academic_supervisor|default:"Not yet allocated" }}</p>
-          <p class="small"><strong>Industry:</strong> {{ allocation.industry_supervisor|default:"Not yet allocated" }}</p>
-          <a href="{% url 'placements:detail' placement.pk %}" class="btn btn-outline-primary btn-sm">View placement</a>
+        <p class="h5 mb-2">{{ status_label }}</p>
+        {% if journey.next %}
+          <p class="small text-muted mb-3"><strong>Next:</strong> {{ journey.next.title }}</p>
+          {% if journey.next.url %}<a href="{{ journey.next.url }}" class="btn btn-primary btn-shine w-100">{{ journey.next.label }}</a>{% endif %}
         {% else %}
-          <p class="text-muted small mb-0">Your placement appears here once your application is approved.</p>
+          <p class="small text-muted mb-0">Nothing to do right now.</p>
         {% endif %}
+      </div>
+    </div>
+    <div class="card spotlight-card">
+      <div class="card-header"><i class="bi bi-person-vcard" aria-hidden="true"></i> My academic details</div>
+      <div class="card-body">
+        {% if profile %}
+        <dl class="row mb-0 small">
+          <dt class="col-5">Reg. no.</dt><dd class="col-7">{{ profile.registration_number }}</dd>
+          <dt class="col-5">Programme</dt><dd class="col-7">{{ profile.programme }}</dd>
+          <dt class="col-5">Department</dt><dd class="col-7">{{ profile.programme.department }}</dd>
+          <dt class="col-5">Year</dt><dd class="col-7">{{ profile.year_of_study }}</dd>
+        </dl>
+        {% else %}<p class="text-muted mb-0">Your student profile has not been set up. Please contact the attachment office.</p>{% endif %}
       </div>
     </div>
   </div>
 </div>
 
 {% if placement %}
+<div class="row g-4 mb-4" data-reveal>
+  <div class="col-lg-4">
+    <div class="card spotlight-card h-100">
+      <div class="card-header"><i class="bi bi-geo-alt" aria-hidden="true"></i> My placement</div>
+      <div class="card-body">
+        <p class="fw-semibold mb-1">{{ placement.submission.organisation_name }}</p>
+        <p class="small text-muted mb-2">{{ placement.submission.department }}{% if placement.submission.position %} · {{ placement.submission.position }}{% endif %}</p>
+        <p class="small text-muted">{{ placement.start_date|date:"j M Y" }} – {{ placement.end_date|date:"j M Y" }} · {% status_badge placement %}</p>
+        <p class="small mb-1"><strong>Academic supervisor:</strong> {{ allocation.academic_supervisor|default:"Being assigned" }}{% if allocation.academic_supervisor.email %}<br><a href="mailto:{{ allocation.academic_supervisor.email }}">{{ allocation.academic_supervisor.email }}</a>{% endif %}</p>
+        <p class="small"><strong>Industry supervisor:</strong> {{ allocation.industry_supervisor|default:"Not registered yet" }}</p>
+        <a href="{% url 'placements:detail' placement.pk %}" class="btn btn-outline-primary btn-sm">View placement</a>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">{% include "partials/_logbook_summary.html" with extra_class="h-100" %}</div>
+  <div class="col-lg-4">{% include "partials/_assessment_status.html" with extra_class="h-100" show_marks=False %}</div>
+</div>
 {% if logbook.missing and placement.status == 'active' %}
 <div class="alert alert-warning d-flex flex-wrap gap-2 align-items-center" role="alert" data-reveal>
   <i class="bi bi-alarm" aria-hidden="true"></i>
@@ -55,36 +73,22 @@
   <a href="{% url 'logbooks:create' placement.pk %}" class="btn btn-sm btn-accent">Write now</a>
 </div>
 {% endif %}
-<div class="row g-4 mb-4" data-reveal>
-  <div class="col-lg-8">{% include "partials/_logbook_summary.html" with extra_class="h-100" %}</div>
-  <div class="col-lg-4">{% include "partials/_assessment_status.html" with extra_class="h-100" show_marks=False %}</div>
-</div>
 {% endif %}
 
 <div class="row g-4" data-reveal>
-  <div class="col-lg-4">
-    <div class="card spotlight-card h-100">
-      <div class="card-header"><i class="bi bi-person-vcard" aria-hidden="true"></i> My details</div>
-      <div class="card-body">
-        {% if profile %}
-        <dl class="row mb-0 small">
-          <dt class="col-5">Reg. no.</dt><dd class="col-7">{{ profile.registration_number }}</dd>
-          <dt class="col-5">Programme</dt><dd class="col-7">{{ profile.programme }}</dd>
-          <dt class="col-5">Year</dt><dd class="col-7">{{ profile.year_of_study }}</dd>
-        </dl>
-        {% else %}<p class="text-muted mb-0">Your student profile has not been set up. Please contact the attachment office.</p>{% endif %}
-      </div>
-    </div>
-  </div>
-  <div class="col-lg-4">
+  <div class="col-lg-6">
     <div class="card h-100">
-      <div class="card-header"><i class="bi bi-paperclip" aria-hidden="true"></i> Recent documents</div>
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-paperclip" aria-hidden="true"></i> My documents</span>
+        <a href="{% url 'documents:my_letter' %}" class="small">Introduction letter</a>
+      </div>
       <ul class="list-group list-group-flush small">
-        {% for doc in documents %}<li class="list-group-item d-flex justify-content-between gap-2"><span class="text-truncate">{{ doc.original_name }}</span>{% status_badge doc %}</li>
-        {% empty %}<li class="list-group-item text-muted">No documents yet.</li>{% endfor %}
+        {% if letter %}<li class="list-group-item d-flex justify-content-between gap-2"><span class="text-truncate">Introduction letter {{ letter.reference_number }}</span><span class="badge badge-soft badge-soft-success">Valid</span></li>{% endif %}
+        {% for doc in documents %}<li class="list-group-item d-flex justify-content-between gap-2"><span class="text-truncate">{{ doc.get_document_type_display }}: {{ doc.original_name }}</span>{% status_badge doc %}</li>
+        {% empty %}{% if not letter %}<li class="list-group-item text-muted">No documents yet.</li>{% endif %}{% endfor %}
       </ul>
     </div>
   </div>
-  <div class="col-lg-4">{% include "partials/_recent_notifications.html" %}</div>
+  <div class="col-lg-6">{% include "partials/_recent_notifications.html" %}</div>
 </div>
 {% endblock %}

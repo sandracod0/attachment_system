@@ -33,8 +33,8 @@ def structured_data():
                 "applicationCategory": "EducationalApplication",
                 "operatingSystem": "Web browser",
                 "url": home,
-                "description": "Manages university students' industrial attachment: applications, placements, "
-                               "supervisor allocation, documents, weekly logbooks, assessment and reports.",
+                "description": "Manages university students' industrial attachment: introduction letters, placement "
+                               "verification, supervisor allocation, documents, weekly logbooks, assessment and reports.",
                 "featureList": [f["title"].capitalize() for f in content.FEATURES],
             },
         ],

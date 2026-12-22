@@ -30,7 +30,7 @@ from . import content
 
 # Private areas: crawlers have no business there (they all require a login).
 PRIVATE_PREFIXES = [
-    "/dashboard/", "/applications/", "/placements/", "/documents/", "/logbooks/",
+    "/dashboard/", "/placement-submissions/", "/placements/", "/documents/", "/logbooks/",
     "/assessments/", "/reports/", "/notifications/", "/organisations/", "/settings/",
     "/audit-log/", "/django-admin/", "/accounts/users/", "/accounts/profile/",
     "/accounts/password/", "/accounts/industry-supervisors/", "/media/",
@@ -85,8 +85,9 @@ def llms_txt(request):
     text = f"""# {settings.SITE_NAME}: {settings.SITE_FULL_NAME}
 
 > {settings.SITE_NAME} is a web platform that manages university students' industrial attachment:
-> applications, placements, supervisor allocation, documents, weekly electronic logbooks,
-> supervisor feedback, assessment, notifications and reports.
+> official introduction letters, verification of placement acceptance letters, supervisor allocation,
+> documents, weekly electronic logbooks, supervision records, assessment, notifications and reports.
+> Students find their own placements; {settings.SITE_NAME} does not list organisations or match students to them.
 
 Accounts are issued by the university's attachment office; there is no public sign-up.
 Five roles use the system: students, academic supervisors, industry supervisors,

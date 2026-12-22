@@ -14,7 +14,7 @@ urlpatterns = [
     path("", include("core.urls")),
     path("accounts/", include("accounts.urls")),
     path("organisations/", include("organisations.urls")),
-    path("applications/", include("applications.urls")),
+    path("placement-submissions/", include("applications.urls")),
     path("placements/", include("placements.urls")),
     path("documents/", include("documents.urls")),
     path("notifications/", include("notifications.urls")),

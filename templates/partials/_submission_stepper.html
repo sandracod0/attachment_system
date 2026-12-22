@@ -1,0 +1,12 @@
+{% comment %}Progress of one placement submission: Submitted -> Under verification -> Decision -> Attachment{% endcomment %}
+{% with s=sub.status %}
+<ol class="stepper" aria-label="Verification progress">
+  <li class="{% if s == 'resubmission_required' %}current{% else %}done{% endif %}">
+    <span class="dot"><i class="bi {% if s == 'resubmission_required' %}bi-pencil{% else %}bi-cloud-upload{% endif %}" aria-hidden="true"></i></span>{% if s == 'resubmission_required' %}Resubmission required{% else %}Letter submitted{% endif %}</li>
+  <li class="{% if s == 'under_verification' %}current{% elif s == 'approved' or s == 'rejected' %}done{% elif s == 'submitted' %}current{% endif %}">
+    <span class="dot"><i class="bi bi-search" aria-hidden="true"></i></span>Under verification</li>
+  <li class="{% if s == 'approved' %}done{% elif s == 'rejected' %}failed{% endif %}">
+    <span class="dot"><i class="bi {% if s == 'rejected' %}bi-x-lg{% else %}bi-patch-check{% endif %}" aria-hidden="true"></i></span>{% if s == 'rejected' %}Rejected{% else %}Approved{% endif %}</li>
+  <li class="{% if s == 'approved' %}done{% endif %}"><span class="dot"><i class="bi bi-briefcase" aria-hidden="true"></i></span>Attachment</li>
+</ol>
+{% endwith %}

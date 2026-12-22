@@ -38,15 +38,24 @@ REPORTS = {
         "description": "Academic and industry assessments for each placement.",
         "filters": ["placement_status", "organisation", "missing_only"],
     },
-    "application-status": {
-        "title": "Application status counts", "icon": "bi-bar-chart",
-        "description": "How many applications are in each status, by organisation.",
-        "filters": ["organisation"],
+    "supervisor-activity": {
+        "title": "Supervisor activity", "icon": "bi-clipboard2-pulse",
+        "description": "Students per supervisor, recorded supervision activities, logbook reviews and assessments.",
+        "filters": ["supervisor_role"],
+    },
+    "submission-status": {
+        "title": "Placement verification status", "icon": "bi-bar-chart",
+        "description": "How many placement submissions are in each status, by programme.",
+        "filters": ["programme"],
     },
 }
 
 
 def _run(slug, g):
+    if slug == "supervisor-activity":
+        return services.supervisor_activity(g.get("supervisor_role", ""))
+    if slug == "submission-status":
+        return services.submission_status_counts(g.get("programme", "").strip())
     if slug == "students-without-placement":
         year = g.get("year", "")
         return services.students_without_placement(g.get("programme", "").strip(), year if year.isdigit() else "")
@@ -59,7 +68,7 @@ def _run(slug, g):
                                        overdue_only=g.get("overdue_only") == "1")
     if slug == "assessment-status":
         return services.assessment_status(g.get("placement_status", ""), org, missing_only=g.get("missing_only") == "1")
-    return services.application_status_counts(org)
+    return services.submission_status_counts(g.get("programme", "").strip())
 
 
 @role_required(Role.COORDINATOR, Role.ADMIN)

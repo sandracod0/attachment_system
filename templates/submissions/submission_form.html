@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}{% if sub %}Correct placement submission{% else %}Upload acceptance letter{% endif %}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-10 col-xl-9">
+    {% if sub %}
+      {% include "partials/_page_header.html" with title="Correct your placement submission" subtitle=sub.organisation_name icon="bi-pencil-square" %}
+      {% if sub.coordinator_comment %}<div class="comment-box small mb-4" data-reveal><strong>What the attachment office asked you to correct:</strong><br>{{ sub.coordinator_comment|linebreaksbr }}</div>{% endif %}
+    {% else %}
+      {% include "partials/_page_header.html" with title="Upload placement acceptance letter" subtitle="Enter the details exactly as they appear on the organisation's letter" icon="bi-cloud-upload" %}
+    {% endif %}
+    <div class="card" data-reveal><div class="card-body p-4">
+      {% include "partials/_form_errors.html" %}
+      <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+        <h2 class="h6 text-uppercase text-muted mb-3">Organisation</h2>
+        <div class="row">
+          <div class="col-md-6">{% include "partials/_field.html" with field=form.organisation_name %}</div>
+          <div class="col-md-6">{% include "partials/_field.html" with field=form.organisation_address %}</div>
+          <div class="col-md-6">{% include "partials/_field.html" with field=form.organisation_email %}</div>
+          <div class="col-md-6">{% include "partials/_field.html" with field=form.organisation_phone %}</div>
+        </div>
+        <h2 class="h6 text-uppercase text-muted mb-3 mt-2">Placement</h2>
+        <div class="row">
+          <div class="col-md-6">{% include "partials/_field.html" with field=form.department %}</div>
+          <div class="col-md-6">{% include "partials/_field.html" with field=form.position %}</div>
+          <div class="col-md-6">{% include "partials/_field.html" with field=form.start_date %}</div>
+          <div class="col-md-6">{% include "partials/_field.html" with field=form.end_date %}</div>
+        </div>
+        <h2 class="h6 text-uppercase text-muted mb-3 mt-2">Letter</h2>
+        {% include "partials/_field.html" with field=form.acceptance_letter %}
+        <div class="d-flex flex-wrap gap-2 mt-2">
+          <button type="submit" class="btn btn-primary btn-shine"><i class="bi bi-send-check" aria-hidden="true"></i> {% if sub %}Resubmit for verification{% else %}Submit for verification{% endif %}</button>
+          <a href="{% if sub %}{% url 'submissions:detail' sub.pk %}{% else %}{% url 'submissions:mine' %}{% endif %}" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+      </form>
+    </div></div>
+  </div>
+</div>
+{% endblock %}
