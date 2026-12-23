@@ -139,7 +139,7 @@ existing SupervisorAllocation rows.
 | Document verified / rejected | `documents/services.py` |
 | Supervisors allocated; supervision activity recorded | `placements/services.py` |
 | Logbook submitted / approved / returned / commented; assessment submitted | `logbooks/services.py`, `assessments/services.py` |
-| Announcements to students, placed students, supervisors or everyone | `notifications/services.py:74` |
+| Announcements to students, placed students, supervisors or everyone | `notifications/services.py:77` |
 
 `notify()` saves an in-app notification and sends an email after the database commit.
 
@@ -211,7 +211,7 @@ existing SupervisorAllocation rows.
 | Login, lockout, password reset, CSV import, phone numbers | `accounts/tests/`, `core/tests/test_phone.py` |
 | Supervisor allocation, logbooks, assessments, reports, notifications and announcements, settings, landing page, SEO | the `tests/` folder of each app |
 
-Run them with `python manage.py test`. Total: 212 tests, all passing.
+Run them with `python manage.py test`. Total: 215 tests, all passing.
 
 ## 7. Likely panel questions
 

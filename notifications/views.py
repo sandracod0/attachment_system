@@ -10,12 +10,11 @@ from django.views.generic import ListView
 from django.contrib.auth.mixins import LoginRequiredMixin
 
 from accounts.models import Role
-from core.models import AuditLog
 from core.permissions import role_required
 
 from . import services
 from .forms import AnnouncementForm
-from .models import Notification
+from .models import Announcement, Notification
 
 
 class NotificationListView(LoginRequiredMixin, ListView):
@@ -55,11 +54,39 @@ def announce(request):
     """Send an announcement to students and/or supervisors."""
     form = AnnouncementForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
-        count = services.send_announcement(
-            sender=request.user, audience=form.cleaned_data["audience"], message=form.cleaned_data["message"],
-            programme=form.cleaned_data["programme"], request=request,
+        announcement, count = services.send_announcement(
+            sender=request.user, audience=form.cleaned_data["audience"], title=form.cleaned_data["title"],
+            body=form.cleaned_data["body"], programme=form.cleaned_data["programme"], request=request,
         )
         messages.success(request, f"Announcement sent to {count} {'person' if count == 1 else 'people'}.")
-        return redirect("notifications:announce")
-    recent = AuditLog.objects.filter(action="ANNOUNCEMENT_SENT").select_related("user")[:10]
+        return redirect("notifications:announcement", pk=announcement.pk)
+    recent = Announcement.objects.select_related("sender")[:10]
     return render(request, "notifications/announce.html", {"form": form, "recent": recent})
+
+
+def _announcements_for(user):
+    """Recipients see the announcements sent to them; the attachment office sees all."""
+    qs = Announcement.objects.select_related("sender", "programme")
+    if user.role in (Role.COORDINATOR, Role.ADMIN):
+        return qs
+    return qs.filter(recipients=user)
+
+
+@login_required
+def announcement_detail(request, pk):
+    announcement = get_object_or_404(_announcements_for(request.user), pk=pk)
+    # Opening the announcement also marks its notification as read.
+    Notification.objects.filter(recipient=request.user, is_read=False,
+                                link=request.path).update(is_read=True)
+    return render(request, "notifications/announcement_detail.html", {
+        "announcement": announcement,
+        "recipient_count": announcement.recipients.count() if request.user.role in (Role.COORDINATOR, Role.ADMIN) else None,
+    })
+
+
+class AnnouncementListView(LoginRequiredMixin, ListView):
+    template_name = "notifications/announcement_list.html"
+    paginate_by = 15
+
+    def get_queryset(self):
+        return _announcements_for(self.request.user)

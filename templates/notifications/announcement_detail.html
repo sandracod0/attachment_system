@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% load core_tags %}
+{% block title %}{{ announcement.title }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-9 col-xl-8">
+    <a href="{% url 'notifications:announcements' %}" class="small d-inline-block mb-3"><i class="bi bi-arrow-left" aria-hidden="true"></i> All announcements</a>
+    <article class="card spotlight-card" data-reveal>
+      <div class="card-body p-4 p-md-5">
+        <p class="small text-muted mb-2"><i class="bi bi-megaphone" aria-hidden="true"></i> Announcement · {{ announcement.created_at|date:"j F Y, H:i" }}</p>
+        <h1 class="h3 mb-2">{{ announcement.title }}</h1>
+        <p class="small text-muted mb-4">From {{ announcement.sender.get_full_name|default:"the attachment office" }}{% if announcement.sender %} ({{ announcement.sender.get_role_display }}){% endif %}
+          {% if recipient_count is not None %} · Sent to {{ recipient_count }} {{ announcement.get_audience_display|lower }}{% if announcement.programme %} in {{ announcement.programme }}{% endif %}{% endif %}</p>
+        <div class="announcement-body">{{ announcement.body|simple_format }}</div>
+      </div>
+    </article>
+  </div>
+</div>
+{% endblock %}

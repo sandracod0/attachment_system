@@ -117,3 +117,24 @@ def versioned_static_url(path):
 def static_v(path):
     """{% static_v 'css/style.css' %} -> /static/css/style.css?v=1765712345"""
     return versioned_static_url(path)
+
+
+@register.filter
+def simple_format(text):
+    """
+    Show plain text typed by a user with its line breaks kept and
+    **double-star** text in bold.
+
+    Safe by design: the WHOLE text is HTML-escaped first, so anything a user
+    types (including <script>) is shown as text. Only our own <strong>, <p>
+    and <br> tags are added afterwards.
+    """
+    import re
+
+    from django.utils.html import escape
+    from django.utils.safestring import mark_safe
+
+    escaped = escape(text or "")
+    bolded = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", escaped, flags=re.S)
+    paragraphs = [p.strip() for p in re.split(r"\n\s*\n", bolded.replace("\r\n", "\n")) if p.strip()]
+    return mark_safe("".join(f"<p>{p.replace(chr(10), '<br>')}</p>" for p in paragraphs))

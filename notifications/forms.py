@@ -3,19 +3,18 @@ from django import forms
 from accounts.models import Programme
 from core.forms import BootstrapFormMixin
 
+from .models import Announcement
+
 
 class AnnouncementForm(BootstrapFormMixin, forms.Form):
-    """An announcement is sent as a notification (and email) to everyone in the audience."""
+    """An announcement: recipients get a notification with the title, which opens the full message."""
 
-    AUDIENCES = [
-        ("students", "All active students"),
-        ("placed", "Students with a confirmed placement"),
-        ("supervisors", "All academic and industry supervisors"),
-        ("everyone", "All students and supervisors"),
-    ]
-    audience = forms.ChoiceField(choices=AUDIENCES)
+    audience = forms.ChoiceField(choices=Announcement.AUDIENCES)
     programme = forms.ModelChoiceField(
         queryset=Programme.objects.filter(is_active=True), required=False, empty_label="All programmes",
         help_text="Optional. Limits a student audience to one programme.")
-    message = forms.CharField(max_length=230, widget=forms.Textarea(attrs={"rows": 3}),
-                              help_text="Up to 230 characters. Recipients also get it by email.")
+    title = forms.CharField(max_length=150, help_text="Short, e.g. Logbook deadline for week 6.")
+    body = forms.CharField(
+        label="Message", max_length=10000, widget=forms.Textarea(attrs={"rows": 10}),
+        help_text="As long as you need. New lines are kept, and **text between double stars** is shown in bold. "
+                  "Recipients also get the full message by email.")

@@ -19,9 +19,11 @@ from .models import Notification
 logger = logging.getLogger(__name__)
 
 
-def _send_email(recipient, message, link):
+def _send_email(recipient, message, link, details=""):
     try:
         body = f"Hello {recipient.first_name or recipient.username},\n\n{message}\n"
+        if details:
+            body += f"\n{details}\n"
         if link:
             # Emails need a full address; in-app links stay relative.
             body += f"\nOpen it here: {settings.SITE_URL}{link}\n"
@@ -30,19 +32,20 @@ def _send_email(recipient, message, link):
         logger.exception("Could not send notification email to user %s", recipient.pk)
 
 
-def notify(recipient, message, link=""):
-    """Create a notification for one user (and email them)."""
+def notify(recipient, message, link="", details=""):
+    """Create a notification for one user (and email them). `details` is extra
+    text for the email only, e.g. the full text of an announcement."""
     if recipient is None or not recipient.is_active:
         return None
     notification = Notification.objects.create(recipient=recipient, message=message[:255], link=link)
     if recipient.email:
-        transaction.on_commit(lambda: _send_email(recipient, message, link))
+        transaction.on_commit(lambda: _send_email(recipient, message, link, details))
     return notification
 
 
-def notify_many(recipients, message, link=""):
+def notify_many(recipients, message, link="", details=""):
     for user in recipients:
-        notify(user, message, link)
+        notify(user, message, link, details)
 
 
 def mark_read(notification):
@@ -71,10 +74,20 @@ def announcement_recipients(audience, programme=None):
     return (students | supervisors).distinct()
 
 
-def send_announcement(*, sender, audience, message, programme=None, request=None):
+def send_announcement(*, sender, audience, title, body, programme=None, request=None):
+    """Save the announcement with its full text, then give every recipient a short
+    notification (the title) that opens it. The email carries the full text."""
+    from django.urls import reverse
+
     from core.audit import log_action
+    from .models import Announcement
+
     recipients = list(announcement_recipients(audience, programme))
-    notify_many(recipients, f"Announcement: {message.strip()}", "")
-    log_action(sender, "ANNOUNCEMENT_SENT", f"To {len(recipients)} users ({audience}"
-               f"{', ' + programme.code if programme else ''}): {message.strip()[:120]}", request)
-    return len(recipients)
+    announcement = Announcement.objects.create(
+        title=title.strip(), body=body.strip(), audience=audience, programme=programme, sender=sender)
+    announcement.recipients.set(recipients)
+    link = reverse("notifications:announcement", args=[announcement.pk])
+    notify_many(recipients, f"Announcement: {announcement.title}", link, details=announcement.body)
+    log_action(sender, "ANNOUNCEMENT_SENT", f"'{announcement.title}' to {len(recipients)} users ({audience}"
+               f"{', ' + programme.code if programme else ''})", request)
+    return announcement, len(recipients)

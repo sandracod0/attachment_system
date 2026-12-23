@@ -68,8 +68,8 @@ class AnnouncementTests(TestCase):
         self.supervisor = make_user(Role.ACADEMIC_SUPERVISOR, username="acad")
         self.client.force_login(self.coordinator)
 
-    def send(self, audience):
-        return self.client.post(reverse("notifications:announce"), {"audience": audience, "message": "Logbooks due Friday."})
+    def send(self, audience, body="Logbooks due Friday.", title="Logbook deadline"):
+        return self.client.post(reverse("notifications:announce"), {"audience": audience, "title": title, "body": body})
 
     def test_audiences(self):
         from notifications.models import Notification
@@ -78,8 +78,46 @@ class AnnouncementTests(TestCase):
         Notification.objects.all().delete()
         self.send("everyone")
         self.assertEqual(set(Notification.objects.values_list("recipient__username", flat=True)), {"s1", "s2", "acad"})
-        self.assertTrue(Notification.objects.filter(message="Announcement: Logbooks due Friday.").exists())
+        self.assertTrue(Notification.objects.filter(message="Announcement: Logbook deadline").exists())
 
     def test_students_cannot_send_announcements(self):
         self.client.force_login(self.student)
         self.assertEqual(self.send("everyone").status_code, 403)
+
+    def test_long_announcement_is_kept_in_full_and_emailed(self):
+        from notifications.models import Announcement
+        body = "**ANNOUNCEMENT: INDUSTRIAL ATTACHMENT REQUIREMENTS**\n\n" + ("Every student must upload a letter. " * 60)
+        with self.captureOnCommitCallbacks(execute=True):
+            self.send("students", body=body, title="Attachment requirements")
+        announcement = Announcement.objects.get()
+        self.assertEqual(announcement.body, body.strip())  # nothing cut off (over 2,000 characters)
+        self.assertGreater(len(announcement.body), 2000)
+        self.assertIn("Every student must upload a letter.", mail.outbox[-1].body)
+        notification = Notification.objects.get(recipient=self.student)
+        self.assertEqual(notification.link, reverse("notifications:announcement", args=[announcement.pk]))
+
+        self.client.force_login(self.student)
+        response = self.client.get(notification.link)
+        self.assertContains(response, "<strong>ANNOUNCEMENT: INDUSTRIAL ATTACHMENT REQUIREMENTS</strong>", html=True)
+        self.assertEqual(response.content.decode().count("Every student must upload a letter."), 60)
+        notification.refresh_from_db()
+        self.assertTrue(notification.is_read)
+
+    def test_typed_html_is_shown_as_text_not_run(self):
+        self.send("students", body="Hello <script>alert(1)</script> **bold**")
+        from notifications.models import Announcement
+        self.client.force_login(self.student)
+        response = self.client.get(reverse("notifications:announcement", args=[Announcement.objects.get().pk]))
+        self.assertNotContains(response, "<script>alert(1)</script>")
+        self.assertContains(response, "&lt;script&gt;alert(1)&lt;/script&gt;")
+        self.assertContains(response, "<strong>bold</strong>")
+
+    def test_only_recipients_can_open_an_announcement(self):
+        from notifications.models import Announcement
+        self.send("placed")
+        url = reverse("notifications:announcement", args=[Announcement.objects.get().pk])
+        self.client.force_login(self.student)  # not placed, so not a recipient
+        self.assertEqual(self.client.get(url).status_code, 404)
+        self.client.force_login(self.placed)
+        self.assertEqual(self.client.get(url).status_code, 200)
+        self.assertEqual(len(self.client.get(reverse("notifications:announcements")).context["object_list"]), 1)

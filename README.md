@@ -199,6 +199,9 @@ records, so it never disagrees with them. The same records give the seven placem
   and coordinators see everything. Anything else returns 404.
 - **Notifications:** `notify()` stores an in-app message and sends an email (printed in the terminal by
   default) on letters, every placement decision, document verification, supervisor allocation and announcements.
+- **Announcements:** the coordinator or administrator writes a title and a message of any length. Each recipient
+  gets a notification with the title that opens the full message (bold with `**text**`, line breaks kept), plus
+  an email with the full text. Typed HTML is always shown as text, never run.
 
 ## Logbooks, assessments and reports (Increment 3)
 - **Logbook:** draft → submitted → approved / returned. Returned entries can be fixed and resubmitted;

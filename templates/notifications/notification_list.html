@@ -3,11 +3,14 @@
 {% block content %}
 <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
   {% include "partials/_page_header.html" with title="Notifications" subtitle="Updates about your attachment work" icon="bi-bell" %}
-  {% if unread_notification_count %}
-  <form method="post" action="{% url 'notifications:mark_all_read' %}" class="mb-3">{% csrf_token %}
-    <button class="btn btn-outline-primary" type="submit"><i class="bi bi-check2-all" aria-hidden="true"></i> Mark all as read</button>
-  </form>
-  {% endif %}
+  <div class="d-flex flex-wrap gap-2 mb-3">
+    <a href="{% url 'notifications:announcements' %}" class="btn btn-outline-primary"><i class="bi bi-megaphone" aria-hidden="true"></i> Announcements</a>
+    {% if unread_notification_count %}
+    <form method="post" action="{% url 'notifications:mark_all_read' %}">{% csrf_token %}
+      <button class="btn btn-outline-primary" type="submit"><i class="bi bi-check2-all" aria-hidden="true"></i> Mark all as read</button>
+    </form>
+    {% endif %}
+  </div>
 </div>
 <ul class="nav nav-pills mb-3">
   <li class="nav-item"><a class="nav-link {% if request.GET.show != 'unread' %}active{% endif %}" href="?">All</a></li>
@@ -22,7 +25,7 @@
         <button type="submit" class="btn btn-link p-0 text-decoration-none text-body w-100 d-flex gap-3 align-items-start">
           <i class="bi {% if n.is_read %}bi-envelope-open text-muted{% else %}bi-envelope-fill{% endif %} mt-1" aria-hidden="true" {% if not n.is_read %}style="color: var(--tg-600)"{% endif %}></i>
           <span class="flex-grow-1">
-            <span class="d-block {% if not n.is_read %}fw-semibold{% endif %}">{{ n.message }}</span>
+            <span class="d-block text-break {% if not n.is_read %}fw-semibold{% endif %}">{{ n.message }}</span>
             <span class="small text-muted">{{ n.created_at|timesince }} ago{% if not n.is_read %} · <span class="visually-hidden">unread</span>New{% endif %}</span>
           </span>
           {% if n.link %}<i class="bi bi-chevron-right text-muted" aria-hidden="true"></i>{% endif %}
